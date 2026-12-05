@@ -33,7 +33,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T01 — Create headless core build and test target
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T00
 
 **Goal:** Create headless core build and test target.
@@ -47,18 +47,18 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Configure/build core and run CTest; one smoke test passes without Qt or GPU.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Created a C++20 static core target and a minimal CTest executable; no graphics, Qt, or XML dependency is configured or linked. The core is intentionally empty until T04.
+- Commands and test results: `cmake -S . -B build -DDESIGNERUI_BUILD_PREVIEW=OFF`, `cmake --build build`, and `ctest --test-dir build --output-on-failure` all passed; 1/1 test passed without a window or GPU.
+- Actual files changed: `CMakeLists.txt`, `src/core/core.cpp`, `tests/core_smoke.cpp`, `docs/integration.md`, `task.md`.
+- Questions resolved / decisions / blockers: No existing project test framework was present; use a minimal executable and CTest. Preview defaults off and explicitly reports unavailable if enabled before T02.
+- Was the smallest step taken to complete the goal? Yes; the smoke test checks that the core target builds and links without introducing application behavior.
+- Remaining work: T02 creates the `imguiUi` native window; T04 introduces core document behavior.
 
 ---
 
 ## T02 — Open a native VSG Vulkan window
 
-**Status:** NOT STARTED  
+**Status:** PARTIAL  
 **Depends on:** T00
 
 **Goal:** Open a native VSG Vulkan window in the `imguiUi` application.
@@ -72,12 +72,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Manual: clear-color VSG frame appears in native VSG window, resize and close cleanly; validation errors absent if layers available.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Implemented the `imguiUi` VSG window and clear-only render graph. It built successfully and remained running for a 10-second launch probe; this does not establish that the window displayed correctly or that resizing and close work.
+- Commands and test results: `cmake -S . -B build -DDESIGNERUI_BUILD_PREVIEW=ON -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install`, `cmake --build build`, and `ctest --test-dir build --output-on-failure` passed (1/1 test). `timeout 10s ./build/imguiUi` produced no output and ended with timeout status 124; the process was terminated rather than closed normally. `ls /usr/share/vulkan/explicit_layer.d` did not list the Khronos validation layer.
+- Actual files changed: `CMakeLists.txt`, `examples/preview/main.cpp`, `docs/integration.md`, `task.md`.
+- Questions resolved / decisions / blockers: VSG owns the native window, surface and swapchain; its render graph handles resize. A visual and interactive check was not available from this session, and Khronos validation layers were not found in the inspected directory.
+- Was the smallest step taken to complete the goal? Yes; the target uses the installed VSG APIs and a clear-only graph without ImGui or additional dependencies.
+- Remaining work: Manually confirm that a clear-color frame appears, resize the window, and close it normally; check validation output if the Khronos layer is available. Mark PASS only after the applicable manual gates pass.
 
 ---
 

@@ -20,6 +20,8 @@ VSG's window and viewer manage the native window, Vulkan surface, device, swapch
 
 ## Verification and future smoke test
 
+For a headless build, the preview option is off by default. Configure with `cmake -S . -B build -DDESIGNERUI_BUILD_PREVIEW=OFF`, build with `cmake --build build`, and run tests with `ctest --test-dir build --output-on-failure`. To build the native window, configure with `-DDESIGNERUI_BUILD_PREVIEW=ON` and the VSG installation prefix.
+
 The temporary consumer at `/tmp/imguiui-t00-probe` used `find_package(vsg 1.1.14 EXACT REQUIRED CONFIG)`, `find_package(vsgImGui 0.7.0 EXACT REQUIRED CONFIG)`, linked `vsgImGui::vsgImGui`, created a viewer and event handler, and printed `ImGui::GetVersion()`.
 
 ```sh
@@ -31,9 +33,9 @@ cmake --build /tmp/imguiui-t00-probe/build
 All three passed; the executable printed `1.91.6`. This probe does not open a window. Once T02 supplies the application and build target, a proposed smoke test is:
 
 ```sh
-cmake -S . -B build -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install
+cmake -S . -B build -DDESIGNERUI_BUILD_PREVIEW=ON -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install
 cmake --build build --target imguiUi
 ./build/imguiUi
 ```
 
-The application commands are prospective, not executed; confirm window appearance, resizing and clean close manually at T02.
+Confirm window appearance, resizing and clean close manually; see T02 for the results recorded in this environment.
