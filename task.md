@@ -58,7 +58,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T02 — Open a native VSG Vulkan window
 
-**Status:** PARTIAL  
+**Status:** PASS  
 **Depends on:** T00
 
 **Goal:** Open a native VSG Vulkan window in the `imguiUi` application.
@@ -72,18 +72,18 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Manual: clear-color VSG frame appears in native VSG window, resize and close cleanly; validation errors absent if layers available.
 
 **Completion answer (fill after work):**
-- Result and evidence: Implemented the `imguiUi` VSG window and clear-only render graph. It built successfully and remained running for a 10-second launch probe; this does not establish that the window displayed correctly or that resizing and close work.
+- Result and evidence: Implemented the `imguiUi` VSG window and clear-only render graph. The user confirmed that the solid-color window appears, resizes vertically and horizontally, and closes normally.
 - Commands and test results: `cmake -S . -B build -DDESIGNERUI_BUILD_PREVIEW=ON -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install`, `cmake --build build`, and `ctest --test-dir build --output-on-failure` passed (1/1 test). `timeout 10s ./build/imguiUi` produced no output and ended with timeout status 124; the process was terminated rather than closed normally. `ls /usr/share/vulkan/explicit_layer.d` did not list the Khronos validation layer.
 - Actual files changed: `CMakeLists.txt`, `examples/preview/main.cpp`, `docs/integration.md`, `task.md`.
-- Questions resolved / decisions / blockers: VSG owns the native window, surface and swapchain; its render graph handles resize. A visual and interactive check was not available from this session, and Khronos validation layers were not found in the inspected directory.
+- Questions resolved / decisions / blockers: VSG owns the native window, surface and swapchain; its render graph handles resize. The user performed the visual and interactive check. Khronos validation layers were not found in the inspected directory, so validation-layer output was not checked.
 - Was the smallest step taken to complete the goal? Yes; the target uses the installed VSG APIs and a clear-only graph without ImGui or additional dependencies.
-- Remaining work: Manually confirm that a clear-color frame appears, resize the window, and close it normally; check validation output if the Khronos layer is available. Mark PASS only after the applicable manual gates pass.
+- Remaining work: T03 adds the vsgImGui integration. Validation-layer checking remains available when the Khronos layer is installed.
 
 ---
 
 ## T03 — Render one native ImGui button in VSG demo
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T02
 
 **Goal:** Render one native ImGui button in VSG demo.
@@ -97,12 +97,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Manual: button renders and click increments counter once; resize and keyboard input work; no duplicate event delivery.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added one vsgImGui renderer and event handler, an increment button and a text field for checking keyboard input. The user confirmed the button renders, increments once per click, keyboard input works, and the UI remains usable after resizing.
+- Commands and test results: `cmake -S . -B build -DDESIGNERUI_BUILD_PREVIEW=ON -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install`, `cmake --build build`, and `ctest --test-dir build --output-on-failure` all passed; 1/1 headless test passed. No interactive test was run in this session.
+- Actual files changed: `CMakeLists.txt`, `examples/preview/main.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: `RenderImGui` owns the ImGui context and frame lifecycle; `SendEventsToImGui` forwards input before the close handler. The installed handler updates display size but does not explicitly set framebuffer scale; high-DPI behavior remains unverified. The user observed no duplicate click delivery during the interaction check.
+- Was the smallest step taken to complete the goal? Yes; the text field provides a direct keyboard-input check alongside the required button, without adding application architecture.
+- Remaining work: T04 adds the core document. Confirm high-DPI scaling if needed on a scaled display.
 
 ---
 
