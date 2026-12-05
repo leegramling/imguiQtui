@@ -36,10 +36,17 @@ namespace ui
         int spacing = 0;
     };
 
+    struct HorizontalLayout
+    {
+        std::vector<WidgetId> children;
+        Margins margins;
+        int spacing = 0;
+    };
+
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, VerticalLayout> value;
+        std::variant<Container, Label, VerticalLayout, HorizontalLayout> value;
     };
 
     class Form
@@ -53,6 +60,7 @@ namespace ui
         WidgetId addContainer(WidgetId parent, std::string name);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
         WidgetId addVerticalLayout(WidgetId parent, std::string name, Margins margins = {}, int spacing = 0);
+        WidgetId addHorizontalLayout(WidgetId parent, std::string name, Margins margins = {}, int spacing = 0);
 
     private:
         WidgetId add(WidgetId parent, Widget widget);

@@ -3,6 +3,15 @@
 #include <stdexcept>
 #include <utility>
 
+namespace
+{
+    void validateLayout(ui::Margins margins, int spacing)
+    {
+        if (margins.left < 0 || margins.top < 0 || margins.right < 0 || margins.bottom < 0 || spacing < 0)
+            throw std::invalid_argument("layout margins and spacing must be nonnegative");
+    }
+}
+
 namespace ui
 {
     Form::Form(std::string rootName)
@@ -34,15 +43,21 @@ namespace ui
 
     WidgetId Form::addVerticalLayout(WidgetId parent, std::string name, Margins margins, int spacing)
     {
-        if (margins.left < 0 || margins.top < 0 || margins.right < 0 || margins.bottom < 0 || spacing < 0)
-            throw std::invalid_argument("layout margins and spacing must be nonnegative");
+        validateLayout(margins, spacing);
         return add(parent, {std::move(name), VerticalLayout{{}, margins, spacing}});
+    }
+
+    WidgetId Form::addHorizontalLayout(WidgetId parent, std::string name, Margins margins, int spacing)
+    {
+        validateLayout(margins, spacing);
+        return add(parent, {std::move(name), HorizontalLayout{{}, margins, spacing}});
     }
 
     WidgetId Form::add(WidgetId parent, Widget child)
     {
         const auto& parentValue = widgets_.at(parent).value;
-        if (!std::holds_alternative<Container>(parentValue) && !std::holds_alternative<VerticalLayout>(parentValue))
+        if (!std::holds_alternative<Container>(parentValue) && !std::holds_alternative<VerticalLayout>(parentValue) &&
+            !std::holds_alternative<HorizontalLayout>(parentValue))
             throw std::invalid_argument("parent cannot contain children");
         if (find(child.name)) throw std::invalid_argument("duplicate widget name: " + child.name);
 
@@ -52,7 +67,8 @@ namespace ui
         {
             auto& value = widgets_[parent].value;
             if (auto* container = std::get_if<Container>(&value)) container->children.push_back(id);
-            else std::get<VerticalLayout>(value).children.push_back(id);
+            else if (auto* vertical = std::get_if<VerticalLayout>(&value)) vertical->children.push_back(id);
+            else std::get<HorizontalLayout>(value).children.push_back(id);
         }
         catch (...)
         {

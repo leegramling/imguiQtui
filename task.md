@@ -281,14 +281,39 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T09 — Import horizontal and nested layouts
+## T09a — Represent horizontal layouts
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T07b
 
-**Goal:** Import horizontal and nested layouts.
+**Goal:** Represent horizontal layouts and nested layout children in the form.
 
-**Notes:** Support recursive rows and columns.
+**Notes:** Add the core row value and allow rows and columns as parents. XML import is T09b; geometry remains T10.
+
+**Questions:** How are horizontal and vertical layout values represented consistently?
+
+**Files:** `include/ui/Form.hpp`, `src/core/`, `tests/`
+
+**Completion tests:** Test nested row inside column, ordered IDs, margins, spacing, invalid parents and negative sizes.
+
+**Completion answer (fill after work):**
+- Result and evidence: Added horizontal layout values with ordered children, margins and spacing. Tests cover a row nested in a column, a column nested in a row, invalid parents and negative margins.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 4/4 tests passed in each configuration.
+- Actual files changed: `include/ui/Form.hpp`, `src/core/Form.cpp`, `tests/form_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Rows mirror columns and share validation of nonnegative margins and spacing; both accept ordered children. XML import and geometry remain separate steps.
+- Was the smallest step taken to complete the goal? Yes; this adds only the form model needed for nested layout import.
+- Remaining work: T09b imports horizontal and nested layouts.
+
+---
+
+## T09b — Import horizontal and nested layouts
+
+**Status:** NOT STARTED  
+**Depends on:** T09a,T07b
+
+**Goal:** Import horizontal and recursively nested layouts.
+
+**Notes:** Preserve item order and existing layout property/default handling.
 
 **Questions:** How is invalid nesting diagnosed?
 
@@ -309,7 +334,7 @@ If a task contains more than one independently testable change, split it before 
 ## T10 — Arrange horizontal and nested layouts
 
 **Status:** NOT STARTED  
-**Depends on:** T08b,T09
+**Depends on:** T08b,T09b
 
 **Goal:** Arrange horizontal and nested layouts.
 

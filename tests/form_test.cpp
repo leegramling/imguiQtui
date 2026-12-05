@@ -50,5 +50,19 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.addVerticalLayout(first, "bad-parent"); return 10; }
     catch (const std::invalid_argument&) {}
+    const auto rowLayout = form.addHorizontalLayout(layout, "nested-row", {4, 3, 2, 1}, 7);
+    const auto left = form.addLabel(rowLayout, "left", "Left");
+    const auto right = form.addLabel(rowLayout, "right", "Right");
+    const auto nestedColumn = form.addVerticalLayout(rowLayout, "nested-column");
+    const auto& rowValue = std::get<ui::HorizontalLayout>(form.widget(rowLayout).value);
+    if (std::get<ui::VerticalLayout>(form.widget(layout).value).children !=
+            std::vector<ui::WidgetId>{top, bottom, rowLayout} ||
+        rowValue.children != std::vector<ui::WidgetId>{left, right, nestedColumn} ||
+        rowValue.margins.left != 4 || rowValue.margins.top != 3 || rowValue.margins.right != 2 ||
+        rowValue.margins.bottom != 1 || rowValue.spacing != 7 || form.find("nested-row") != rowLayout) return 11;
+    try { form.addHorizontalLayout(form.root(), "negative-row", {-1, 0, 0, 0}); return 12; }
+    catch (const std::invalid_argument&) {}
+    try { form.addHorizontalLayout(first, "bad-row-parent"); return 13; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }
