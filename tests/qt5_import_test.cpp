@@ -51,5 +51,21 @@ int main(int argc, char** argv)
         if (message.find("vertical_invalid.ui") == std::string::npos ||
             message.find("layout column: property spacing") == std::string::npos) return 10;
     }
+    const auto nested = ui::loadQt5Form(dir + "nested_layout.ui");
+    const auto column = nested.find("column"), row = nested.find("row"), top = nested.find("top");
+    const auto left = nested.find("left"), right = nested.find("right");
+    if (!column || !row || !top || !left || !right) return 11;
+    const auto& colValue = std::get<ui::VerticalLayout>(nested.widget(*column).value);
+    const auto& rowValue = std::get<ui::HorizontalLayout>(nested.widget(*row).value);
+    if (colValue.children != std::vector<ui::WidgetId>{*top, *row} ||
+        rowValue.children != std::vector<ui::WidgetId>{*left, *right} ||
+        rowValue.spacing != 8 || rowValue.margins.left != 2 || colValue.spacing != 3) return 12;
+    try { ui::loadQt5Form(dir + "nested_invalid.ui"); return 13; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("nested_invalid.ui") == std::string::npos ||
+            message.find("layout column: expected item") == std::string::npos) return 14;
+    }
     return 0;
 }

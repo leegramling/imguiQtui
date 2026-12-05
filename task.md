@@ -308,7 +308,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T09b — Import horizontal and nested layouts
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T09a,T07b
 
 **Goal:** Import horizontal and recursively nested layouts.
@@ -322,12 +322,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Test nested row inside column, ordered IDs and invalid layout item diagnostics.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: The importer now recursively handles QHBoxLayout and QVBoxLayout items, preserving order and layout properties. Tests cover a row inside a column and a malformed item containing multiple widgets.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 4/4 tests passed in each configuration.
+- Actual files changed: `src/importers/qt5/Import.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/nested_layout.ui`, `tests/fixtures/nested_invalid.ui`, `task.md`.
+- Questions resolved / decisions / blockers: Invalid layout items report the file and containing layout; layout properties and defaults use the same rules for rows and columns. Rendering nested layouts remains deferred to T11.
+- Was the smallest step taken to complete the goal? Yes; this extends the existing importer without implementing layout geometry or rendering.
+- Remaining work: T10 arranges horizontal and nested layouts.
 
 ---
 

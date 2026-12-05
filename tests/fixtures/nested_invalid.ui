@@ -1,0 +1,3 @@
+<ui version="4.0"><widget class="QWidget" name="root"><layout class="QVBoxLayout" name="column">
+ <item><widget class="QLabel" name="one"/><widget class="QLabel" name="two"/></item>
+ </layout></widget></ui>

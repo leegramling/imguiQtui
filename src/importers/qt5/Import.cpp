@@ -42,10 +42,11 @@ namespace
         catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
     }
 
-    void addLayout(ui::Form& form, const XMLElement& layout, const std::string& file, int defaultMargin, int defaultSpacing)
+    void addLayout(ui::Form& form, ui::WidgetId parent, const XMLElement& layout, const std::string& file, int defaultMargin, int defaultSpacing)
     {
-        if (!is(layout.Attribute("class"), "QVBoxLayout") || !layout.Attribute("name"))
-            fail(file, "expected named QVBoxLayout");
+        const bool vertical = is(layout.Attribute("class"), "QVBoxLayout");
+        if ((!vertical && !is(layout.Attribute("class"), "QHBoxLayout")) || !layout.Attribute("name"))
+            fail(file, std::string("unsupported or unnamed layout: ") + (layout.Attribute("class") ? layout.Attribute("class") : "<missing class>"));
         const std::string context = std::string("layout ") + layout.Attribute("name");
         ui::Margins margins{defaultMargin, defaultMargin, defaultMargin, defaultMargin};
         int spacing = defaultSpacing;
@@ -65,15 +66,20 @@ namespace
             else fail(file, context + ": unsupported property " + name);
         }
         ui::WidgetId id;
-        try { id = form.addVerticalLayout(form.root(), layout.Attribute("name"), margins, spacing); }
+        try
+        {
+            id = vertical ? form.addVerticalLayout(parent, layout.Attribute("name"), margins, spacing)
+                          : form.addHorizontalLayout(parent, layout.Attribute("name"), margins, spacing);
+        }
         catch (const std::invalid_argument& error) { fail(file, context + ": " + error.what()); }
         for (auto* item = layout.FirstChildElement(); item; item = item->NextSiblingElement())
         {
             if (is(item->Name(), "property")) continue;
             const auto* child = item->FirstChildElement();
             if (!is(item->Name(), "item") || !child || child->NextSiblingElement())
-                fail(file, context + ": expected item containing one widget");
-            addLabel(form, id, *child, file);
+                fail(file, context + ": expected item containing one widget or layout");
+            if (is(child->Name(), "layout")) addLayout(form, id, *child, file, defaultMargin, defaultSpacing);
+            else addLabel(form, id, *child, file);
         }
     }
 }
@@ -119,7 +125,7 @@ namespace ui
         Form form(root->Attribute("name"));
         const auto* child = root->FirstChildElement();
         if (!child || child->NextSiblingElement()) fail(filename, "root must contain one widget or layout");
-        if (is(child->Name(), "layout")) addLayout(form, *child, filename, defaultMargin, defaultSpacing);
+        if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing);
         else addLabel(form, form.root(), *child, filename);
         return form;
     }
