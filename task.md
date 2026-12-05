@@ -331,14 +331,39 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T10 — Arrange horizontal and nested layouts
+## T10a — Measure horizontal and nested layouts
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T08b,T09b
 
-**Goal:** Arrange horizontal and nested layouts.
+**Goal:** Measure horizontal and nested layouts using injected leaf metrics.
 
-**Notes:** Reuse vertical algorithm where sensible.
+**Notes:** Measure rows and columns bottom-up; arrangement remains T10b.
+
+**Questions:** How do row and column measurements combine child sizes?
+
+**Files:** `src/layout/`, `tests/`
+
+**Completion tests:** Assert exact measurements for nested rows and columns with synthetic metrics, margins and spacing.
+
+**Completion answer (fill after work):**
+- Result and evidence: Added bottom-up measurement of nested rows and columns using injected label metrics; tests assert exact sizes, margins and gaps.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 4/4 tests passed in each configuration.
+- Actual files changed: `include/ui/Layout.hpp`, `src/layout/Layout.cpp`, `tests/layout_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: A layout sums child sizes and gaps along its axis, takes the maximum across the other axis, and adds margins. The previous single-column API remains available until arrangement is generalized.
+- Was the smallest step taken to complete the goal? Yes; this adds and tests measurement without changing arrangement or rendering.
+- Remaining work: T10b arranges nested layouts.
+
+---
+
+## T10b — Arrange horizontal and nested layouts
+
+**Status:** NOT STARTED  
+**Depends on:** T10a,T08b
+
+**Goal:** Arrange horizontal and nested layouts using measured sizes.
+
+**Notes:** Reuse vertical algorithm where sensible; clip and report overflow.
 
 **Questions:** How are cross-axis preferred sizes handled?
 
@@ -359,7 +384,7 @@ If a task contains more than one independently testable change, split it before 
 ## T11 — Draw nested imported layouts
 
 **Status:** NOT STARTED  
-**Depends on:** T06,T10
+**Depends on:** T06,T10b
 
 **Goal:** Draw nested imported layouts.
 
@@ -509,7 +534,7 @@ If a task contains more than one independently testable change, split it before 
 ## T17 — Support size constraints and stretch
 
 **Status:** NOT STARTED  
-**Depends on:** T10,T15
+**Depends on:** T10b,T15
 
 **Goal:** Support size constraints and stretch.
 

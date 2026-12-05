@@ -6,6 +6,53 @@
 
 namespace ui
 {
+    namespace
+    {
+        Size measureNode(const Form& form, WidgetId id, const LeafMetrics& metrics)
+        {
+            const auto& value = form.widget(id).value;
+            if (std::holds_alternative<Label>(value))
+            {
+                const Size size = metrics(id);
+                if (!std::isfinite(size.width) || !std::isfinite(size.height) || size.width < 0 || size.height < 0)
+                    throw std::invalid_argument("leaf metrics must be finite and nonnegative");
+                return size;
+            }
+            const auto* vertical = std::get_if<VerticalLayout>(&value);
+            const auto* horizontal = std::get_if<HorizontalLayout>(&value);
+            if (!vertical && !horizontal) throw std::invalid_argument("expected a layout or label");
+            const auto& children = vertical ? vertical->children : horizontal->children;
+            const auto& margins = vertical ? vertical->margins : horizontal->margins;
+            const int spacing = vertical ? vertical->spacing : horizontal->spacing;
+            Size result{static_cast<float>(margins.left) + margins.right,
+                        static_cast<float>(margins.top) + margins.bottom};
+            float primary = 0, cross = 0;
+            bool first = true;
+            for (const auto child : children)
+            {
+                const auto size = measureNode(form, child, metrics);
+                if (!first) primary += spacing;
+                primary += vertical ? size.height : size.width;
+                cross = std::max(cross, vertical ? size.width : size.height);
+                first = false;
+            }
+            result.width += vertical ? cross : primary;
+            result.height += vertical ? primary : cross;
+            if (!std::isfinite(result.width) || !std::isfinite(result.height))
+                throw std::overflow_error("layout measurement overflow");
+            return result;
+        }
+    }
+
+    Size measureLayout(const Form& form, WidgetId id, const LeafMetrics& metrics)
+    {
+        const auto& value = form.widget(id).value;
+        if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value))
+            throw std::invalid_argument("widget is not a layout");
+        if (!metrics) throw std::invalid_argument("leaf metrics are required");
+        return measureNode(form, id, metrics);
+    }
+
     Size measureVerticalLayout(const Form& form, WidgetId id, const LeafMetrics& metrics)
     {
         const auto* layout = std::get_if<VerticalLayout>(&form.widget(id).value);

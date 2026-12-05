@@ -44,5 +44,24 @@ int main()
     catch (const std::invalid_argument&) {}
     try { ui::arrangeVerticalLayout(form, layout, {0, 0, std::numeric_limits<float>::infinity(), 1}, metrics); return 10; }
     catch (const std::invalid_argument&) {}
+    ui::Form nested("nested-root");
+    const auto column = nested.addVerticalLayout(nested.root(), "column", {1, 1, 1, 1}, 2);
+    const auto top = nested.addLabel(column, "top", "top");
+    const auto row = nested.addHorizontalLayout(column, "row", {2, 2, 2, 2}, 3);
+    const auto left = nested.addLabel(row, "left", "left");
+    const auto right = nested.addLabel(row, "right", "right");
+    const auto nestedMetrics = [=](ui::WidgetId id) -> ui::Size {
+        if (id == top) return {10, 4};
+        if (id == left) return {5, 6};
+        if (id == right) return {7, 8};
+        throw std::invalid_argument("unexpected label");
+    };
+    const auto rowSize = ui::measureLayout(nested, row, nestedMetrics);
+    const auto columnSize = ui::measureLayout(nested, column, nestedMetrics);
+    if (rowSize.width != 19 || rowSize.height != 12 || columnSize.width != 21 || columnSize.height != 20) return 11;
+    try { ui::measureLayout(nested, top, nestedMetrics); return 12; }
+    catch (const std::invalid_argument&) {}
+    try { ui::measureLayout(nested, column, [](ui::WidgetId) { return ui::Size{0, -1}; }); return 13; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }
