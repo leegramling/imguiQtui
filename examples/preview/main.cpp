@@ -1,15 +1,24 @@
 #include <vsg/all.h>
 #include <vsgImGui/RenderImGui.h>
 #include <vsgImGui/SendEventsToImGui.h>
+#include <ui/Qt5Import.hpp>
+
+#include "Draw.hpp"
 
 #include <iostream>
+#include <string_view>
 
-int main()
+int main(int argc, char** argv)
 {
+    if (argc != 3 || std::string_view(argv[1]) != "--ui")
+    {
+        std::cerr << "Usage: imguiUi --ui <path>\n";
+        return 1;
+    }
+
     try
     {
-        int counter = 0;
-        char input[128] = {};
+        auto form = ui::loadQt5Form(argv[2]);
         auto traits = vsg::WindowTraits::create();
         traits->windowTitle = "imguiUi";
 
@@ -24,12 +33,9 @@ int main()
         viewer->addWindow(window);
 
         auto renderImGui = vsgImGui::RenderImGui::create(window);
-        renderImGui->add([&counter, &input]() {
-            ImGui::Begin("imguiUi test");
-            if (ImGui::Button("Increment")) ++counter;
-            ImGui::SameLine();
-            ImGui::Text("Count: %d", counter);
-            ImGui::InputText("Keyboard test", input, sizeof(input));
+        renderImGui->add([&form]() {
+            ImGui::Begin("Form preview");
+            ui::drawForm(form);
             ImGui::End();
             return true;
         });
@@ -54,6 +60,11 @@ int main()
     catch (const vsg::Exception& error)
     {
         std::cerr << "VSG error: " << error.message << '\n';
+        return 1;
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << error.what() << '\n';
         return 1;
     }
 

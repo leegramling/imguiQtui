@@ -158,7 +158,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T06 — Render imported label
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T03,T05
 
 **Goal:** Render imported label.
@@ -172,12 +172,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Manual: --ui label.ui draws its text; changing XML changes display without recompilation.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: `imguiUi --ui <path>` imports the form and renders its label with `TextUnformatted` and an ID derived from its stable widget index. The user confirmed that the original and modified XML display their respective label text without recompilation.
+- Commands and test results: `cmake --build build` and `ctest --test-dir build --output-on-failure` passed (3/3 tests). `./build/imguiUi --ui /tmp/imguiui-no-such-file.ui` exited 1 with the filename and XML error. Created a modified fixture with `sed 's/Hello from Designer/Changed without recompiling/' assets/forms/label.ui > /tmp/imguiui-label-changed.ui` for the manual check.
+- Actual files changed: `CMakeLists.txt`, `examples/preview/main.cpp`, `src/backends/imgui/Draw.hpp`, `src/backends/imgui/Draw.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: The render callback receives the imported form by reference; vsgImGui supplies the active frame/context. The current renderer handles the single-label subset supported by T05; general traversal comes with later layout work.
+- Was the smallest step taken to complete the goal? Yes; the renderer draws imported data without adding layout or other widget support.
+- Remaining work: T07 imports vertical layouts.
 
 ---
 

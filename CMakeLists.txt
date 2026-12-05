@@ -20,9 +20,10 @@ target_link_libraries(designerui_qt5_importer PUBLIC designerui_core PRIVATE tin
 if(DESIGNERUI_BUILD_PREVIEW)
     find_package(vsg 1.1.14 CONFIG REQUIRED)
     find_package(vsgImGui 0.7.0 CONFIG REQUIRED)
-    add_executable(imguiUi examples/preview/main.cpp)
+    add_executable(imguiUi examples/preview/main.cpp src/backends/imgui/Draw.cpp)
     target_compile_features(imguiUi PRIVATE cxx_std_20)
-    target_link_libraries(imguiUi PRIVATE vsgImGui::vsgImGui)
+    target_include_directories(imguiUi PRIVATE src/backends/imgui)
+    target_link_libraries(imguiUi PRIVATE designerui_qt5_importer vsgImGui::vsgImGui)
 endif()
 
 if(BUILD_TESTING)
