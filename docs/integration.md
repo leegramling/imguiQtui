@@ -1,0 +1,39 @@
+# Dependency and integration inventory
+
+T00 inventory, 2026-12-05. The repository initially contained planning documents only: no build configuration, application source, or test framework. Git reported `CODEX_PROMPT.md`, `PLAN.md`, `task.md`, and `.gitignore` as untracked. No repository-specific `AGENTS.md` was found.
+
+## Dependencies
+
+- Sibling prefix: `/home/lgramling/dev/vsg_deps/install`, with headers, static libraries, and CMake package configurations. Configure future builds with `-DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install` (or the equivalent absolute local prefix).
+- Installed CMake packages: VSG 1.1.14 (`vsg::vsg`, `libvsg.a`) and vsgImGui 0.7.0 (`vsgImGui::vsgImGui`, `libvsgImGui.a`). Their source checkouts report `v1.1.13-63-g7c56d802` and `v0.7.0-2-g5014eed`, respectively; checkout revisions do not prove the installed archives' exact commits. vsgImGui exports VSG as a dependency and includes Dear ImGui; its installed header and linked runtime report ImGui 1.91.6.
+- A temporary CMake consumer configured with exact package versions, compiled, linked, and ran against these targets. This verifies basic binary compatibility on this machine, not rendering, resize, or input behavior. No dependency was changed.
+- Vulkan pkg-config version is 1.3.204; CMake found `/usr/lib/x86_64-linux-gnu/libvulkan.so` and XCB 1.14. CMake is 3.22.1 and GCC is 11.4.0. `/usr/bin/designer` exists; its Qt version and GUI usability have not been verified.
+- At T00, no pugixml or tinyxml file was found in the sibling checkout, and `pkg-config --modversion pugixml` and `ldconfig -p` did not find pugixml. Subsequently, TinyXML-2 11.0.0 was selected and added as the `externals/tinyxml2` submodule; integrate it at T05. Initialize submodules after cloning with `git submodule update --init --recursive`. There is no existing project test framework to reuse.
+
+## Native integration and ownership
+
+The local reference is `../vsg_deps/vsgExamples/examples/ui/vsgimgui_example/vsgimgui_example.cpp`, with implementation in `../vsg_deps/vsgImGui/src/vsgImGui/`. The example creates `vsg::Viewer` and `vsg::Window`, adds the window to the viewer, constructs a `CommandGraph` and `RenderGraph`, adds `vsgImGui::RenderImGui`, installs `vsgImGui::SendEventsToImGui` before other event handlers, assigns record/submit and presentation tasks, and compiles the viewer. Its loop calls `advanceToNextFrame`, `handleEvents`, `update`, `recordAndSubmit`, and `present` in order. No GLFW is needed.
+
+VSG's window and viewer manage the native window, Vulkan surface, device, swapchain, event collection, rendering and presentation. `Window.cpp` lazily initializes surface and swapchain, recreates swapchain resources, and releases window resources through `clear()`; `Viewer.cpp` invokes resize on an out-of-date swapchain. Use VSG reference-counted ownership and keep the renderer alive while the device and window resources are available. Validate actual teardown and resizing in T02/T03.
+
+`RenderImGui(window)` initializes the Vulkan backend and creates an ImGui context if none exists; its destructor shuts down the backend and destroys the current ImGui and ImPlot contexts, including a context supplied beforehand. Use one renderer/context and do not separately destroy it. Its record traversal invokes the backend new-frame call, `ImGui::NewFrame`, child traversal, `EndFrame`, `Render`, and draw-data recording; application widgets belong in that traversal rather than a second frame loop. The event handler forwards input and marks events handled according to ImGui capture flags. Its configure-window handler updates `io.DisplaySize`, and its frame handler updates delta time. The inspected handler does not set `DisplayFramebufferScale`; verify high-DPI behavior and capture routing in T03 rather than assuming they are correct.
+
+## Verification and future smoke test
+
+The temporary consumer at `/tmp/imguiui-t00-probe` used `find_package(vsg 1.1.14 EXACT REQUIRED CONFIG)`, `find_package(vsgImGui 0.7.0 EXACT REQUIRED CONFIG)`, linked `vsgImGui::vsgImGui`, created a viewer and event handler, and printed `ImGui::GetVersion()`.
+
+```sh
+cmake -S /tmp/imguiui-t00-probe -B /tmp/imguiui-t00-probe/build -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install
+cmake --build /tmp/imguiui-t00-probe/build
+/tmp/imguiui-t00-probe/build/dependency_probe
+```
+
+All three passed; the executable printed `1.91.6`. This probe does not open a window. Once T02 supplies the application and build target, a proposed smoke test is:
+
+```sh
+cmake -S . -B build -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install
+cmake --build build --target imguiUi
+./build/imguiUi
+```
+
+The application commands are prospective, not executed; confirm window appearance, resizing and clean close manually at T02.

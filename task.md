@@ -1,0 +1,633 @@
+# task.md — smallest-step execution ledger
+
+Status values: NOT STARTED / IN PROGRESS / PASS / PARTIAL / BLOCKED. Execute one task per Codex invocation, in dependency order. Tests must be run, not merely written. A blocked manual check remains blocked. Suggested file paths may be adapted and recorded. Default build commands (adapt to actual generator/configuration): `cmake -S . -B build`, `cmake --build build --config Debug`, `ctest --test-dir build -C Debug --output-on-failure`. For headless testing, provide a documented option to disable the preview target.
+
+The VSG/vsgImGui test and preview application executable and CMake target are named `imguiUi`. Inspect the existing sibling dependency checkout at `../vsg_deps` before choosing or acquiring dependencies; its installation prefix is `../vsg_deps/install`. Use the pinned TinyXML-2 submodule at `externals/tinyxml2` for XML parsing; initialize it with `git submodule update --init --recursive` after cloning.
+
+If a task contains more than one independently testable change, split it before coding. Preserve dependency references. Completion answer is filled in by Codex after execution, not pre-approved.
+
+## T00 — Inventory repository and verify dependency integration
+
+**Status:** PASS  
+**Depends on:** None
+
+**Goal:** Inventory repository and verify dependency integration.
+
+**Notes:** Inspect `../vsg_deps`, including its `install` prefix, CMake package configurations, headers, libraries, source checkouts and examples. Check VSG, vsgImGui, Dear ImGui and any XML parser needed by the plan; record what is available, versions, compatibility and missing dependencies without assuming a library is usable merely because it exists. Record how to configure against the prefix (for example, `CMAKE_PREFIX_PATH`), build commands, native VSG window and surface lifecycle, vsgImGui API and ownership. Do not install or modify dependencies during this inspection.
+
+**Questions:** Which native VSG window/viewer and vsgImGui APIs are available in the installed versions?
+
+**Files:** `docs/integration.md`, `task.md`
+
+**Completion tests:** Record git status, tool/dependency versions and paths, relevant CMake targets and upstream example/API references, missing dependencies, and a concrete `imguiUi` smoke-test command. No source changes.
+
+**Completion answer (fill after work):**
+- Result and evidence: Inspected sibling VSG/vsgImGui sources, installed packages and examples; documented versions, integration ownership, missing XML parser and prospective `imguiUi` smoke test in `docs/integration.md`.
+- Commands and test results: `git status --short --untracked-files=all`; `cmake --version`; `c++ --version`; `pkg-config --modversion vulkan`; `pkg-config --modversion pugixml` (not found); `ldconfig -p`; source/header/package inspection with `rg` and `sed`; source checkout `git describe --tags --always --dirty`. A temporary consumer configured with `cmake -S /tmp/imguiui-t00-probe -B /tmp/imguiui-t00-probe/build -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install`, built with `cmake --build /tmp/imguiui-t00-probe/build`, and ran with `/tmp/imguiui-t00-probe/build/dependency_probe`: all passed, output `1.91.6`.
+- Actual files changed: `docs/integration.md`, `task.md` (temporary probe under `/tmp`).
+- Questions resolved / decisions / blockers: VSG 1.1.14 and vsgImGui 0.7.0 CMake targets link successfully; the local example and implementation identify native window, frame, context and event APIs. Pugixml was not found by the checks performed; resolve at T05. Rendering, framebuffer scale and GUI operation remain unverified until their respective tasks.
+- Was the smallest step taken to complete the goal? Yes; inventory and a minimal external link probe establish availability without implementing application functionality.
+- Remaining work: T01; later tasks verify actual GUI integration. TinyXML-2 was subsequently selected and added as a submodule for T05.
+
+---
+
+## T01 — Create headless core build and test target
+
+**Status:** NOT STARTED  
+**Depends on:** T00
+
+**Goal:** Create headless core build and test target.
+
+**Notes:** Reuse existing CMake and tests; no graphics linkage.
+
+**Questions:** Which existing test framework is available?
+
+**Files:** `CMakeLists.txt`, `tests/core_smoke.cpp`
+
+**Completion tests:** Configure/build core and run CTest; one smoke test passes without Qt or GPU.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T02 — Open a native VSG Vulkan window
+
+**Status:** NOT STARTED  
+**Depends on:** T00
+
+**Goal:** Open a native VSG Vulkan window in the `imguiUi` application.
+
+**Notes:** Create the `imguiUi` executable/CMake target using vsg::Window and vsg::Viewer following a verified upstream example; VSG owns rendering and window lifecycle. No ImGui yet. No GLFW dependency.
+
+**Questions:** How does native VSG manage the window, surface, resize and teardown?
+
+**Files:** `examples/preview/`, `CMakeLists.txt`
+
+**Completion tests:** Manual: clear-color VSG frame appears in native VSG window, resize and close cleanly; validation errors absent if layers available.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T03 — Render one native ImGui button in VSG demo
+
+**Status:** NOT STARTED  
+**Depends on:** T02
+
+**Goal:** Render one native ImGui button in VSG demo.
+
+**Notes:** Use compatible vsgImGui; exactly one context and frame lifecycle.
+
+**Questions:** How are input capture and framebuffer scale routed?
+
+**Files:** `examples/preview/`
+
+**Completion tests:** Manual: button renders and click increments counter once; resize and keyboard input work; no duplicate event delivery.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T04 — Add value-based document and stable widget IDs
+
+**Status:** NOT STARTED  
+**Depends on:** T01
+
+**Goal:** Add value-based document and stable widget IDs.
+
+**Notes:** Only container and label data initially; no renderer.
+
+**Questions:** How are duplicate names rejected?
+
+**Files:** `include/ui/Document.hpp`, `src/core/`, `tests/`
+
+**Completion tests:** Test root/child order, lookup, duplicate names and unknown ID handling.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T05 — Import one QLabel from Qt5 XML
+
+**Status:** NOT STARTED  
+**Depends on:** T04
+
+**Goal:** Import one QLabel from Qt5 XML.
+
+**Notes:** Use TinyXML-2 from `externals/tinyxml2`; integrate its CMake target and validate root and text. Initialize the submodule if needed.
+
+**Questions:** How are XML diagnostics represented?
+
+**Files:** `src/importers/qt5/`, `assets/forms/label.ui`, `tests/`
+
+**Completion tests:** Parse fixture; verify name/text; malformed XML and missing file fail with diagnostics.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T06 — Render imported label
+
+**Status:** NOT STARTED  
+**Depends on:** T03,T05
+
+**Goal:** Render imported label.
+
+**Notes:** Wrapper uses stable ID and TextUnformatted; no hardcoded label.
+
+**Questions:** Where is render context passed?
+
+**Files:** `src/backends/imgui/`, `examples/preview/`
+
+**Completion tests:** Manual: --ui label.ui draws its text; changing XML changes display without recompilation.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T07 — Import vertical layout
+
+**Status:** NOT STARTED  
+**Depends on:** T05
+
+**Goal:** Import vertical layout.
+
+**Notes:** Preserve ordered items; explicit margins/spacing.
+
+**Questions:** What defaults apply when properties omitted?
+
+**Files:** `src/importers/qt5/`, `tests/`, `assets/forms/`
+
+**Completion tests:** Test two ordered labels, explicit margins and spacing, fallback defaults.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T08 — Measure and arrange vertical layout
+
+**Status:** NOT STARTED  
+**Depends on:** T07
+
+**Goal:** Measure and arrange vertical layout.
+
+**Notes:** Inject fixed synthetic leaf metrics; rectangles independent of GPU.
+
+**Questions:** How is overflow reported?
+
+**Files:** `include/ui/Layout.hpp`, `src/layout/`, `tests/`
+
+**Completion tests:** Assert exact rectangles for two labels, margins, gap, and undersized container; no negative extent.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T09 — Import horizontal and nested layouts
+
+**Status:** NOT STARTED  
+**Depends on:** T07
+
+**Goal:** Import horizontal and nested layouts.
+
+**Notes:** Support recursive rows and columns.
+
+**Questions:** How is invalid nesting diagnosed?
+
+**Files:** `src/importers/qt5/`, `tests/`
+
+**Completion tests:** Test nested row inside column, ordered IDs and invalid layout item diagnostics.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T10 — Arrange horizontal and nested layouts
+
+**Status:** NOT STARTED  
+**Depends on:** T08,T09
+
+**Goal:** Arrange horizontal and nested layouts.
+
+**Notes:** Reuse vertical algorithm where sensible.
+
+**Questions:** How are cross-axis preferred sizes handled?
+
+**Files:** `src/layout/`, `tests/`
+
+**Completion tests:** Assert exact nested rectangles with synthetic metrics; repeat after container resize.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T11 — Draw nested imported layouts
+
+**Status:** NOT STARTED  
+**Depends on:** T06,T10
+
+**Goal:** Draw nested imported layouts.
+
+**Notes:** Use assigned rectangles, matching ImGui metrics and content origin.
+
+**Questions:** Which wrapper sizes are controllable?
+
+**Files:** `src/backends/imgui/`, `examples/preview/`
+
+**Completion tests:** Manual: nested label form has correct row/column order, gaps and resize behavior; compare Qt preview.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T12 — Import and render QPushButton
+
+**Status:** NOT STARTED  
+**Depends on:** T11
+
+**Goal:** Import and render QPushButton.
+
+**Notes:** Button label from XML; no callback system yet.
+
+**Questions:** How are identical visible labels distinguished?
+
+**Files:** `src/importers/qt5/`, `src/backends/imgui/`, `tests/`
+
+**Completion tests:** Parser test for button; manual two identically labeled buttons render as distinct ImGui items.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T13 — Add deferred typed click callbacks
+
+**Status:** NOT STARTED  
+**Depends on:** T12
+
+**Goal:** Add deferred typed click callbacks.
+
+**Notes:** Resolve object name once; support unregister.
+
+**Questions:** What happens if callback queues another event?
+
+**Files:** `include/ui/Event.hpp`, `src/core/`, `tests/`
+
+**Completion tests:** Test capturing lambda called once after dispatch, not during traversal; unknown name rejected; unregister works; manual click.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T14 — Add QLineEdit value and change callbacks
+
+**Status:** NOT STARTED  
+**Depends on:** T13
+
+**Goal:** Add QLineEdit value and change callbacks.
+
+**Notes:** UTF-8 mutable string; typed getter/setter; use supported ImGui string adapter.
+
+**Questions:** What are setter emission semantics?
+
+**Files:** `src/core/`, `src/importers/qt5/`, `src/backends/imgui/`, `tests/`
+
+**Completion tests:** Test initial text, setter, wrong type, single change event; manual edit including non-ASCII and long string.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T15 — Add QCheckBox and bool callbacks
+
+**Status:** NOT STARTED  
+**Depends on:** T14
+
+**Goal:** Add QCheckBox and bool callbacks.
+
+**Notes:** Initial checked state; typed value.
+
+**Questions:** What happens on unchanged value?
+
+**Files:** `src/core/`, `src/importers/qt5/`, `src/backends/imgui/`, `tests/`
+
+**Completion tests:** Test checked import, typed setter and change event; manual toggle once per click.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T16 — Honor enabled state through ancestors
+
+**Status:** NOT STARTED  
+**Depends on:** T15
+
+**Goal:** Honor enabled state through ancestors.
+
+**Notes:** Disabled controls must not emit user events; scope restoration.
+
+**Questions:** How is effective enabled state computed?
+
+**Files:** `src/core/`, `src/importers/qt5/`, `src/backends/imgui/`, `tests/`
+
+**Completion tests:** Test disabled parent and enabled sibling; manual disabled widget cannot be edited/clicked.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T17 — Support size constraints and stretch
+
+**Status:** NOT STARTED  
+**Depends on:** T10,T15
+
+**Goal:** Support size constraints and stretch.
+
+**Notes:** Implement simple fixed/preferred/expanding policies and min/max bounds; split if needed.
+
+**Questions:** Does a reproduced case justify Yoga?
+
+**Files:** `src/layout/`, `src/importers/qt5/`, `tests/`
+
+**Completion tests:** Assert allocation at two widths, 1:2 stretch, fixed size, max saturation and minimum overflow.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T18 — Support expanding QSpacerItem
+
+**Status:** NOT STARTED  
+**Depends on:** T17
+
+**Goal:** Support expanding QSpacerItem.
+
+**Notes:** Import orientation, size hint and supported size type.
+
+**Questions:** How are cross-axis spacers handled?
+
+**Files:** `src/importers/qt5/`, `src/layout/`, `tests/`
+
+**Completion tests:** Test spacer consumes remaining extent; button order unchanged; manual resize.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T19 — Implement theme resolution
+
+**Status:** NOT STARTED  
+**Depends on:** T15
+
+**Goal:** Implement theme resolution.
+
+**Notes:** Defaults, type styles, class and per-widget override; no ImGui yet.
+
+**Questions:** What is precedence for multiple classes? Use insertion order, last wins.
+
+**Files:** `include/ui/Theme.hpp`, `src/style/`, `tests/`
+
+**Completion tests:** Test each precedence layer and preservation of unspecified properties.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T20 — Apply resolved ImGui styles with RAII
+
+**Status:** NOT STARTED  
+**Depends on:** T19,T18
+
+**Goal:** Apply resolved ImGui styles with RAII.
+
+**Notes:** Scoped colors/padding/rounding, consistent measurement.
+
+**Questions:** Which styles are unsupported by native widgets?
+
+**Files:** `src/backends/imgui/`, `tests/`, `examples/preview/`
+
+**Completion tests:** Manual dark/light and primary override; adjacent widget style unaffected; headless ImGui context test if feasible.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T21 — Diagnose unsupported legacy UI features
+
+**Status:** NOT STARTED  
+**Depends on:** T20
+
+**Goal:** Diagnose unsupported legacy UI features.
+
+**Notes:** Audit importer; warnings for unsupported properties, errors for unsupported structural nodes.
+
+**Questions:** Which metadata is intentionally ignored?
+
+**Files:** `src/importers/qt5/`, `tests/`, `docs/compatibility.md`
+
+**Completion tests:** Tests for QGridLayout, custom widget, QSS, connections and duplicate names; diagnostics identify object/property and severity.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T22 — Assemble the MVP properties form
+
+**Status:** NOT STARTED  
+**Depends on:** T21
+
+**Goal:** Assemble the MVP properties form.
+
+**Notes:** One Designer-compatible .ui; wire Apply/Reset and checkbox via lambdas; no hardcoded widget tree.
+
+**Questions:** Can the fixture be opened without modification in Qt5 Designer?
+
+**Files:** `assets/forms/properties.ui`, `examples/preview/`, `tests/`
+
+**Completion tests:** Headless import asserts all names/order/default values; manual Apply prints current values, Reset restores defaults.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T23 — Compare Qt5 Designer and VSG/ImGui previews
+
+**Status:** NOT STARTED  
+**Depends on:** T22
+
+**Goal:** Compare Qt5 Designer and VSG/ImGui previews.
+
+**Notes:** Follow PLAN.md protocol; record screenshots and measurements; do not fabricate evidence.
+
+**Questions:** Are differences due to font metrics, style or layout defect?
+
+**Files:** `docs/comparison/`
+
+**Completion tests:** Both previews at two sizes, paired screenshots, comparison checklist, interaction tests; unresolved required deviations block PASS.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T24 — Verify clean MVP build and document use
+
+**Status:** NOT STARTED  
+**Depends on:** T23
+
+**Goal:** Verify clean MVP build and document use.
+
+**Notes:** No new features; clean build and regression run.
+
+**Questions:** Which platform-specific limitations remain?
+
+**Files:** `README.md`, `docs/compatibility.md`, `task.md`
+
+**Completion tests:** Clean configure/build/CTest, demo launch, no Qt runtime linkage (inspect platform binary dependencies), all gates recorded.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
