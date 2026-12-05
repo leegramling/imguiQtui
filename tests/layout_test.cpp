@@ -63,5 +63,23 @@ int main()
     catch (const std::invalid_argument&) {}
     try { ui::measureLayout(nested, column, [](ui::WidgetId) { return ui::Size{0, -1}; }); return 13; }
     catch (const std::invalid_argument&) {}
+    const auto tree = ui::arrangeLayout(nested, column, {0, 0, 30, 25}, nestedMetrics);
+    if (tree.overflow || tree.children.size() != 4 || tree.children[0].id != top ||
+        tree.children[0].rect.x != 1 || tree.children[0].rect.y != 1 ||
+        tree.children[0].rect.width != 28 || tree.children[0].rect.height != 4 ||
+        tree.children[1].id != row || tree.children[1].rect.x != 1 || tree.children[1].rect.y != 7 ||
+        tree.children[1].rect.width != 28 || tree.children[1].rect.height != 12 ||
+        tree.children[2].id != left || tree.children[2].rect.x != 3 || tree.children[2].rect.y != 9 ||
+        tree.children[2].rect.width != 5 || tree.children[2].rect.height != 8 ||
+        tree.children[3].id != right || tree.children[3].rect.x != 11 || tree.children[3].rect.y != 9 ||
+        tree.children[3].rect.width != 7 || tree.children[3].rect.height != 8) return 14;
+    const auto resized = ui::arrangeLayout(nested, column, {0, 0, 40, 30}, nestedMetrics);
+    if (resized.overflow || resized.children[0].rect.width != 38 || resized.children[1].rect.width != 38 ||
+        resized.children[2].rect.x != 3 || resized.children[3].rect.x != 11) return 15;
+    const auto small = ui::arrangeLayout(nested, column, {0, 0, 15, 12}, nestedMetrics);
+    if (!small.overflow || small.children.size() != 4 || small.children[1].rect.height != 4 ||
+        small.children[2].rect.height != 0 || small.children[3].rect.height != 0) return 16;
+    try { ui::arrangeLayout(nested, top, {}, nestedMetrics); return 17; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

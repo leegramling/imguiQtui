@@ -358,7 +358,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T10b — Arrange horizontal and nested layouts
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T10a,T08b
 
 **Goal:** Arrange horizontal and nested layouts using measured sizes.
@@ -372,12 +372,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Assert exact nested rectangles with synthetic metrics; repeat after container resize.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added recursive arrangement for rows and columns, returning ordered descendant rectangles and overflow. Tests assert exact nested positions at two sizes and clipping in an undersized container.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 4/4 tests passed in each configuration.
+- Actual files changed: `include/ui/Layout.hpp`, `src/layout/Layout.cpp`, `tests/layout_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Children use measured size along the layout axis and fill available cross-axis space. Bounds are clipped and overflow is reported; extra space allocation and size policies remain T17.
+- Was the smallest step taken to complete the goal? Yes; arrangement uses existing measurements and adds no renderer or size-policy behavior.
+- Remaining work: T11 draws nested imported layouts.
 
 ---
 

@@ -42,4 +42,7 @@ namespace ui
 
     // Child rectangles are clipped to the content area; negative bounds are clamped to zero.
     LayoutResult arrangeVerticalLayout(const Form& form, WidgetId layout, Rect bounds, const LeafMetrics& metrics);
+
+    // Returns descendants in traversal order, including nested layout rectangles.
+    LayoutResult arrangeLayout(const Form& form, WidgetId layout, Rect bounds, const LeafMetrics& metrics);
 }

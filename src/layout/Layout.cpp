@@ -3,12 +3,13 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <unordered_map>
 
 namespace ui
 {
     namespace
     {
-        Size measureNode(const Form& form, WidgetId id, const LeafMetrics& metrics)
+        Size measureNode(const Form& form, WidgetId id, const LeafMetrics& metrics, std::unordered_map<WidgetId, Size>* cache = nullptr)
         {
             const auto& value = form.widget(id).value;
             if (std::holds_alternative<Label>(value))
@@ -16,6 +17,7 @@ namespace ui
                 const Size size = metrics(id);
                 if (!std::isfinite(size.width) || !std::isfinite(size.height) || size.width < 0 || size.height < 0)
                     throw std::invalid_argument("leaf metrics must be finite and nonnegative");
+                if (cache) cache->emplace(id, size);
                 return size;
             }
             const auto* vertical = std::get_if<VerticalLayout>(&value);
@@ -30,7 +32,7 @@ namespace ui
             bool first = true;
             for (const auto child : children)
             {
-                const auto size = measureNode(form, child, metrics);
+                const auto size = measureNode(form, child, metrics, cache);
                 if (!first) primary += spacing;
                 primary += vertical ? size.height : size.width;
                 cross = std::max(cross, vertical ? size.width : size.height);
@@ -40,7 +42,40 @@ namespace ui
             result.height += vertical ? primary : cross;
             if (!std::isfinite(result.width) || !std::isfinite(result.height))
                 throw std::overflow_error("layout measurement overflow");
+            if (cache) cache->emplace(id, result);
             return result;
+        }
+
+        void arrangeNode(const Form& form, WidgetId id, Rect bounds,
+                         const std::unordered_map<WidgetId, Size>& sizes, LayoutResult& result)
+        {
+            const auto& value = form.widget(id).value;
+            const auto* vertical = std::get_if<VerticalLayout>(&value);
+            const auto* horizontal = std::get_if<HorizontalLayout>(&value);
+            if (!vertical && !horizontal) return;
+            const auto& children = vertical ? vertical->children : horizontal->children;
+            const auto& margins = vertical ? vertical->margins : horizontal->margins;
+            const int spacing = vertical ? vertical->spacing : horizontal->spacing;
+            const float left = std::min(bounds.width, static_cast<float>(margins.left));
+            const float top = std::min(bounds.height, static_cast<float>(margins.top));
+            const float right = std::max(left, bounds.width - static_cast<float>(margins.right));
+            const float bottom = std::max(top, bounds.height - static_cast<float>(margins.bottom));
+            float cursor = vertical ? top : left;
+            const float end = vertical ? bottom : right;
+            for (std::size_t i = 0; i < children.size(); ++i)
+            {
+                const auto child = children[i];
+                const auto size = sizes.at(child);
+                cursor = std::min(cursor, end);
+                const float extent = std::min(vertical ? size.height : size.width, end - cursor);
+                const Rect rect = vertical ? Rect{bounds.x + left, bounds.y + cursor, right - left, extent}
+                                           : Rect{bounds.x + cursor, bounds.y + top, extent, bottom - top};
+                result.children.push_back({child, rect});
+                if (rect.width < size.width || rect.height < size.height) result.overflow = true;
+                arrangeNode(form, child, rect, sizes, result);
+                cursor += extent;
+                if (i + 1 < children.size()) cursor = std::min(end, cursor + static_cast<float>(spacing));
+            }
         }
     }
 
@@ -51,6 +86,25 @@ namespace ui
             throw std::invalid_argument("widget is not a layout");
         if (!metrics) throw std::invalid_argument("leaf metrics are required");
         return measureNode(form, id, metrics);
+    }
+
+    LayoutResult arrangeLayout(const Form& form, WidgetId id, Rect bounds, const LeafMetrics& metrics)
+    {
+        if (!std::isfinite(bounds.x) || !std::isfinite(bounds.y) ||
+            !std::isfinite(bounds.width) || !std::isfinite(bounds.height))
+            throw std::invalid_argument("layout bounds must be finite");
+        const auto& value = form.widget(id).value;
+        if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value))
+            throw std::invalid_argument("widget is not a layout");
+        if (!metrics) throw std::invalid_argument("leaf metrics are required");
+        bounds.width = std::max(0.0f, bounds.width);
+        bounds.height = std::max(0.0f, bounds.height);
+        std::unordered_map<WidgetId, Size> sizes;
+        const auto measured = measureNode(form, id, metrics, &sizes);
+        LayoutResult result;
+        result.overflow = measured.width > bounds.width || measured.height > bounds.height;
+        arrangeNode(form, id, bounds, sizes, result);
+        return result;
     }
 
     Size measureVerticalLayout(const Form& form, WidgetId id, const LeafMetrics& metrics)
