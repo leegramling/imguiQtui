@@ -33,4 +33,38 @@ namespace ui
             throw std::overflow_error("layout measurement overflow");
         return result;
     }
+
+    LayoutResult arrangeVerticalLayout(const Form& form, WidgetId id, Rect bounds, const LeafMetrics& metrics)
+    {
+        if (!std::isfinite(bounds.x) || !std::isfinite(bounds.y) ||
+            !std::isfinite(bounds.width) || !std::isfinite(bounds.height))
+            throw std::invalid_argument("layout bounds must be finite");
+        bounds.width = std::max(0.0f, bounds.width);
+        bounds.height = std::max(0.0f, bounds.height);
+        if (!metrics) throw std::invalid_argument("leaf metrics are required");
+        std::vector<Size> sizes;
+        const auto measured = measureVerticalLayout(form, id, [&](WidgetId child) {
+            const Size size = metrics(child);
+            sizes.push_back(size);
+            return size;
+        });
+        const auto& layout = std::get<VerticalLayout>(form.widget(id).value);
+
+        LayoutResult result;
+        result.overflow = measured.width > bounds.width || measured.height > bounds.height;
+        const float left = std::min(bounds.width, static_cast<float>(layout.margins.left));
+        const float top = std::min(bounds.height, static_cast<float>(layout.margins.top));
+        const float right = std::max(left, bounds.width - static_cast<float>(layout.margins.right));
+        const float bottom = std::max(top, bounds.height - static_cast<float>(layout.margins.bottom));
+        float y = top;
+        for (std::size_t index = 0; index < layout.children.size(); ++index)
+        {
+            const float clippedY = std::min(y, bottom);
+            const float height = std::min(sizes[index].height, bottom - clippedY);
+            result.children.push_back({layout.children[index], {bounds.x + left, bounds.y + clippedY, right - left, height}});
+            y = clippedY + height;
+            if (index + 1 < layout.children.size()) y = std::min(bottom, y + static_cast<float>(layout.spacing));
+        }
+        return result;
+    }
 }

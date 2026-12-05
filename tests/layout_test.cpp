@@ -26,5 +26,23 @@ int main()
     catch (const std::invalid_argument&) {}
     try { ui::measureVerticalLayout(form, layout, [](ui::WidgetId) { return ui::Size{1, std::numeric_limits<float>::infinity()}; }); return 5; }
     catch (const std::invalid_argument&) {}
+    const auto arranged = ui::arrangeVerticalLayout(form, layout, {10, 20, 40, 50}, metrics);
+    if (arranged.overflow || arranged.children.size() != 2 || arranged.children[0].id != first ||
+        arranged.children[0].rect.x != 12 || arranged.children[0].rect.y != 23 ||
+        arranged.children[0].rect.width != 34 || arranged.children[0].rect.height != 11 ||
+        arranged.children[1].id != second || arranged.children[1].rect.x != 12 ||
+        arranged.children[1].rect.y != 40 || arranged.children[1].rect.width != 34 ||
+        arranged.children[1].rect.height != 13) return 6;
+    const auto clipped = ui::arrangeVerticalLayout(form, layout, {0, 0, 15, 25}, metrics);
+    if (!clipped.overflow || clipped.children[0].rect.width != 9 || clipped.children[0].rect.height != 11 ||
+        clipped.children[1].rect.y != 20 || clipped.children[1].rect.width != 9 ||
+        clipped.children[1].rect.height != 0) return 7;
+    const auto negative = ui::arrangeVerticalLayout(form, layout, {0, 0, -1, -1}, metrics);
+    if (!negative.overflow || negative.children[0].rect.width != 0 || negative.children[0].rect.height != 0 ||
+        negative.children[1].rect.width != 0 || negative.children[1].rect.height != 0) return 8;
+    try { ui::arrangeVerticalLayout(form, first, {}, metrics); return 9; }
+    catch (const std::invalid_argument&) {}
+    try { ui::arrangeVerticalLayout(form, layout, {0, 0, std::numeric_limits<float>::infinity(), 1}, metrics); return 10; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

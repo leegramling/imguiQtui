@@ -258,7 +258,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T08b — Arrange vertical layout
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T08a
 
 **Goal:** Arrange vertical layout children into rectangles using measured sizes.
@@ -272,12 +272,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Assert exact rectangles for two labels, margins, gap and undersized container; no negative extent.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added vertical child rectangles with content-area clipping and an overflow flag. Tests cover exact positions, margins, spacing, undersized and negative bounds, and invalid input.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` all passed; 4/4 tests passed in each configuration.
+- Actual files changed: `include/ui/Layout.hpp`, `src/layout/Layout.cpp`, `tests/layout_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Overflow is true when the measured size exceeds the clamped bounds; child rectangles are clipped to the content area, with nonnegative sizes. Children receive the content width and measured height. Nested layouts and more advanced sizing remain for later tasks.
+- Was the smallest step taken to complete the goal? Yes; arrangement builds on the existing measurement and stays independent of the renderer.
+- Remaining work: T09 imports horizontal and nested layouts.
 
 ---
 
