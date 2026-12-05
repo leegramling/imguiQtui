@@ -6,7 +6,7 @@
 
 int main(int argc, char** argv)
 {
-    if (argc != 3) return 1;
+    if (argc != 4) return 1;
     const auto form = ui::loadQt5Form(argv[1]);
     const auto label = form.find("greetingLabel");
     if (form.widget(form.root()).name != "LabelForm" || !label ||
@@ -25,6 +25,31 @@ int main(int argc, char** argv)
                 return 4;
             }
         }
+    }
+    const std::string dir = std::string(argv[3]) + "/";
+    const auto explicitForm = ui::loadQt5Form(dir + "vertical_explicit.ui");
+    const auto layoutId = explicitForm.find("column");
+    const auto first = explicitForm.find("first"), second = explicitForm.find("second");
+    if (!layoutId || !first || !second) return 5;
+    const auto& layout = std::get<ui::VerticalLayout>(explicitForm.widget(*layoutId).value);
+    if (layout.children != std::vector<ui::WidgetId>{*first, *second} ||
+        std::get<ui::Label>(explicitForm.widget(*first).value).text != "First" ||
+        layout.margins.left != 1 || layout.margins.top != 2 || layout.margins.right != 3 ||
+        layout.margins.bottom != 4 || layout.spacing != 5) return 6;
+    const auto defaults = ui::loadQt5Form(dir + "vertical_default.ui");
+    const auto& defaultLayout = std::get<ui::VerticalLayout>(defaults.widget(*defaults.find("column")).value);
+    if (defaultLayout.margins.left != 9 || defaultLayout.margins.top != 3 ||
+        defaultLayout.margins.right != 9 || defaultLayout.margins.bottom != 9 || defaultLayout.spacing != 6) return 7;
+    const auto fallback = ui::loadQt5Form(dir + "vertical_fallback.ui");
+    const auto& fallbackLayout = std::get<ui::VerticalLayout>(fallback.widget(*fallback.find("column")).value);
+    if (fallbackLayout.margins.left || fallbackLayout.margins.top || fallbackLayout.margins.right ||
+        fallbackLayout.margins.bottom || fallbackLayout.spacing) return 8;
+    try { ui::loadQt5Form(dir + "vertical_invalid.ui"); return 9; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("vertical_invalid.ui") == std::string::npos ||
+            message.find("layout column: property spacing") == std::string::npos) return 10;
     }
     return 0;
 }

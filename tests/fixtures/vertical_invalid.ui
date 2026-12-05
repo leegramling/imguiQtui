@@ -1,0 +1,3 @@
+<ui version="4.0"><widget class="QWidget" name="root"><layout class="QVBoxLayout" name="column">
+ <property name="spacing"><number>-1</number></property>
+ </layout></widget></ui>

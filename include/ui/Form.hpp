@@ -21,10 +21,25 @@ namespace ui
         std::string text;
     };
 
+    struct Margins
+    {
+        int left = 0;
+        int top = 0;
+        int right = 0;
+        int bottom = 0;
+    };
+
+    struct VerticalLayout
+    {
+        std::vector<WidgetId> children;
+        Margins margins;
+        int spacing = 0;
+    };
+
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label> value;
+        std::variant<Container, Label, VerticalLayout> value;
     };
 
     class Form
@@ -37,6 +52,7 @@ namespace ui
         std::optional<WidgetId> find(std::string_view name) const noexcept;
         WidgetId addContainer(WidgetId parent, std::string name);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
+        WidgetId addVerticalLayout(WidgetId parent, std::string name, Margins margins = {}, int spacing = 0);
 
     private:
         WidgetId add(WidgetId parent, Widget widget);

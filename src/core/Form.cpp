@@ -32,17 +32,27 @@ namespace ui
         return add(parent, {std::move(name), Label{std::move(text)}});
     }
 
+    WidgetId Form::addVerticalLayout(WidgetId parent, std::string name, Margins margins, int spacing)
+    {
+        if (margins.left < 0 || margins.top < 0 || margins.right < 0 || margins.bottom < 0 || spacing < 0)
+            throw std::invalid_argument("layout margins and spacing must be nonnegative");
+        return add(parent, {std::move(name), VerticalLayout{{}, margins, spacing}});
+    }
+
     WidgetId Form::add(WidgetId parent, Widget child)
     {
-        if (!std::holds_alternative<Container>(widgets_.at(parent).value))
-            throw std::invalid_argument("parent is not a container");
+        const auto& parentValue = widgets_.at(parent).value;
+        if (!std::holds_alternative<Container>(parentValue) && !std::holds_alternative<VerticalLayout>(parentValue))
+            throw std::invalid_argument("parent cannot contain children");
         if (find(child.name)) throw std::invalid_argument("duplicate widget name: " + child.name);
 
         const WidgetId id = widgets_.size();
         widgets_.push_back(std::move(child));
         try
         {
-            std::get<Container>(widgets_[parent].value).children.push_back(id);
+            auto& value = widgets_[parent].value;
+            if (auto* container = std::get_if<Container>(&value)) container->children.push_back(id);
+            else std::get<VerticalLayout>(value).children.push_back(id);
         }
         catch (...)
         {

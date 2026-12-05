@@ -6,6 +6,7 @@
 #include "Draw.hpp"
 
 #include <iostream>
+#include <stdexcept>
 #include <string_view>
 
 int main(int argc, char** argv)
@@ -19,6 +20,9 @@ int main(int argc, char** argv)
     try
     {
         auto form = ui::loadQt5Form(argv[2]);
+        for (const auto id : std::get<ui::Container>(form.widget(form.root()).value).children)
+            if (!std::holds_alternative<ui::Label>(form.widget(id).value))
+                throw std::runtime_error("Rendering layouts is not supported yet (see T11).");
         auto traits = vsg::WindowTraits::create();
         traits->windowTitle = "imguiUi";
 

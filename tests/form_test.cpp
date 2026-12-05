@@ -35,5 +35,20 @@ int main()
         form.addLabel(row, "extra" + std::to_string(i), "extra");
     if (form.find("first") != first || form.find("second") != second ||
         std::get<ui::Label>(form.widget(first).value).text != "First") return 7;
+    const auto layout = form.addVerticalLayout(form.root(), "layout", {1, 2, 3, 4}, 5);
+    const auto top = form.addLabel(layout, "top", "Top");
+    const auto bottom = form.addLabel(layout, "bottom", "Bottom");
+    const auto defaults = form.addVerticalLayout(form.root(), "defaults");
+    const auto& actual = std::get<ui::VerticalLayout>(form.widget(layout).value);
+    const auto& fallback = std::get<ui::VerticalLayout>(form.widget(defaults).value);
+    if (actual.children != std::vector<ui::WidgetId>{top, bottom} || actual.margins.left != 1 ||
+        actual.margins.top != 2 || actual.margins.right != 3 || actual.margins.bottom != 4 ||
+        actual.spacing != 5 || fallback.margins.left != 0 || fallback.margins.top != 0 ||
+        fallback.margins.right != 0 || fallback.margins.bottom != 0 || fallback.spacing != 0 ||
+        form.find("top") != top || form.find("bottom") != bottom) return 8;
+    try { form.addVerticalLayout(form.root(), "negative", {}, -1); return 9; }
+    catch (const std::invalid_argument&) {}
+    try { form.addVerticalLayout(first, "bad-parent"); return 10; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

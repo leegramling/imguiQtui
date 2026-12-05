@@ -181,35 +181,60 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T07 — Import vertical layout
+## T07a — Represent a vertical layout
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T05
 
-**Goal:** Import vertical layout.
+**Goal:** Represent a vertical layout and its ordered children, margins and spacing in the form.
 
-**Notes:** Preserve ordered items; explicit margins/spacing.
+**Notes:** Add only the core value model; XML import is T07b. Use zero margins and spacing as deterministic fallback values until import supplies explicit values or layout defaults.
 
 **Questions:** What defaults apply when properties omitted?
 
-**Files:** `src/importers/qt5/`, `tests/`, `assets/forms/`
+**Files:** `include/ui/Form.hpp`, `src/core/`, `tests/`
 
-**Completion tests:** Test two ordered labels, explicit margins and spacing, fallback defaults.
+**Completion tests:** Test two ordered children, explicit margins and spacing, fallback defaults, invalid parents and stable IDs.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added a vertical layout value with ordered children, margins and spacing; tests cover explicit and zero defaults, invalid parents and negative spacing, and existing stable-ID behavior.
+- Commands and test results: `cmake --build build` and `ctest --test-dir build --output-on-failure`; `cmake --build /tmp/imguiui-headless-t04` and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure`. Both configurations built and passed 3/3 tests.
+- Actual files changed: `include/ui/Form.hpp`, `src/core/Form.cpp`, `tests/form_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Unspecified core margins and spacing default to zero; these are deterministic fallbacks, not claims about Qt style defaults. Negative values are rejected. T07b handles XML defaults.
+- Was the smallest step taken to complete the goal? Yes; this adds only the data needed for the next importer step, without parsing or layout calculation.
+- Remaining work: T07b imports vertical layouts.
+
+---
+
+## T07b — Import vertical layout
+
+**Status:** PASS  
+**Depends on:** T07a,T05
+
+**Goal:** Import a Qt vertical layout with ordered labels, margins and spacing.
+
+**Notes:** Apply explicit properties and supported `layoutdefault` values; use documented core fallback where omitted. Keep unsupported structures diagnostic.
+
+**Questions:** How should malformed or unsupported layout properties be reported?
+
+**Files:** `src/importers/qt5/`, `tests/`, `assets/forms/`
+
+**Completion tests:** Import two ordered labels; test explicit margins and spacing, `layoutdefault`, fallback defaults and malformed input.
+
+**Completion answer (fill after work):**
+- Result and evidence: Imported QVBoxLayout items in order, with explicit margins and spacing, `layoutdefault` values and zero fallback. Tests exercise two labels, override precedence, defaults, and malformed spacing.
+- Commands and test results: `cmake --build build` and `ctest --test-dir build --output-on-failure`; `cmake --build /tmp/imguiui-headless-t04` and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure`. Both passed 3/3 tests. `./build/imguiUi --ui tests/fixtures/vertical_explicit.ui` exited 1 with the expected message that layout rendering is not yet supported.
+- Actual files changed: `CMakeLists.txt`, `src/importers/qt5/Import.cpp`, `examples/preview/main.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/vertical_explicit.ui`, `tests/fixtures/vertical_default.ui`, `tests/fixtures/vertical_fallback.ui`, `tests/fixtures/vertical_invalid.ui`, `task.md`.
+- Questions resolved / decisions / blockers: Invalid layout values report filename, layout name and property. Explicit margins and spacing override `layoutdefault`; absent values use zero as a deterministic fallback, which may differ from Qt style defaults. The preview rejects layout rendering until T11 instead of attempting to draw an unsupported value.
+- Was the smallest step taken to complete the goal? Yes; only vertical layout import and its required diagnostics were added, without geometry or rendering.
+- Remaining work: T08 measures and arranges vertical layouts.
 
 ---
 
 ## T08 — Measure and arrange vertical layout
 
 **Status:** NOT STARTED  
-**Depends on:** T07
+**Depends on:** T07b
 
 **Goal:** Measure and arrange vertical layout.
 
@@ -234,7 +259,7 @@ If a task contains more than one independently testable change, split it before 
 ## T09 — Import horizontal and nested layouts
 
 **Status:** NOT STARTED  
-**Depends on:** T07
+**Depends on:** T07b
 
 **Goal:** Import horizontal and nested layouts.
 

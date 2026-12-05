@@ -1,0 +1,4 @@
+<ui version="4.0"><widget class="QWidget" name="root"><layout class="QVBoxLayout" name="column">
+ <property name="topMargin"><number>3</number></property>
+ <item><widget class="QLabel" name="first"><property name="text"><string>First</string></property></widget></item>
+ </layout></widget><layoutdefault spacing="6" margin="9"/></ui>
