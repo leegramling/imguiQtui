@@ -20,9 +20,6 @@ int main(int argc, char** argv)
     try
     {
         auto form = ui::loadQt5Form(argv[2]);
-        for (const auto id : std::get<ui::Container>(form.widget(form.root()).value).children)
-            if (!std::holds_alternative<ui::Label>(form.widget(id).value))
-                throw std::runtime_error("Rendering layouts is not supported yet (see T11).");
         auto traits = vsg::WindowTraits::create();
         traits->windowTitle = "imguiUi";
 
@@ -38,7 +35,9 @@ int main(int argc, char** argv)
 
         auto renderImGui = vsgImGui::RenderImGui::create(window);
         renderImGui->add([&form]() {
-            ImGui::Begin("Form preview");
+            ImGui::SetNextWindowPos({0, 0});
+            ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
+            ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
             ui::drawForm(form);
             ImGui::End();
             return true;

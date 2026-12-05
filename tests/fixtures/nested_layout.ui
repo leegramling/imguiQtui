@@ -1,4 +1,4 @@
-<ui version="4.0"><widget class="QWidget" name="root">
+<ui version="4.0"><class>NestedForm</class><widget class="QWidget" name="root">
  <layout class="QVBoxLayout" name="column">
   <item><widget class="QLabel" name="top"><property name="text"><string>Top</string></property></widget></item>
   <item><layout class="QHBoxLayout" name="row">

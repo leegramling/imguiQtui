@@ -383,7 +383,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T11 — Draw nested imported layouts
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T06,T10b
 
 **Goal:** Draw nested imported layouts.
@@ -397,12 +397,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Manual: nested label form has correct row/column order, gaps and resize behavior; compare Qt preview.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Nested layouts use ImGui text metrics and arranged, clipped rectangles; the preview fills the native window so resizing changes available content. The user confirmed that the nested form in Qt Designer Preview and imguiUi looks the same in the requested order, gap and resize comparison.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 4/4 tests passed in each configuration. Fixture metadata was updated afterward; `ctest --test-dir build --output-on-failure` rechecks it.
+- Actual files changed: `src/backends/imgui/Draw.cpp`, `examples/preview/main.cpp`, `tests/fixtures/nested_layout.ui`, `task.md`.
+- Questions resolved / decisions / blockers: ImGui label text is positioned by cursor and clipped to assigned rectangles; its intrinsic height is determined by the font. Native widget height control remains for later widgets. The user confirmed the requested manual Qt Designer and imguiUi comparison.
+- Was the smallest step taken to complete the goal? Yes; only imported labels and existing layout rectangles are rendered, with no new widget support.
+- Remaining work: T12 imports and renders QPushButton.
 
 ---
 
