@@ -231,20 +231,45 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T08 — Measure and arrange vertical layout
+## T08a — Measure vertical layout
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T07b
 
-**Goal:** Measure and arrange vertical layout.
+**Goal:** Measure a vertical layout using injected label metrics.
 
-**Notes:** Inject fixed synthetic leaf metrics; rectangles independent of GPU.
+**Notes:** Measure bottom-up using synthetic leaf metrics; arrangement and overflow are T08b. Keep geometry independent of GPU.
+
+**Questions:** How are margins, spacing and empty layouts measured?
+
+**Files:** `include/ui/Layout.hpp`, `src/layout/`, `tests/`
+
+**Completion tests:** Assert exact measured dimensions for two labels, margins, gap and an empty layout; validate leaf metric inputs.
+
+**Completion answer (fill after work):**
+- Result and evidence: Added GPU-independent measurement for a vertical layout of labels using injected metrics. Tests cover two labels, margins, spacing, empty layout, invalid metrics and incorrect layout type.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` all passed; 4/4 tests passed in each configuration.
+- Actual files changed: `CMakeLists.txt`, `include/ui/Layout.hpp`, `src/layout/Layout.cpp`, `tests/layout_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Width is widest child plus horizontal margins; height is the sum of child heights, intervening gaps and vertical margins. Empty layouts measure their margins only. Metrics must be finite and nonnegative; nested layout measurement is deferred to T10.
+- Was the smallest step taken to complete the goal? Yes; measurement is independently tested without adding arrangement or rendering.
+- Remaining work: T08b arranges rectangles and reports overflow.
+
+---
+
+## T08b — Arrange vertical layout
+
+**Status:** NOT STARTED  
+**Depends on:** T08a
+
+**Goal:** Arrange vertical layout children into rectangles using measured sizes.
+
+**Notes:** Clamp negative available sizes; report overflow and clip when minima exceed available space.
 
 **Questions:** How is overflow reported?
 
 **Files:** `include/ui/Layout.hpp`, `src/layout/`, `tests/`
 
-**Completion tests:** Assert exact rectangles for two labels, margins, gap, and undersized container; no negative extent.
+**Completion tests:** Assert exact rectangles for two labels, margins, gap and undersized container; no negative extent.
 
 **Completion answer (fill after work):**
 - Result and evidence: PENDING
@@ -284,7 +309,7 @@ If a task contains more than one independently testable change, split it before 
 ## T10 — Arrange horizontal and nested layouts
 
 **Status:** NOT STARTED  
-**Depends on:** T08,T09
+**Depends on:** T08b,T09
 
 **Goal:** Arrange horizontal and nested layouts.
 
