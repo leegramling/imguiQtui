@@ -67,5 +67,17 @@ int main(int argc, char** argv)
         if (message.find("nested_invalid.ui") == std::string::npos ||
             message.find("layout column: expected item") == std::string::npos) return 14;
     }
+    const auto buttons = ui::loadQt5Form(dir + "buttons.ui");
+    const auto firstButton = buttons.find("firstButton"), secondButton = buttons.find("secondButton");
+    if (!firstButton || !secondButton || firstButton == secondButton ||
+        std::get<ui::Button>(buttons.widget(*firstButton).value).text != "Apply" ||
+        std::get<ui::Button>(buttons.widget(*secondButton).value).text != "Apply") return 15;
+    try { ui::loadQt5Form(dir + "button_invalid.ui"); return 16; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("button_invalid.ui") == std::string::npos ||
+            message.find("widget badButton: invalid text property") == std::string::npos) return 17;
+    }
     return 0;
 }

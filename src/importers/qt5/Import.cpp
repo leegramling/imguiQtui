@@ -27,10 +27,11 @@ namespace
         return value;
     }
 
-    void addLabel(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
+    void addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
     {
-        if (!is(element.Name(), "widget") || !is(element.Attribute("class"), "QLabel") || !element.Attribute("name"))
-            fail(file, std::string("unsupported widget element: ") + element.Name());
+        const bool label = is(element.Attribute("class"), "QLabel");
+        if (!is(element.Name(), "widget") || (!label && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
+            fail(file, std::string("unsupported or unnamed widget: ") + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
         const char* name = element.Attribute("name");
         const auto* property = element.FirstChildElement();
         if (!property || !is(property->Name(), "property") || !is(property->Attribute("name"), "text") || property->NextSiblingElement())
@@ -38,7 +39,11 @@ namespace
         const auto* text = property->FirstChildElement();
         if (!text || !is(text->Name(), "string") || text->NextSiblingElement())
             fail(file, std::string("widget ") + name + ": invalid text property");
-        try { form.addLabel(parent, name, text->GetText() ? text->GetText() : ""); }
+        try
+        {
+            if (label) form.addLabel(parent, name, text->GetText() ? text->GetText() : "");
+            else form.addButton(parent, name, text->GetText() ? text->GetText() : "");
+        }
         catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
     }
 
@@ -79,7 +84,7 @@ namespace
             if (!is(item->Name(), "item") || !child || child->NextSiblingElement())
                 fail(file, context + ": expected item containing one widget or layout");
             if (is(child->Name(), "layout")) addLayout(form, id, *child, file, defaultMargin, defaultSpacing);
-            else addLabel(form, id, *child, file);
+            else addTextWidget(form, id, *child, file);
         }
     }
 }
@@ -126,7 +131,7 @@ namespace ui
         const auto* child = root->FirstChildElement();
         if (!child || child->NextSiblingElement()) fail(filename, "root must contain one widget or layout");
         if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing);
-        else addLabel(form, form.root(), *child, filename);
+        else addTextWidget(form, form.root(), *child, filename);
         return form;
     }
 }

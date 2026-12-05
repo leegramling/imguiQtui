@@ -433,7 +433,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T12b — Import QPushButton
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T12a
 
 **Goal:** Import QPushButton names and text from Qt XML.
@@ -447,12 +447,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Parse buttons with identical text and distinct names; reject malformed button properties.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Imported named QPushButton values using the shared text-property parser. Tests cover two buttons with identical text and different IDs, and malformed button text diagnostics.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 4/4 tests passed in each configuration. `./build/imguiUi --ui tests/fixtures/buttons.ui` exited 1 with the expected unsupported-rendering message.
+- Actual files changed: `src/importers/qt5/Import.cpp`, `examples/preview/main.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/buttons.ui`, `tests/fixtures/button_invalid.ui`, `task.md`.
+- Questions resolved / decisions / blockers: Invalid text properties report the file and widget name. The preview rejects buttons until T12c, avoiding an unsupported renderer path.
+- Was the smallest step taken to complete the goal? Yes; this adds import and tests without adding button rendering or callbacks.
+- Remaining work: T12c renders QPushButton.
 
 ---
 
