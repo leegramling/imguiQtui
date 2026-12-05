@@ -133,7 +133,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T05 — Import one QLabel from Qt5 XML
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T04
 
 **Goal:** Import one QLabel from Qt5 XML.
@@ -147,12 +147,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Parse fixture; verify name/text; malformed XML and missing file fail with diagnostics.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added the TinyXML-2-backed importer and a Designer-format fixture with a QWidget root and one named QLabel. The test verifies the root, child order, name and text, and checks diagnostics for malformed XML and a missing file.
+- Commands and test results: `cmake -S . -B build -DDESIGNERUI_BUILD_PREVIEW=ON -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install`, `cmake --build build`, `ctest --test-dir build --output-on-failure`; `cmake -S . -B /tmp/imguiui-headless-t04 -DDESIGNERUI_BUILD_PREVIEW=OFF`, `cmake --build /tmp/imguiui-headless-t04`, `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure`. Both configurations built and passed 3/3 tests.
+- Actual files changed: `CMakeLists.txt`, `include/ui/Qt5Import.hpp`, `src/importers/qt5/Import.cpp`, `assets/forms/label.ui`, `tests/fixtures/malformed.ui`, `tests/qt5_import_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Import failures throw `std::runtime_error` with filename, severity and detail. The importer deliberately accepts only the single-label subset at this step and rejects unsupported structures; richer diagnostics and feature coverage remain later work. The fixture has not been checked manually in Qt Designer.
+- Was the smallest step taken to complete the goal? Yes; XML parsing lives in a separate target and handles the single-label fixture and required failure cases without graphics or Qt runtime linkage.
+- Remaining work: T06 renders the imported label; later importer tasks expand the supported subset.
 
 ---
 

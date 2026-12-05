@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LabelForm</class>
+ <widget class="QWidget" name="LabelForm">
+  <widget class="QLabel" name="greetingLabel">
+   <property name="text">
+    <string>Hello from Designer</string>
+   </property>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
