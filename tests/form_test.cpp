@@ -64,5 +64,14 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.addHorizontalLayout(first, "bad-row-parent"); return 13; }
     catch (const std::invalid_argument&) {}
+    const auto button1 = form.addButton(rowLayout, "apply", "Apply");
+    const auto button2 = form.addButton(rowLayout, "applyAgain", "Apply");
+    if (button1 == button2 || form.find("apply") != button1 || form.find("applyAgain") != button2 ||
+        std::get<ui::Button>(form.widget(button1).value).text != "Apply" ||
+        std::get<ui::Button>(form.widget(button2).value).text != "Apply") return 14;
+    try { form.addButton(rowLayout, "apply", "Other"); return 15; }
+    catch (const std::invalid_argument&) {}
+    try { form.addButton(first, "invalid-button", "No"); return 16; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

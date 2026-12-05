@@ -406,20 +406,70 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T12 — Import and render QPushButton
+## T12a — Represent button values
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T11
 
-**Goal:** Import and render QPushButton.
+**Goal:** Represent a named button and its text in the form.
 
-**Notes:** Button label from XML; no callback system yet.
+**Notes:** Core value only; import and rendering follow in T12b and T12c. No callbacks yet.
 
-**Questions:** How are identical visible labels distinguished?
+**Questions:** How are buttons with identical text distinguished in the form?
 
-**Files:** `src/importers/qt5/`, `src/backends/imgui/`, `tests/`
+**Files:** `include/ui/Form.hpp`, `src/core/`, `tests/`
 
-**Completion tests:** Parser test for button; manual two identically labeled buttons render as distinct ImGui items.
+**Completion tests:** Test button text, distinct IDs for identical text, duplicate names and invalid parents.
+
+**Completion answer (fill after work):**
+- Result and evidence: Added button text values and insertion into forms. Tests cover identical visible text with distinct IDs, name lookup, duplicate names and invalid parents.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 4/4 tests passed in each configuration.
+- Actual files changed: `include/ui/Form.hpp`, `src/core/Form.cpp`, `tests/form_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Buttons use stable widget IDs and unique object names independent of their visible text. Import, metrics, rendering and callbacks remain later work.
+- Was the smallest step taken to complete the goal? Yes; this adds only the value and its form behavior.
+- Remaining work: T12b imports QPushButton.
+
+---
+
+## T12b — Import QPushButton
+
+**Status:** NOT STARTED  
+**Depends on:** T12a
+
+**Goal:** Import QPushButton names and text from Qt XML.
+
+**Notes:** Reuse shared text property parsing; no callback system yet.
+
+**Questions:** How are invalid button properties diagnosed?
+
+**Files:** `src/importers/qt5/`, `tests/`
+
+**Completion tests:** Parse buttons with identical text and distinct names; reject malformed button properties.
+
+**Completion answer (fill after work):**
+- Result and evidence: PENDING
+- Commands and test results: PENDING
+- Actual files changed: PENDING
+- Questions resolved / decisions / blockers: PENDING
+- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
+- Remaining work: PENDING
+
+---
+
+## T12c — Render QPushButton
+
+**Status:** NOT STARTED  
+**Depends on:** T12b
+
+**Goal:** Render imported buttons with stable ImGui IDs.
+
+**Notes:** Button labels come from XML; no callback system yet.
+
+**Questions:** How are identical visible labels distinguished in ImGui?
+
+**Files:** `src/backends/imgui/`, `tests/`
+
+**Completion tests:** Manual: two identically labeled buttons render as distinct ImGui items.
 
 **Completion answer (fill after work):**
 - Result and evidence: PENDING
@@ -434,7 +484,7 @@ If a task contains more than one independently testable change, split it before 
 ## T13 — Add deferred typed click callbacks
 
 **Status:** NOT STARTED  
-**Depends on:** T12
+**Depends on:** T12c
 
 **Goal:** Add deferred typed click callbacks.
 

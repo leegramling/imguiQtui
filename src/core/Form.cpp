@@ -41,6 +41,11 @@ namespace ui
         return add(parent, {std::move(name), Label{std::move(text)}});
     }
 
+    WidgetId Form::addButton(WidgetId parent, std::string name, std::string text)
+    {
+        return add(parent, {std::move(name), Button{std::move(text)}});
+    }
+
     WidgetId Form::addVerticalLayout(WidgetId parent, std::string name, Margins margins, int spacing)
     {
         validateLayout(margins, spacing);

@@ -21,6 +21,11 @@ namespace ui
         std::string text;
     };
 
+    struct Button
+    {
+        std::string text;
+    };
+
     struct Margins
     {
         int left = 0;
@@ -46,7 +51,7 @@ namespace ui
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, VerticalLayout, HorizontalLayout> value;
+        std::variant<Container, Label, Button, VerticalLayout, HorizontalLayout> value;
     };
 
     class Form
@@ -59,6 +64,7 @@ namespace ui
         std::optional<WidgetId> find(std::string_view name) const noexcept;
         WidgetId addContainer(WidgetId parent, std::string name);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
+        WidgetId addButton(WidgetId parent, std::string name, std::string text);
         WidgetId addVerticalLayout(WidgetId parent, std::string name, Margins margins = {}, int spacing = 0);
         WidgetId addHorizontalLayout(WidgetId parent, std::string name, Margins margins = {}, int spacing = 0);
 
