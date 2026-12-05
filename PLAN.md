@@ -1,19 +1,19 @@
 # DesignerUI — MVP implementation plan
 
 ## Objective
-Build a C++20 library that loads Qt5 Designer `.ui` XML into a retained widget document and renders it through Dear ImGui in a VulkanSceneGraph (VSG) application using native VSG windowing and vsgImGui. The same unmodified `.ui` file must open in Qt5 Designer Preview and the demo application, enabling a side-by-side comparison.
+Build a C++20 library that loads Qt5 Designer `.ui` XML into a retained form and renders it through Dear ImGui in a VulkanSceneGraph (VSG) application using native VSG windowing and vsgImGui. The same unmodified `.ui` file must open in Qt5 Designer Preview and the demo application, enabling a side-by-side comparison.
 
 The test and preview application executable and CMake target are named `imguiUi`. Inspect the existing dependencies in `../vsg_deps`, including the `../vsg_deps/install` prefix, before selecting or acquiring dependencies.
 
 ## Scope and architecture
 - Qt5 Designer is an authoring and comparison tool only; no Qt runtime linkage in the library or demo.
 - VSG owns windowing, input, scene rendering and Vulkan resources. Use `vsg::Window`, `vsg::Viewer` and VSG event handlers with compatible vsgImGui. Verify the installed APIs and upstream examples; do not create a second ImGui context or duplicate input/frame processing. No GLFW dependency.
-- Core owns the document, widget values, names/IDs and events. Importer translates XML to core types. Layout assigns rectangles. Style resolver provides concrete styles. ImGui backend uses wrapper functions. Demo owns integration and application callbacks.
+- Core owns the form, widget values, names/IDs and events. Importer translates XML to core types. Layout assigns rectangles. Style resolver provides concrete styles. ImGui backend uses wrapper functions. Demo owns integration and application callbacks.
 - Use C++20 value types, `std::variant`, `std::vector`, stable index IDs for immutable structure, and `std::function`. No shared ownership or dynamic_cast-based widget hierarchy. Follow VSG's own ownership conventions at its boundary.
 - Use CMake, CTest, TinyXML-2 from the pinned `externals/tinyxml2` submodule, and the existing test framework or a minimal headless test executable. Pin compatible dependency versions; do not upgrade unrelated dependencies.
 
 ```text
-Qt5 Designer .ui -> Qt importer -> Document / widget state
+Qt5 Designer .ui -> Qt importer -> Form / widget state
                                       |        ^
                               Style + Layout   | events / callbacks
                                       v        |
@@ -46,7 +46,7 @@ Start with a tiny horizontal/vertical layout solver: measure bottom-up using inj
 Illustrative API (adjust minimally after repository inspection):
 
 ```cpp
-auto form = ui::Document::load("assets/forms/properties.ui");
+auto form = ui::Form::load("assets/forms/properties.ui");
 form.setTheme(ui::Theme::dark());
 form.onClick("applyButton", [&] { apply(form.getText("nameEdit")); });
 form.onChanged<bool>("visibleCheckBox", [&](bool v) { model.setVisible(v); });
@@ -64,7 +64,7 @@ Callbacks resolve names to stable IDs at registration; type mismatch is an error
 PLAN.md
  task.md
  CMakeLists.txt
- include/ui/       # Document, Widget, Theme, Layout, Event
+ include/ui/       # Form, Widget, Theme, Layout, Event
  src/core/
  src/importers/qt5/
  src/layout/

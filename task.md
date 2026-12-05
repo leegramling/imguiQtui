@@ -52,7 +52,7 @@ If a task contains more than one independently testable change, split it before 
 - Actual files changed: `CMakeLists.txt`, `src/core/core.cpp`, `tests/core_smoke.cpp`, `docs/integration.md`, `task.md`.
 - Questions resolved / decisions / blockers: No existing project test framework was present; use a minimal executable and CTest. Preview defaults off and explicitly reports unavailable if enabled before T02.
 - Was the smallest step taken to complete the goal? Yes; the smoke test checks that the core target builds and links without introducing application behavior.
-- Remaining work: T02 creates the `imguiUi` native window; T04 introduces core document behavior.
+- Remaining work: T02 creates the `imguiUi` native window; T04 introduces core form behavior.
 
 ---
 
@@ -102,32 +102,32 @@ If a task contains more than one independently testable change, split it before 
 - Actual files changed: `CMakeLists.txt`, `examples/preview/main.cpp`, `task.md`.
 - Questions resolved / decisions / blockers: `RenderImGui` owns the ImGui context and frame lifecycle; `SendEventsToImGui` forwards input before the close handler. The installed handler updates display size but does not explicitly set framebuffer scale; high-DPI behavior remains unverified. The user observed no duplicate click delivery during the interaction check.
 - Was the smallest step taken to complete the goal? Yes; the text field provides a direct keyboard-input check alongside the required button, without adding application architecture.
-- Remaining work: T04 adds the core document. Confirm high-DPI scaling if needed on a scaled display.
+- Remaining work: T04 adds the core form. Confirm high-DPI scaling if needed on a scaled display.
 
 ---
 
-## T04 — Add value-based document and stable widget IDs
+## T04 — Add value-based form and stable widget IDs
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T01
 
-**Goal:** Add value-based document and stable widget IDs.
+**Goal:** Add value-based form and stable widget IDs.
 
 **Notes:** Only container and label data initially; no renderer.
 
 **Questions:** How are duplicate names rejected?
 
-**Files:** `include/ui/Document.hpp`, `src/core/`, `tests/`
+**Files:** `include/ui/Form.hpp`, `src/core/`, `tests/`
 
 **Completion tests:** Test root/child order, lookup, duplicate names and unknown ID handling.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added a vector-backed form with index IDs, ordered container children, labels and name lookup. Tests cover root/child order, values, missing names, duplicates, invalid IDs, invalid parents and stable IDs after growth.
+- Commands and test results: `cmake -S . -B build -DDESIGNERUI_BUILD_PREVIEW=ON -DCMAKE_PREFIX_PATH=/home/lgramling/dev/vsg_deps/install`, `cmake --build build`, `ctest --test-dir build --output-on-failure`; `cmake -S . -B /tmp/imguiui-headless-t04 -DDESIGNERUI_BUILD_PREVIEW=OFF`, `cmake --build /tmp/imguiui-headless-t04`, `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure`. Both builds and both tests in each configuration passed.
+- Actual files changed: `CMakeLists.txt`, `include/ui/Form.hpp`, `src/core/Form.cpp`, `src/core/core.cpp` (removed empty placeholder), `tests/form_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Duplicate names throw `std::invalid_argument`; invalid IDs throw `std::out_of_range`, and missing names return an empty optional. IDs are stable indices; references to widget data can be invalidated when the form grows.
+- Was the smallest step taken to complete the goal? Yes; only container/label values and append-only structure were added, with no renderer or importer.
+- Remaining work: T05 imports a label from Qt XML.
 
 ---
 
