@@ -19,7 +19,7 @@ The current importer supports `QWidget` containers, `QLabel`, `QPushButton`, `QL
 
 `assets/forms/uiDesigner.ui` is a nonfunctional visual concept for a future designer application. Its palette lists only the current selection tool and supported widgets/layouts. The canvas and property inspector are sample content; the controls do not create widgets or edit a form.
 
-After building with the preview enabled, launch the separate window-title target:
+With the preview build enabled, run the sample in its default light theme for comparison with Qt Designer:
 
 ```sh
 ./build/uiDesigner --ui assets/forms/uiDesigner.ui

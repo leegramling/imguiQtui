@@ -55,7 +55,7 @@ int main(int argc, char** argv)
 
     try
     {
-        bool light = false;
+        bool light = DESIGNERUI_DEFAULT_LIGHT;
         std::string primary;
         for (int i = 3; i < argc; ++i)
         {
