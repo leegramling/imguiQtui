@@ -4,6 +4,7 @@
 #include <ui/Qt5Import.hpp>
 
 #include "Draw.hpp"
+#include "WindowTraits.hpp"
 #ifdef DESIGNERUI_XCB_CLIPBOARD
 #include "XcbClipboard.hpp"
 #endif
@@ -91,8 +92,7 @@ int main(int argc, char** argv)
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         XcbClipboard clipboard;
 #endif
-        auto traits = vsg::WindowTraits::create();
-        traits->windowTitle = "imguiUi";
+        auto traits = previewWindowTraits(form);
 
         auto window = vsg::Window::create(traits);
         if (!window)

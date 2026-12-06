@@ -229,5 +229,14 @@ int main(int argc, char** argv)
             warning.property != properties[i] || warning.message.empty()) return 49;
     }
     if (!ui::importQt5Form(argv[1]).diagnostics.empty()) return 50;
+    const auto geometry = ui::importQt5Form(dir + "root_geometry.ui");
+    const auto size = geometry.form.initialSize();
+    if (!size || size->width != 480 || size->height != 240 || !geometry.diagnostics.empty() || form.initialSize()) return 51;
+    try { ui::loadQt5Form(dir + "root_geometry_invalid.ui"); return 52; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("root_geometry_invalid.ui") == std::string::npos || message.find("widget root: property geometry") == std::string::npos) return 53;
+    }
     return 0;
 }

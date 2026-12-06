@@ -35,6 +35,12 @@ namespace ui
         widgets_.push_back({std::move(rootName), Container{}});
     }
 
+    void Form::setInitialSize(ContentSize size)
+    {
+        if (size.width <= 0 || size.height <= 0) throw std::invalid_argument("initial size must be positive");
+        initialSize_ = size;
+    }
+
     const Widget& Form::widget(WidgetId id) const
     {
         return widgets_.at(id);

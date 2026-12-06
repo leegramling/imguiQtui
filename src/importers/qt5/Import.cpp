@@ -370,7 +370,7 @@ namespace ui
         WidgetSizing rootSizing;
         bool seenMin = false, seenMax = false, seenPolicy = false;
         const XMLElement* child = nullptr;
-        bool seenEnabled = false;
+        bool seenEnabled = false, seenGeometry = false;
         for (auto* element = root->FirstChildElement(); element; element = element->NextSiblingElement())
         {
             if (is(element->Name(), "property"))
@@ -379,6 +379,26 @@ namespace ui
                 const std::string context = std::string("widget ") + root->Attribute("name") + ": property " + (name ? name : "<unnamed>");
                 if (sizeBoundProperty(*element, rootSizing, seenMin, seenMax, filename, context)) continue;
                 if (sizePolicyProperty(*element, rootSizing, seenPolicy, filename, context)) continue;
+                if (is(name, "geometry") && !seenGeometry)
+                {
+                    const auto* rect = element->FirstChildElement();
+                    const auto* x = rect ? rect->FirstChildElement("x") : nullptr;
+                    const auto* y = rect ? rect->FirstChildElement("y") : nullptr;
+                    const auto* width = rect ? rect->FirstChildElement("width") : nullptr;
+                    const auto* height = rect ? rect->FirstChildElement("height") : nullptr;
+                    int xValue = 0, yValue = 0, widthValue = 0, heightValue = 0;
+                    if (!rect || !is(rect->Name(), "rect") || rect->NextSiblingElement() || !x || !y || !width || !height ||
+                        rect->FirstChildElement() != x || x->NextSiblingElement() != y || y->NextSiblingElement() != width ||
+                        width->NextSiblingElement() != height || height->NextSiblingElement() ||
+                        x->QueryIntText(&xValue) != tinyxml2::XML_SUCCESS || y->QueryIntText(&yValue) != tinyxml2::XML_SUCCESS ||
+                        width->QueryIntText(&widthValue) != tinyxml2::XML_SUCCESS || height->QueryIntText(&heightValue) != tinyxml2::XML_SUCCESS ||
+                        widthValue <= 0 || heightValue <= 0)
+                        fail(filename, context + ": expected rectangle with positive width and height");
+                    form.setInitialSize({widthValue, heightValue});
+                    seenGeometry = true;
+                    continue;
+                }
+                if (is(name, "geometry")) fail(filename, context + ": duplicate geometry");
                 if (name && !is(name, "enabled")) { warn(diagnostics, filename, root->Attribute("name"), name); continue; }
                 if (!is(element->Attribute("name"), "enabled") || seenEnabled)
                     fail(filename, std::string("widget ") + root->Attribute("name") + ": unsupported or duplicate property");

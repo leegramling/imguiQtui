@@ -1,0 +1,4 @@
+<ui version="4.0"><widget class="QWidget" name="root">
+ <property name="geometry"><rect><x>10</x><y>20</y><width>480</width><height>240</height></rect></property>
+ <widget class="QLineEdit" name="input"/>
+ </widget></ui>

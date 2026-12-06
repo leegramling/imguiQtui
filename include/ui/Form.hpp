@@ -73,6 +73,12 @@ namespace ui
         AxisSizing vertical;
     };
 
+    struct ContentSize
+    {
+        int width;
+        int height;
+    };
+
     struct VerticalLayout
     {
         std::vector<WidgetId> children;
@@ -104,6 +110,8 @@ namespace ui
         explicit Form(std::string rootName);
 
         WidgetId root() const noexcept { return 0; }
+        void setInitialSize(ContentSize size);
+        std::optional<ContentSize> initialSize() const noexcept { return initialSize_; }
         const Widget& widget(WidgetId id) const;
         std::optional<WidgetId> find(std::string_view name) const noexcept;
         void setEnabled(WidgetId id, bool enabled);
@@ -129,5 +137,6 @@ namespace ui
     private:
         WidgetId add(WidgetId parent, Widget widget);
         std::vector<Widget> widgets_;
+        std::optional<ContentSize> initialSize_;
     };
 }

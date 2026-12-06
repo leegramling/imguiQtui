@@ -973,35 +973,61 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T22 — Assemble the MVP properties form
+## T22a — Import root geometry
 
-**Status:** NOT STARTED  
+**Status:** PASS
 **Depends on:** T21b
 
-**Goal:** Assemble the MVP properties form.
+**Goal:** Import root geometry and use its dimensions for the initial preview window.
 
-**Notes:** One Designer-compatible .ui; wire Apply/Reset and checkbox via lambdas; no hardcoded widget tree.
+**Notes:** Root geometry supplies initial content size; ignore its x/y position. The properties fixture and callbacks follow in T22b and T22c.
 
-**Questions:** Can the fixture be opened without modification in Qt5 Designer?
+**Questions:** How are absent and malformed root geometry values handled?
 
-**Files:** `assets/forms/properties.ui`, `examples/preview/`, `tests/`
+**Files:** `include/ui/Form.hpp`, `src/core/`, `src/importers/qt5/`, `examples/preview/`, `tests/`
 
-**Completion tests:** Headless import asserts all names/order/default values; manual Apply prints current values, Reset restores defaults.
+**Completion tests:** Import valid and malformed root geometry; verify stored dimensions and initial window trait selection.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Imported root geometry width and height into the form and applied them to initial VSG window traits. Tests cover valid, missing and malformed geometry, and default and explicit window traits.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 8/8 preview and 6/6 headless tests passed.
+- Actual files changed: `CMakeLists.txt`, `include/ui/Form.hpp`, `src/core/Form.cpp`, `src/importers/qt5/Import.cpp`, `examples/preview/main.cpp`, `examples/preview/WindowTraits.hpp`, `tests/qt5_import_test.cpp`, `tests/window_traits_test.cpp`, root geometry fixtures, `docs/compatibility.md`, and `task.md`.
+- Questions resolved / decisions / blockers: Absent geometry leaves VSG's default size; invalid or nonpositive dimensions are errors. Root x/y is validated but not used. Display scaling and decoration may affect observed logical content bounds.
+- Was the smallest step taken to complete the goal? Yes; this adds only root size import and window trait selection, tested without a GUI.
+- Remaining work: T22b creates the properties form.
+
+---
+
+## T22b — Create the properties form
+
+**Status:** NOT STARTED
+**Depends on:** T22a
+
+**Goal:** Create a Designer-compatible properties form with the planned widgets and layout.
+
+**Completion tests:** Headless import asserts all names, order, initial values, margins, spacing and stretch.
+
+**Completion answer:** PENDING
+
+---
+
+## T22c — Wire properties form callbacks
+
+**Status:** NOT STARTED
+**Depends on:** T22b
+
+**Goal:** Wire Apply, Reset and checkbox behavior using lambdas.
+
+**Completion tests:** Manual Apply prints current values; Reset restores defaults without emitting programmatic change events.
+
+**Completion answer:** PENDING
 
 ---
 
 ## T23 — Compare Qt5 Designer and VSG/ImGui previews
 
 **Status:** NOT STARTED  
-**Depends on:** T22
+**Depends on:** T22c
 
 **Goal:** Compare Qt5 Designer and VSG/ImGui previews.
 
