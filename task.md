@@ -1086,7 +1086,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T24 — Verify clean MVP build and document use
 
-**Status:** NOT STARTED  
+**Status:** PASS
 **Depends on:** T23
 
 **Goal:** Verify clean MVP build and document use.
@@ -1099,13 +1099,7 @@ If a task contains more than one independently testable change, split it before 
 
 **Completion tests:** Clean configure/build/CTest, demo launch, no Qt runtime linkage (inspect platform binary dependencies), all gates recorded.
 
-**Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+**Completion answer:** Configured two fresh CMake build directories with DESIGNERUI_BUILD_PREVIEW set to ON and OFF, built all targets, and ran CTest. All 10 preview and 8 headless tests passed. The clean preview ran with assets/forms/properties.ui until the three-second smoke timeout (124). On Linux, ldd listed Vulkan, XCB and system libraries with no Qt library or missing dependency. The README documents both builds and the launch command. Unicode composition, clipboard transfer limits and supported .ui features are documented in docs/compatibility.md. Was the smallest step taken? Yes. Verification required only a ledger update. Remaining: post-MVP toolkit expansion.
 
 ---
 
