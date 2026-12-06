@@ -9,6 +9,8 @@
 
 namespace ui
 {
+    class FormController;
+
     // The form and callback captures must outlive this queue and any dispatch.
     class ClickEvents
     {
@@ -21,6 +23,8 @@ namespace ui
         void dispatch();
 
     private:
+        friend class FormController;
+        void dispatchBatch(const std::vector<WidgetId>& current);
         WidgetId buttonId(std::string_view name) const;
         const Form& form_;
         std::unordered_map<WidgetId, std::function<void()>> callbacks_;
@@ -41,6 +45,8 @@ namespace ui
 
     private:
         struct Change { WidgetId id; std::string value; };
+        friend class FormController;
+        void dispatchBatch(const std::vector<Change>& current);
         WidgetId inputId(std::string_view name) const;
         Form& form_;
         std::unordered_map<WidgetId, std::function<void(const std::string&)>> callbacks_;
@@ -60,6 +66,8 @@ namespace ui
 
     private:
         struct Change { WidgetId id; bool value; };
+        friend class FormController;
+        void dispatchBatch(const std::vector<Change>& current);
         WidgetId checkboxId(std::string_view name) const;
         Form& form_;
         std::unordered_map<WidgetId, std::function<void(bool)>> callbacks_;
@@ -79,6 +87,8 @@ namespace ui
 
     private:
         struct Change { WidgetId id; int index; };
+        friend class FormController;
+        void dispatchBatch(const std::vector<Change>& current);
         WidgetId comboBoxId(std::string_view name) const;
         Form& form_;
         std::unordered_map<WidgetId, std::function<void(int)>> callbacks_;
@@ -99,6 +109,8 @@ namespace ui
     private:
         struct Change { WidgetId id; std::variant<int, double> value; };
         using Callback = std::variant<std::function<void(int)>, std::function<void(double)>>;
+        friend class FormController;
+        void dispatchBatch(const std::vector<Change>& current);
         WidgetId spinBoxId(std::string_view name, bool integer) const;
         Form& form_;
         std::unordered_map<WidgetId, Callback> callbacks_;
@@ -116,6 +128,8 @@ namespace ui
         void dispatch();
     private:
         struct Change { WidgetId id; int value; };
+        friend class FormController;
+        void dispatchBatch(const std::vector<Change>& current);
         WidgetId sliderId(std::string_view name) const;
         Form& form_;
         std::unordered_map<WidgetId, std::function<void(int)>> callbacks_;

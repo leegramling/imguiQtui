@@ -232,6 +232,17 @@ classDiagram
         +userChange(id, value)
         +dispatch()
     }
+    class FormController {
+        -Form reference
+        -ClickEvents clicks
+        -TextEvents textEdits
+        -CheckboxEvents checkboxes
+        -ComboBoxEvents comboBoxes
+        -SpinBoxEvents spinBoxes
+        -SliderEvents sliders
+        +form() Form
+        +dispatchEvents()
+    }
 
     class ImportResult {
         +Form form
@@ -318,6 +329,13 @@ classDiagram
     ComboBoxEvents --> Form : updates
     SpinBoxEvents --> Form : updates
     SliderEvents --> Form : updates
+    FormController --> Form : references
+    FormController *-- ClickEvents
+    FormController *-- TextEvents
+    FormController *-- CheckboxEvents
+    FormController *-- ComboBoxEvents
+    FormController *-- SpinBoxEvents
+    FormController *-- SliderEvents
     ImportResult *-- Form
     ImportResult *-- ImportDiagnostic
     Qt5Import ..> ImportResult : creates

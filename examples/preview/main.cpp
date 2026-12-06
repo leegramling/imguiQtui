@@ -2,6 +2,7 @@
 #include <vsgImGui/RenderImGui.h>
 #include <vsgImGui/SendEventsToImGui.h>
 #include <ui/Qt5Import.hpp>
+#include <ui/FormController.hpp>
 
 #include "PropertiesCallbacks.hpp"
 #include "WindowTraits.hpp"
@@ -128,14 +129,10 @@ int main(int argc, char** argv)
             theme.classes.emplace("primary", style);
             form.addStyleClass(*id, "primary");
         }
-        ui::ClickEvents events(form);
-        ui::TextEvents edits(form);
-        ui::CheckboxEvents toggles(form);
-        ui::ComboBoxEvents combos(form);
-        ui::SpinBoxEvents spins(form);
-        ui::SliderEvents sliders(form);
-        registerCallbacks(form, events, edits, toggles, combos, spins, sliders, form.root());
-        bindPropertiesCallbacks(form, events, toggles, std::cout);
+        ui::FormController controller(form);
+        registerCallbacks(form, controller.clicks(), controller.textEdits(), controller.checkboxes(),
+                          controller.comboBoxes(), controller.spinBoxes(), controller.sliders(), form.root());
+        bindPropertiesCallbacks(form, controller.clicks(), controller.checkboxes(), std::cout);
         std::exception_ptr renderError;
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         XcbClipboard clipboard;
@@ -157,14 +154,16 @@ int main(int argc, char** argv)
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         clipboard.install();
 #endif
-        renderImGui->add([&form, &theme, &events, &edits, &toggles, &combos, &spins, &sliders, &renderError]() {
+        renderImGui->add([&form, &theme, &controller, &renderError]() {
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
             try
             {
-                if (!renderError) ui::drawForm(form, theme, events, edits, toggles, combos, spins, sliders);
+                if (!renderError) ui::drawForm(form, theme, controller.clicks(), controller.textEdits(),
+                                              controller.checkboxes(), controller.comboBoxes(),
+                                              controller.spinBoxes(), controller.sliders());
             }
             catch (...) { renderError = std::current_exception(); }
             ImGui::End();
@@ -191,12 +190,7 @@ int main(int argc, char** argv)
             viewer->recordAndSubmit();
             viewer->present();
             if (renderError) std::rethrow_exception(renderError);
-            events.dispatch();
-            edits.dispatch();
-            toggles.dispatch();
-            combos.dispatch();
-            spins.dispatch();
-            sliders.dispatch();
+            controller.dispatchEvents();
         }
     }
     catch (const vsg::Exception& error)

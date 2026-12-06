@@ -40,24 +40,22 @@ namespace ui
         dispatching_ = true;
         std::vector<WidgetId> current;
         current.swap(pending_);
-        try
+        try { dispatchBatch(current); }
+        catch (...) { dispatching_ = false; throw; }
+        dispatching_ = false;
+    }
+
+    void ClickEvents::dispatchBatch(const std::vector<WidgetId>& current)
+    {
+        for (const auto id : current)
         {
-            for (const auto id : current)
+            const auto it = callbacks_.find(id);
+            if (it != callbacks_.end())
             {
-                const auto it = callbacks_.find(id);
-                if (it != callbacks_.end())
-                {
-                    auto callback = it->second;
-                    callback();
-                }
+                auto callback = it->second;
+                callback();
             }
         }
-        catch (...)
-        {
-            dispatching_ = false;
-            throw;
-        }
-        dispatching_ = false;
     }
 
     WidgetId TextEvents::inputId(std::string_view name) const
@@ -98,24 +96,22 @@ namespace ui
         dispatching_ = true;
         std::vector<Change> current;
         current.swap(pending_);
-        try
+        try { dispatchBatch(current); }
+        catch (...) { dispatching_ = false; throw; }
+        dispatching_ = false;
+    }
+
+    void TextEvents::dispatchBatch(const std::vector<Change>& current)
+    {
+        for (const auto& change : current)
         {
-            for (const auto& change : current)
+            const auto it = callbacks_.find(change.id);
+            if (it != callbacks_.end())
             {
-                const auto it = callbacks_.find(change.id);
-                if (it != callbacks_.end())
-                {
-                    auto callback = it->second;
-                    callback(change.value);
-                }
+                auto callback = it->second;
+                callback(change.value);
             }
         }
-        catch (...)
-        {
-            dispatching_ = false;
-            throw;
-        }
-        dispatching_ = false;
     }
 
     WidgetId CheckboxEvents::checkboxId(std::string_view name) const
@@ -156,24 +152,22 @@ namespace ui
         dispatching_ = true;
         std::vector<Change> current;
         current.swap(pending_);
-        try
+        try { dispatchBatch(current); }
+        catch (...) { dispatching_ = false; throw; }
+        dispatching_ = false;
+    }
+
+    void CheckboxEvents::dispatchBatch(const std::vector<Change>& current)
+    {
+        for (const auto& change : current)
         {
-            for (const auto& change : current)
+            const auto it = callbacks_.find(change.id);
+            if (it != callbacks_.end())
             {
-                const auto it = callbacks_.find(change.id);
-                if (it != callbacks_.end())
-                {
-                    auto callback = it->second;
-                    callback(change.value);
-                }
+                auto callback = it->second;
+                callback(change.value);
             }
         }
-        catch (...)
-        {
-            dispatching_ = false;
-            throw;
-        }
-        dispatching_ = false;
     }
 
     WidgetId ComboBoxEvents::comboBoxId(std::string_view name) const
@@ -213,24 +207,22 @@ namespace ui
         dispatching_ = true;
         std::vector<Change> current;
         current.swap(pending_);
-        try
+        try { dispatchBatch(current); }
+        catch (...) { dispatching_ = false; throw; }
+        dispatching_ = false;
+    }
+
+    void ComboBoxEvents::dispatchBatch(const std::vector<Change>& current)
+    {
+        for (const auto& change : current)
         {
-            for (const auto& change : current)
+            const auto it = callbacks_.find(change.id);
+            if (it != callbacks_.end())
             {
-                const auto it = callbacks_.find(change.id);
-                if (it != callbacks_.end())
-                {
-                    auto callback = it->second;
-                    callback(change.index);
-                }
+                auto callback = it->second;
+                callback(change.index);
             }
         }
-        catch (...)
-        {
-            dispatching_ = false;
-            throw;
-        }
-        dispatching_ = false;
     }
 
     WidgetId SpinBoxEvents::spinBoxId(std::string_view name, bool integer) const
@@ -297,26 +289,24 @@ namespace ui
         dispatching_ = true;
         std::vector<Change> current;
         current.swap(pending_);
-        try
-        {
-            for (const auto& change : current)
-            {
-                const auto it = callbacks_.find(change.id);
-                if (it == callbacks_.end()) continue;
-                auto callback = it->second;
-                if (std::holds_alternative<int>(change.value))
-                {
-                    if (const auto* typed = std::get_if<std::function<void(int)>>(&callback)) (*typed)(std::get<int>(change.value));
-                }
-                else if (const auto* typed = std::get_if<std::function<void(double)>>(&callback)) (*typed)(std::get<double>(change.value));
-            }
-        }
-        catch (...)
-        {
-            dispatching_ = false;
-            throw;
-        }
+        try { dispatchBatch(current); }
+        catch (...) { dispatching_ = false; throw; }
         dispatching_ = false;
+    }
+
+    void SpinBoxEvents::dispatchBatch(const std::vector<Change>& current)
+    {
+        for (const auto& change : current)
+        {
+            const auto it = callbacks_.find(change.id);
+            if (it == callbacks_.end()) continue;
+            auto callback = it->second;
+            if (std::holds_alternative<int>(change.value))
+            {
+                if (const auto* typed = std::get_if<std::function<void(int)>>(&callback)) (*typed)(std::get<int>(change.value));
+            }
+            else if (const auto* typed = std::get_if<std::function<void(double)>>(&callback)) (*typed)(std::get<double>(change.value));
+        }
     }
 
     WidgetId SliderEvents::sliderId(std::string_view name) const
@@ -358,23 +348,21 @@ namespace ui
         dispatching_ = true;
         std::vector<Change> current;
         current.swap(pending_);
-        try
+        try { dispatchBatch(current); }
+        catch (...) { dispatching_ = false; throw; }
+        dispatching_ = false;
+    }
+
+    void SliderEvents::dispatchBatch(const std::vector<Change>& current)
+    {
+        for (const auto& change : current)
         {
-            for (const auto& change : current)
+            const auto it = callbacks_.find(change.id);
+            if (it != callbacks_.end())
             {
-                const auto it = callbacks_.find(change.id);
-                if (it != callbacks_.end())
-                {
-                    auto callback = it->second;
-                    callback(change.value);
-                }
+                auto callback = it->second;
+                callback(change.value);
             }
         }
-        catch (...)
-        {
-            dispatching_ = false;
-            throw;
-        }
-        dispatching_ = false;
     }
 }

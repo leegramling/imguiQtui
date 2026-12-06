@@ -1163,7 +1163,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T26a — Style button borders and container backgrounds
 
-**Status:** IN PROGRESS
+**Status:** PASS
 **Depends on:** T25
 
 **Goal:** Give supported Qt controls that have frames in Qt Designer matching one-pixel ImGui borders in the light theme, and let applications assign background colors to individual QWidget containers.
@@ -1212,7 +1212,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T29 — Bind application logic to loaded forms
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T25
 
 **Goal:** Provide a documented application-facing API to load a form, resolve named widgets and bind typed C++ lambdas and business logic.
@@ -1221,7 +1221,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Build an independent example application that loads a form, binds capturing lambdas, reads and updates values, unregisters handlers and handles wrong names/types. Headless tests cover lifetimes, silent setters, deferred events and callback-induced changes; manually verify a user interaction.
 
-**Completion answer:** PENDING
+**Progress:** Added `ui::FormController` as the application-facing binding and dispatch API, a separate `form_binding_example`, and tests for typed names, silent setters, replacement/unregistration, capture lifetime, fixed cross-type dispatch order, callback-induced deferral and exception recovery. Preview CTest passed (12/12); headless CTest passed (10/10); the independent example runs. The user manually confirmed editing Name, toggling Visible, and using Apply and Reset in the controller-backed preview.
+
+**Completion answer:** Applications can bind typed C++ callbacks to named widgets through `ui::FormController`, update and read form values, and dispatch deferred UI events after drawing. Registration replacement, unregistration, callback capture lifetime, dispatch ordering, reentrancy, and errors are documented and covered by headless tests. The independent example and controller-backed preview work, and the user confirmed the form interactions manually.
 
 ---
 

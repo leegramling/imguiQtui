@@ -6,6 +6,33 @@ When configured with `DESIGNERUI_BUILD_PREVIEW=ON`, CMake provides `designerui_i
 
 The renderer keeps click focus for sliders in per-window ImGui state, so arrow keys adjust the most recently clicked slider without relying on ImGui navigation focus. Leave `ImGuiConfigFlags_NavEnableKeyboard` disabled when using this click-to-focus behavior; enabling it also lets arrow keys move ImGui navigation focus between widgets.
 
+## Application bindings
+
+Load a form first, then construct one `FormController` that refers to it. The form must outlive the controller. Register callbacks by object name; registration replaces the previous callback for that name and type. Use the controller's event queues when drawing, and call `dispatchEvents()` after drawing:
+
+```cpp
+auto form = ui::loadQt5Form("assets/forms/properties.ui");
+ui::FormController controller(form);
+
+controller.textEdits().onChanged("nameEdit", [](const std::string& value) {
+    std::cout << "Name: " << value << '\n';
+});
+controller.clicks().onClick("applyButton", [&controller] {
+    std::cout << "Apply: " << controller.form().getText("nameEdit") << '\n';
+});
+
+ui::drawForm(form, theme, controller.clicks(), controller.textEdits(),
+             controller.checkboxes(), controller.comboBoxes(),
+             controller.spinBoxes(), controller.sliders());
+controller.dispatchEvents();
+```
+
+`Form` getters and setters perform name and type checks; setters update model state silently. Each queue accepts typed callbacks and supports `removeClick` or `removeChanged` to unregister them. A wrong name, wrong widget type, or empty callback throws `std::invalid_argument`. Callback captures must remain alive until unregistered or the controller is destroyed.
+
+`dispatchEvents()` snapshots all pending event types before invoking callbacks and runs them in this fixed order: clicks, text edits, checkbox changes, combo-box changes, spin-box changes, slider changes. Model updates made by user input are visible immediately. Changes queued by callbacks wait until the next `dispatchEvents()` call, and recursive dispatch is ignored. Callback exceptions propagate; the controller resets its dispatch guard so a later dispatch can run. A callback exception aborts the current snapshot, so callbacks not yet invoked in that snapshot are discarded; newly queued events remain pending.
+
+The controller references the form and is not copyable or movable. Applications should use `dispatchEvents()` as the single dispatch entry point; dispatching its individual queues separately does not provide the cross-type snapshot guarantee.
+
 T00 inventory, 2026-12-05. The repository initially contained planning documents only: no build configuration, application source, or test framework. Git reported `CODEX_PROMPT.md`, `PLAN.md`, `task.md`, and `.gitignore` as untracked. No repository-specific `AGENTS.md` was found.
 
 ## Dependencies
