@@ -1,4 +1,6 @@
 #include <ui/Theme.hpp>
+#include <ui/Form.hpp>
+#include <stdexcept>
 
 int main()
 {
@@ -30,5 +32,20 @@ int main()
     if (!(resolved.foreground == widget) || resolved.rounding != 0 ||
         !(resolved.background == theme.defaults.background) || !(resolved.active == theme.defaults.active)) return 4;
     if (!(theme.resolve(ui::WidgetType::Button, {"second", "first"}).foreground == first)) return 5;
+    ui::Form form("root");
+    const auto a = form.addButton(form.root(), "a", "A");
+    const auto b = form.addButton(form.root(), "b", "B");
+    form.addStyleClass(a, "first");
+    form.addStyleClass(a, "second");
+    form.setStyleOverride(a, individual);
+    const auto styled = form.resolveStyle(a, theme);
+    const auto sibling = form.resolveStyle(b, theme);
+    if (!(styled.foreground == widget) || styled.rounding != 0 || !(sibling.foreground == type) || sibling.rounding != 1) return 6;
+    form.setStyleOverride(a, {});
+    if (!(form.resolveStyle(a, theme).foreground == second) || form.widget(a).styleClasses != std::vector<std::string>{"first", "second"}) return 7;
+    try { form.addStyleClass(a, ""); return 8; }
+    catch (const std::invalid_argument&) {}
+    try { form.resolveStyle(999, theme); return 9; }
+    catch (const std::out_of_range&) {}
     return 0;
 }

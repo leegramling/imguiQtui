@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ui/Theme.hpp>
+
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -92,6 +94,8 @@ namespace ui
         std::optional<WidgetId> parent;
         bool enabled = true;
         WidgetSizing sizing;
+        std::vector<std::string> styleClasses;
+        StyleOverride styleOverride;
     };
 
     class Form
@@ -105,6 +109,9 @@ namespace ui
         void setEnabled(WidgetId id, bool enabled);
         bool isEnabled(WidgetId id) const;
         void setSizing(WidgetId id, WidgetSizing sizing);
+        void addStyleClass(WidgetId id, std::string name);
+        void setStyleOverride(WidgetId id, StyleOverride style);
+        Style resolveStyle(WidgetId id, const Theme& theme) const;
         WidgetId addContainer(WidgetId parent, std::string name);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
         WidgetId addButton(WidgetId parent, std::string name, std::string text);

@@ -897,14 +897,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T19b — Attach styles to widgets
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T19a
 
 **Goal:** Store ordered style classes and per-widget overrides in the form.
 
 **Completion tests:** Verify class insertion order, widget isolation, overrides and invalid IDs.
 
-**Completion answer:** PENDING
+**Completion answer:** Added ordered widget style classes, per-widget overrides and type-aware form style resolution. Tests verify insertion order, overrides, sibling isolation and invalid inputs. Changed `include/ui/Form.hpp`, `src/core/Form.cpp`, `tests/theme_test.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (6/6 tests each). Was the smallest step taken to complete the goal? Yes: form style data and resolution remain independent of ImGui. Remaining: T20 applies the resolved styles.
 
 ---
 

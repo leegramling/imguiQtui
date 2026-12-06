@@ -71,6 +71,34 @@ namespace ui
         target.sizing = std::move(sizing);
     }
 
+    void Form::addStyleClass(WidgetId id, std::string name)
+    {
+        auto& target = widgets_.at(id);
+        if (name.empty()) throw std::invalid_argument("style class name must not be empty");
+        target.styleClasses.push_back(std::move(name));
+    }
+
+    void Form::setStyleOverride(WidgetId id, StyleOverride style)
+    {
+        widgets_.at(id).styleOverride = std::move(style);
+    }
+
+    Style Form::resolveStyle(WidgetId id, const Theme& theme) const
+    {
+        const auto& target = widgets_.at(id);
+        const auto& value = target.value;
+        WidgetType type;
+        if (std::holds_alternative<Container>(value)) type = WidgetType::Container;
+        else if (std::holds_alternative<Label>(value)) type = WidgetType::Label;
+        else if (std::holds_alternative<Button>(value)) type = WidgetType::Button;
+        else if (std::holds_alternative<TextInput>(value)) type = WidgetType::TextInput;
+        else if (std::holds_alternative<Checkbox>(value)) type = WidgetType::Checkbox;
+        else if (std::holds_alternative<Spacer>(value)) type = WidgetType::Spacer;
+        else if (std::holds_alternative<HorizontalLayout>(value)) type = WidgetType::Row;
+        else type = WidgetType::Column;
+        return theme.resolve(type, target.styleClasses, target.styleOverride);
+    }
+
     WidgetId Form::addContainer(WidgetId parent, std::string name)
     {
         return add(parent, {std::move(name), Container{}});
