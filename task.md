@@ -1452,7 +1452,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 ## T40 — Add nested QWidget containers to the builder
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T39
 
 **Goal:** Compose nested containers with child layouts and widgets using the builder.
@@ -1461,7 +1461,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 **Completion tests:** Build the nested-container fixture in C++, compare normalized forms with `.ui` import, and run existing container importer tests.
 
-**Completion answer:** PENDING
+**Completion answer:** `LayoutBuilder::container` now creates a `Container` model node and exposes its contents through a nested builder scope. The new parity test covers nested containers, layouts, parent relationships, enabled state, sizing, and spacer data. All 27 CTest tests pass.
 
 ---
 

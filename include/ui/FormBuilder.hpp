@@ -15,6 +15,7 @@ namespace ui
         WidgetId textInput(std::string name, std::string text = {});
         WidgetId checkbox(std::string name, std::string text, bool checked = false);
         WidgetId spacer(std::string name, Spacer spacer = {});
+        WidgetId container(std::string name, const std::function<void(LayoutBuilder&)>& content);
         LayoutBuilder& setEnabled(WidgetId child, bool enabled);
         LayoutBuilder& setSizing(WidgetId child, WidgetSizing sizing);
         LayoutBuilder& addStyleClass(WidgetId child, std::string name);

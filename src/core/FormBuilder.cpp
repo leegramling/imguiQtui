@@ -30,6 +30,14 @@ namespace ui
         return form_.addSpacer(parent_, std::move(name), spacerValue);
     }
 
+    WidgetId LayoutBuilder::container(std::string name, const std::function<void(LayoutBuilder&)>& content)
+    {
+        const auto id = form_.addContainer(parent_, std::move(name));
+        LayoutBuilder child(form_, id);
+        if (content) content(child);
+        return id;
+    }
+
     namespace
     {
         void requireDirectChild(const Form& form, WidgetId parent, WidgetId child)
