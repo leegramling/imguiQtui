@@ -481,20 +481,45 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T13 — Add deferred typed click callbacks
+## T13a — Add deferred click callback queue
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T12c
 
-**Goal:** Add deferred typed click callbacks.
+**Goal:** Add a headless deferred click callback queue.
 
-**Notes:** Resolve object name once; support unregister.
+**Notes:** Resolve button object name once; support unregister and defer events queued during dispatch. Rendering integration is T13b.
 
 **Questions:** What happens if callback queues another event?
 
 **Files:** `include/ui/Event.hpp`, `src/core/`, `tests/`
 
-**Completion tests:** Test capturing lambda called once after dispatch, not during traversal; unknown name rejected; unregister works; manual click.
+**Completion tests:** Test capturing lambda called once after dispatch, unknown names and wrong types rejected, unregister, and callback-induced events deferred to a later dispatch.
+
+**Completion answer (fill after work):**
+- Result and evidence: Added a headless button click queue with capturing callbacks, name/type validation, unregister and deferred dispatch. Tests cover recursive dispatch, callback-generated events and self-unregistration.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 5/5 tests passed in each configuration.
+- Actual files changed: `CMakeLists.txt`, `include/ui/Event.hpp`, `src/core/Event.cpp`, `tests/event_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Names resolve to stable button IDs on registration; registering again replaces that button's callback. Dispatch snapshots queued events, so events queued during callbacks wait for the next dispatch; recursive dispatch is ignored. Form and callback captures must outlive the queue and dispatch.
+- Was the smallest step taken to complete the goal? Yes; the callback queue is independently tested without rendering or graphics.
+- Remaining work: T13b connects rendering and dispatches after traversal.
+
+---
+
+## T13b — Connect button clicks to deferred callbacks
+
+**Status:** NOT STARTED  
+**Depends on:** T13a,T12c
+
+**Goal:** Queue ImGui button clicks and dispatch callbacks after traversal.
+
+**Notes:** No exception may cross an external callback; document callback capture lifetimes.
+
+**Questions:** Where can dispatch occur after rendering traversal?
+
+**Files:** `src/backends/imgui/`, `examples/preview/`, `tests/`
+
+**Completion tests:** Automated queue/dispatch checks and manual click produces one callback after traversal.
 
 **Completion answer (fill after work):**
 - Result and evidence: PENDING
@@ -509,7 +534,7 @@ If a task contains more than one independently testable change, split it before 
 ## T14 — Add QLineEdit value and change callbacks
 
 **Status:** NOT STARTED  
-**Depends on:** T13
+**Depends on:** T13b
 
 **Goal:** Add QLineEdit value and change callbacks.
 
