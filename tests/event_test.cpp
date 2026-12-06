@@ -63,5 +63,33 @@ int main()
     catch (const std::invalid_argument&) {}
     try { textEvents.userEdit(button, "bad"); return 17; }
     catch (const std::invalid_argument&) {}
+    const auto checkbox = form.addCheckbox(form.root(), "visible", "Visible");
+    ui::CheckboxEvents checkEvents(form);
+    std::vector<bool> toggles;
+    checkEvents.onChanged("visible", [&](bool value) {
+        toggles.push_back(value);
+        if (value) { checkEvents.userToggle(checkbox, false); checkEvents.dispatch(); }
+    });
+    form.setChecked("visible", true);
+    checkEvents.dispatch();
+    if (!toggles.empty()) return 18;
+    checkEvents.userToggle(checkbox, true);
+    form.setChecked("visible", false);
+    checkEvents.userToggle(checkbox, true);
+    if (!toggles.empty() || !form.getChecked("visible")) return 19;
+    checkEvents.dispatch();
+    if (toggles != std::vector<bool>{true} || form.getChecked("visible")) return 20;
+    checkEvents.dispatch();
+    if (toggles != std::vector<bool>{true, false}) return 21;
+    checkEvents.userToggle(checkbox, true);
+    checkEvents.removeChanged("visible");
+    checkEvents.dispatch();
+    if (toggles.size() != 2) return 22;
+    try { checkEvents.onChanged("missing", [](bool) {}); return 23; }
+    catch (const std::invalid_argument&) {}
+    try { checkEvents.onChanged("apply", [](bool) {}); return 24; }
+    catch (const std::invalid_argument&) {}
+    try { checkEvents.userToggle(button, true); return 25; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

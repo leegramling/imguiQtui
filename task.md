@@ -641,14 +641,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T15c — Add deferred checkbox changes
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T15a
 
 **Goal:** Add typed deferred bool callbacks for user toggles.
 
 **Completion tests:** Test changed/unchanged values, type checks, unregister and deferred dispatch.
 
-**Completion answer:** PENDING
+**Completion answer:** Added deferred boolean callbacks with unchanged-value suppression, type checks, unregister and callback-induced event deferral. Programmatic `setChecked` remains silent. Changed `include/ui/Event.hpp`, `src/core/Event.cpp`, `tests/event_test.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). Was the smallest step taken to complete the goal? Yes: checkbox events are tested independently of rendering. Remaining: T15d connects ImGui toggles.
 
 ---
 

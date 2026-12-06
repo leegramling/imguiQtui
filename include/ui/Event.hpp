@@ -46,4 +46,23 @@ namespace ui
         std::vector<Change> pending_;
         bool dispatching_ = false;
     };
+
+    // The form and callback captures must outlive this queue and any dispatch.
+    class CheckboxEvents
+    {
+    public:
+        explicit CheckboxEvents(Form& form) : form_(form) {}
+        void onChanged(std::string_view name, std::function<void(bool)> callback);
+        void removeChanged(std::string_view name);
+        void userToggle(WidgetId id, bool value);
+        void dispatch();
+
+    private:
+        struct Change { WidgetId id; bool value; };
+        WidgetId checkboxId(std::string_view name) const;
+        Form& form_;
+        std::unordered_map<WidgetId, std::function<void(bool)>> callbacks_;
+        std::vector<Change> pending_;
+        bool dispatching_ = false;
+    };
 }

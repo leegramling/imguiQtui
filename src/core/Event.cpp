@@ -115,4 +115,61 @@ namespace ui
         }
         dispatching_ = false;
     }
+
+    WidgetId CheckboxEvents::checkboxId(std::string_view name) const
+    {
+        const auto id = form_.find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        if (!std::holds_alternative<Checkbox>(form_.widget(*id).value))
+            throw std::invalid_argument("widget is not a checkbox: " + std::string(name));
+        return *id;
+    }
+
+    void CheckboxEvents::onChanged(std::string_view name, std::function<void(bool)> callback)
+    {
+        const auto id = checkboxId(name);
+        if (!callback) throw std::invalid_argument("checkbox callback is empty");
+        callbacks_.insert_or_assign(id, std::move(callback));
+    }
+
+    void CheckboxEvents::removeChanged(std::string_view name)
+    {
+        callbacks_.erase(checkboxId(name));
+    }
+
+    void CheckboxEvents::userToggle(WidgetId id, bool value)
+    {
+        const auto& widget = form_.widget(id);
+        const auto* checkbox = std::get_if<Checkbox>(&widget.value);
+        if (!checkbox) throw std::invalid_argument("widget is not a checkbox");
+        if (checkbox->checked == value) return;
+        pending_.push_back({id, value});
+        form_.setChecked(widget.name, value);
+    }
+
+    void CheckboxEvents::dispatch()
+    {
+        if (dispatching_) return;
+        dispatching_ = true;
+        std::vector<Change> current;
+        current.swap(pending_);
+        try
+        {
+            for (const auto& change : current)
+            {
+                const auto it = callbacks_.find(change.id);
+                if (it != callbacks_.end())
+                {
+                    auto callback = it->second;
+                    callback(change.value);
+                }
+            }
+        }
+        catch (...)
+        {
+            dispatching_ = false;
+            throw;
+        }
+        dispatching_ = false;
+    }
 }
