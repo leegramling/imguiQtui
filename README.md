@@ -15,6 +15,20 @@ These screenshots show the same properties form opened in Qt Designer Preview an
 
 The current importer supports `QWidget` containers, `QLabel`, `QPushButton`, `QLineEdit`, `QCheckBox`, horizontal and vertical layouts, and simple spacers. See [the compatibility notes](docs/compatibility.md) for supported properties and limitations.
 
+## uiDesigner concept preview
+
+`assets/forms/uiDesigner.ui` is a nonfunctional visual concept for a future designer application. Its palette lists only the current selection tool and supported widgets/layouts. The canvas and property inspector are sample content; the controls do not create widgets or edit a form.
+
+After building with the preview enabled, launch the separate window-title target:
+
+```sh
+./build/uiDesigner --ui assets/forms/uiDesigner.ui
+```
+
+<p><img src="uiDesigner.png" alt="uiDesigner concept preview" width="90%"></p>
+
+This sample reuses the existing `imguiUi` form importer and renderer. It is a screenshot/demo shell, not the functional editor described in the long-term goal.
+
 ## Requirements
 
 On Ubuntu/Debian, install the compiler, CMake, Vulkan development files and XCB headers used by VSG's Linux windowing and clipboard support:

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>uiDesigner</class>
+ <widget class="QWidget" name="uiDesigner">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1120</width><height>720</height></rect></property>
+  <layout class="QVBoxLayout" name="designerRoot">
+   <property name="leftMargin"><number>12</number></property>
+   <property name="topMargin"><number>12</number></property>
+   <property name="rightMargin"><number>12</number></property>
+   <property name="bottomMargin"><number>12</number></property>
+   <property name="spacing"><number>10</number></property>
+   <item><layout class="QHBoxLayout" name="headerRow" stretch="1,0,0">
+    <property name="spacing"><number>12</number></property>
+    <item><widget class="QLabel" name="appTitle"><property name="text"><string>uiDesigner</string></property></widget></item>
+    <item><widget class="QLabel" name="documentTitle"><property name="text"><string>Untitled Form  |  Visual designer concept</string></property></widget></item>
+    <item><widget class="QPushButton" name="previewButton"><property name="text"><string>Preview</string></property></widget></item>
+   </layout></item>
+   <item><layout class="QHBoxLayout" name="workspace" stretch="0,1,0">
+    <property name="spacing"><number>10</number></property>
+    <item><layout class="QVBoxLayout" name="widgetPalette">
+     <property name="spacing"><number>5</number></property>
+     <item><widget class="QLabel" name="paletteHeading"><property name="text"><string>Widgets &amp; Layouts</string></property></widget></item>
+     <item><widget class="QLabel" name="basicHeading"><property name="text"><string>Widgets</string></property></widget></item>
+     <item><widget class="QPushButton" name="selectTool"><property name="text"><string>Select</string></property></widget></item>
+     <item><widget class="QPushButton" name="labelTool"><property name="text"><string>Label</string></property></widget></item>
+     <item><widget class="QPushButton" name="buttonTool"><property name="text"><string>Push Button</string></property></widget></item>
+     <item><widget class="QPushButton" name="lineEditTool"><property name="text"><string>Line Edit</string></property></widget></item>
+     <item><widget class="QPushButton" name="checkBoxTool"><property name="text"><string>Check Box</string></property></widget></item>
+     <item><widget class="QPushButton" name="containerTool"><property name="text"><string>Container</string></property></widget></item>
+     <item><widget class="QLabel" name="layoutHeading"><property name="text"><string>Layouts</string></property></widget></item>
+     <item><widget class="QPushButton" name="horizontalLayoutTool"><property name="text"><string>Horizontal Layout</string></property></widget></item>
+     <item><widget class="QPushButton" name="verticalLayoutTool"><property name="text"><string>Vertical Layout</string></property></widget></item>
+     <item><widget class="QPushButton" name="spacerTool"><property name="text"><string>Spacer</string></property></widget></item>
+     <item><spacer name="paletteSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+    </layout></item>
+    <item><layout class="QVBoxLayout" name="formCanvas">
+     <property name="leftMargin"><number>14</number></property>
+     <property name="topMargin"><number>10</number></property>
+     <property name="rightMargin"><number>14</number></property>
+     <property name="bottomMargin"><number>10</number></property>
+     <property name="spacing"><number>8</number></property>
+     <item><widget class="QLabel" name="canvasHeading"><property name="text"><string>Form Canvas</string></property></widget></item>
+     <item><widget class="QLabel" name="formTitle"><property name="text"><string>Properties Panel</string></property></widget></item>
+     <item><layout class="QHBoxLayout" name="canvasNameRow" stretch="0,1">
+      <property name="spacing"><number>8</number></property>
+      <item><widget class="QLabel" name="canvasNameLabel"><property name="text"><string>Name</string></property></widget></item>
+      <item><widget class="QLineEdit" name="canvasNameEdit"><property name="text"><string>Untitled</string></property></widget></item>
+     </layout></item>
+     <item><widget class="QCheckBox" name="canvasVisible"><property name="text"><string>Visible</string></property><property name="checked"><bool>true</bool></property></widget></item>
+     <item><layout class="QHBoxLayout" name="canvasButtons" stretch="0,0,1">
+      <property name="spacing"><number>8</number></property>
+      <item><widget class="QPushButton" name="canvasApply"><property name="text"><string>Apply</string></property></widget></item>
+      <item><widget class="QPushButton" name="canvasReset"><property name="text"><string>Reset</string></property></widget></item>
+      <item><spacer name="canvasButtonSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+     </layout></item>
+     <item><spacer name="canvasBottomSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+    </layout></item>
+    <item><layout class="QVBoxLayout" name="propertyInspector">
+     <property name="spacing"><number>6</number></property>
+     <item><widget class="QLabel" name="inspectorHeading"><property name="text"><string>Properties</string></property></widget></item>
+     <item><widget class="QLabel" name="objectNameLabel"><property name="text"><string>Object Name</string></property></widget></item>
+     <item><widget class="QLineEdit" name="objectNameEdit"><property name="text"><string>canvasNameEdit</string></property></widget></item>
+     <item><widget class="QLabel" name="textLabel"><property name="text"><string>Text</string></property></widget></item>
+     <item><widget class="QLineEdit" name="textEdit"><property name="text"><string>Untitled</string></property></widget></item>
+     <item><widget class="QCheckBox" name="enabledProperty"><property name="text"><string>Enabled</string></property><property name="checked"><bool>true</bool></property></widget></item>
+     <item><spacer name="inspectorSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+    </layout></item>
+   </layout></item>
+  </layout>
+ </widget>
+ <layoutdefault spacing="0" margin="0"/>
+ <resources/>
+ <connections/>
+</ui>
