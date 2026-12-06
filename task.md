@@ -870,14 +870,14 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T19 — Implement theme resolution
+## T19a — Implement theme resolution
 
-**Status:** NOT STARTED  
+**Status:** PASS
 **Depends on:** T15d
 
 **Goal:** Implement theme resolution.
 
-**Notes:** Defaults, type styles, class and per-widget override; no ImGui yet.
+**Notes:** Resolve defaults, type styles, named classes and per-widget override; storing widget classes follows in T19b. No ImGui yet.
 
 **Questions:** What is precedence for multiple classes? Use insertion order, last wins.
 
@@ -886,19 +886,32 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Test each precedence layer and preservation of unspecified properties.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added concrete theme defaults, sparse style overrides and a headless resolver for widget types, ordered classes and per-widget overrides. Tests verify every layer, last-class precedence and preservation of unspecified properties.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 6/6 tests passed in each configuration.
+- Actual files changed: `CMakeLists.txt`, `include/ui/Theme.hpp`, `src/style/Theme.cpp`, `tests/theme_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Later classes win; unknown classes have no effect. Zero-valued overrides remain valid. Widget storage and rendering are separate steps.
+- Was the smallest step taken to complete the goal? Yes; resolution is isolated and tested without ImGui.
+- Remaining work: T19b attaches classes and overrides to form widgets.
+
+---
+
+## T19b — Attach styles to widgets
+
+**Status:** NOT STARTED
+**Depends on:** T19a
+
+**Goal:** Store ordered style classes and per-widget overrides in the form.
+
+**Completion tests:** Verify class insertion order, widget isolation, overrides and invalid IDs.
+
+**Completion answer:** PENDING
 
 ---
 
 ## T20 — Apply resolved ImGui styles with RAII
 
 **Status:** NOT STARTED  
-**Depends on:** T19,T18d
+**Depends on:** T19b,T18d
 
 **Goal:** Apply resolved ImGui styles with RAII.
 
