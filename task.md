@@ -743,14 +743,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T17b — Measure constrained sizes
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T17a
 
 **Goal:** Measure minimum and preferred sizes with widget constraints.
 
 **Completion tests:** Verify fixed, preferred and expanding measurements with min/max bounds.
 
-**Completion answer:** PENDING
+**Completion answer:** Added bottom-up minimum and preferred size measurement for constrained nested layouts. Tests cover preferred and expanding values, fixed sizing, min/max clamping and invalid metrics. Changed `include/ui/Layout.hpp`, `src/layout/Layout.cpp`, `tests/layout_test.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). Unspecified minimum defaults to the intrinsic measurement, capped by an explicit maximum; unspecified preferred defaults to intrinsic, clamped to minimum/maximum; fixed policy sets minimum to preferred. Was the smallest step taken to complete the goal? Yes: this adds a separately tested measurement API without changing allocation. Remaining: T17c applies constraints and stretch during arrangement.
 
 ---
 

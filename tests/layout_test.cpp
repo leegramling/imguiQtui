@@ -90,5 +90,32 @@ int main()
     if (buttonLayout.overflow || buttonLayout.children.size() != 2 ||
         buttonLayout.children[0].id != buttonA || buttonLayout.children[0].rect.width != 12 ||
         buttonLayout.children[1].id != buttonB || buttonLayout.children[1].rect.x != 14) return 18;
+    ui::WidgetSizing leftSizing;
+    leftSizing.horizontal = {2, 9, 10, ui::SizePolicy::Expanding, 1};
+    nested.setSizing(left, leftSizing);
+    ui::WidgetSizing rightSizing;
+    rightSizing.horizontal = {2, 4, 8, ui::SizePolicy::Fixed, 0};
+    nested.setSizing(right, rightSizing);
+    const auto constrainedRow = ui::measureConstrainedLayout(nested, row, nestedMetrics);
+    const auto constrainedColumn = ui::measureConstrainedLayout(nested, column, nestedMetrics);
+    if (constrainedRow.minimum.width != 13 || constrainedRow.preferred.width != 20 ||
+        constrainedRow.minimum.height != 12 || constrainedRow.preferred.height != 12 ||
+        constrainedColumn.minimum.width != 15 || constrainedColumn.preferred.width != 22 ||
+        constrainedColumn.minimum.height != 20 || constrainedColumn.preferred.height != 20) return 19;
+    ui::WidgetSizing capped;
+    capped.horizontal.maximum = 3;
+    nested.setSizing(top, capped);
+    const auto cappedColumn = ui::measureConstrainedLayout(nested, column, nestedMetrics);
+    if (cappedColumn.minimum.width != 15 || cappedColumn.preferred.width != 22) return 20;
+    ui::Form capForm("cap-root");
+    const auto capRow = capForm.addHorizontalLayout(capForm.root(), "row");
+    const auto capLabel = capForm.addLabel(capRow, "label", "label");
+    capForm.setSizing(capLabel, capped);
+    const auto capSize = ui::measureConstrainedLayout(capForm, capRow, [](ui::WidgetId) { return ui::Size{10, 4}; });
+    if (capSize.minimum.width != 3 || capSize.preferred.width != 3) return 23;
+    try { ui::measureConstrainedLayout(nested, top, nestedMetrics); return 21; }
+    catch (const std::invalid_argument&) {}
+    try { ui::measureConstrainedLayout(nested, column, [](ui::WidgetId) { return ui::Size{-1, 0}; }); return 22; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

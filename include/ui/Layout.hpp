@@ -12,6 +12,12 @@ namespace ui
         float height = 0;
     };
 
+    struct SizeMeasurement
+    {
+        Size minimum;
+        Size preferred;
+    };
+
     using LeafMetrics = std::function<Size(WidgetId)>;
 
     struct Rect
@@ -39,6 +45,9 @@ namespace ui
 
     // Measures nested horizontal and vertical layouts bottom-up.
     Size measureLayout(const Form& form, WidgetId layout, const LeafMetrics& metrics);
+
+    // Measures constrained minimum and preferred dimensions bottom-up.
+    SizeMeasurement measureConstrainedLayout(const Form& form, WidgetId layout, const LeafMetrics& metrics);
 
     // Child rectangles are clipped to the content area; negative bounds are clamped to zero.
     LayoutResult arrangeVerticalLayout(const Form& form, WidgetId layout, Rect bounds, const LeafMetrics& metrics);
