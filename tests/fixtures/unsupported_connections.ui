@@ -1,0 +1,2 @@
+<ui version="4.0"><widget class="QWidget" name="root"><widget class="QLineEdit" name="input"/></widget>
+ <connections><connection><sender>input</sender><signal>changed()</signal><receiver>root</receiver><slot>close()</slot></connection></connections></ui>

@@ -933,35 +933,50 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T21 — Diagnose unsupported legacy UI features
+## T21a — Diagnose unsupported UI structure
 
-**Status:** NOT STARTED  
+**Status:** PASS
 **Depends on:** T20
 
-**Goal:** Diagnose unsupported legacy UI features.
+**Goal:** Diagnose unsupported widgets, layouts, connections and malformed structure.
 
-**Notes:** Audit importer; warnings for unsupported properties, errors for unsupported structural nodes.
+**Notes:** Structural nodes are errors; property warnings and metadata audit follow in T21b.
 
-**Questions:** Which metadata is intentionally ignored?
+**Questions:** Do structural errors identify the file, object and unsupported element?
 
 **Files:** `src/importers/qt5/`, `tests/`, `docs/compatibility.md`
 
-**Completion tests:** Tests for QGridLayout, custom widget, QSS, connections and duplicate names; diagnostics identify object/property and severity.
+**Completion tests:** Tests for QGridLayout, custom widget, connections, invalid layout item attributes and duplicate names; diagnostics identify object/element and severity.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Improved unsupported widget/layout and connection diagnostics with object context, and reject unhandled layout-item attributes. Tests cover QGridLayout, custom widget, connections, duplicate names and unsupported item alignment.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 7/7 preview and 6/6 headless tests passed.
+- Actual files changed: `src/importers/qt5/Import.cpp`, `tests/qt5_import_test.cpp`, five diagnostic fixtures in `tests/fixtures/`, and `task.md`.
+- Questions resolved / decisions / blockers: Structural failures remain errors with filename, object or sender, and unsupported class or element; unsupported item attributes are no longer silently ignored.
+- Was the smallest step taken to complete the goal? Yes; property warnings and metadata classification remain separate.
+- Remaining work: T21b adds semantic-property warnings and compatibility documentation.
+
+---
+
+## T21b — Diagnose unsupported properties and metadata
+
+**Status:** NOT STARTED
+**Depends on:** T21a
+
+**Goal:** Report unsupported semantic properties as warnings and document intentionally ignored metadata.
+
+**Notes:** Preserve structural errors; diagnostics must identify file, object, property and severity.
+
+**Completion tests:** Tests for QSS and other unsupported properties, ignored metadata and diagnostic severity; update compatibility documentation.
+
+**Completion answer:** PENDING
 
 ---
 
 ## T22 — Assemble the MVP properties form
 
 **Status:** NOT STARTED  
-**Depends on:** T21
+**Depends on:** T21b
 
 **Goal:** Assemble the MVP properties form.
 

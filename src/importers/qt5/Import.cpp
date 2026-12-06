@@ -105,7 +105,8 @@ namespace
         const bool input = is(element.Attribute("class"), "QLineEdit");
         const bool checkbox = is(element.Attribute("class"), "QCheckBox");
         if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
-            fail(file, std::string("unsupported or unnamed widget: ") + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
+            fail(file, std::string("unsupported or unnamed widget ") + (element.Attribute("name") ? element.Attribute("name") : "<missing name>") +
+                       ": class " + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
         const char* name = element.Attribute("name");
         ui::WidgetSizing sizing;
         bool seenMin = false, seenMax = false, seenPolicy = false;
@@ -226,7 +227,8 @@ namespace
     {
         const bool vertical = is(layout.Attribute("class"), "QVBoxLayout");
         if ((!vertical && !is(layout.Attribute("class"), "QHBoxLayout")) || !layout.Attribute("name"))
-            fail(file, std::string("unsupported or unnamed layout: ") + (layout.Attribute("class") ? layout.Attribute("class") : "<missing class>"));
+            fail(file, std::string("unsupported or unnamed layout ") + (layout.Attribute("name") ? layout.Attribute("name") : "<missing name>") +
+                       ": class " + (layout.Attribute("class") ? layout.Attribute("class") : "<missing class>"));
         const std::string context = std::string("layout ") + layout.Attribute("name");
         ui::Margins margins{defaultMargin, defaultMargin, defaultMargin, defaultMargin};
         int spacing = defaultSpacing;
@@ -259,6 +261,8 @@ namespace
             const auto* child = item->FirstChildElement();
             if (!is(item->Name(), "item") || !child || child->NextSiblingElement())
                 fail(file, context + ": expected item containing one widget or layout");
+            if (const auto* attr = item->FirstAttribute())
+                fail(file, context + ": unsupported item attribute " + attr->Name());
             if (is(child->Name(), "layout")) items.push_back(addLayout(form, id, *child, file, defaultMargin, defaultSpacing));
             else if (is(child->Name(), "spacer")) items.push_back(addSpacer(form, id, *child, file));
             else items.push_back(addTextWidget(form, id, *child, file));
@@ -327,6 +331,12 @@ namespace ui
             }
             else if (is(element->Name(), "class")) {}
             else if ((is(element->Name(), "resources") || is(element->Name(), "connections")) && !element->FirstChildElement()) {}
+            else if (is(element->Name(), "connections"))
+            {
+                const auto* connection = element->FirstChildElement("connection");
+                const auto* sender = connection ? connection->FirstChildElement("sender") : nullptr;
+                fail(filename, std::string("unsupported connections for sender ") + (sender && sender->GetText() ? sender->GetText() : "<unknown>"));
+            }
             else fail(filename, std::string("unsupported ui element: ") + element->Name());
         }
         const auto* root = ui->FirstChildElement("widget");

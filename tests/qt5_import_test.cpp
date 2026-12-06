@@ -199,5 +199,23 @@ int main(int argc, char** argv)
     if (previewLayout.overflow || previewLayout.children.size() != 3 || previewLayout.children[0].id != *leftButton ||
         previewLayout.children[1].id != *gapId || previewLayout.children[1].rect.width != 140 ||
         previewLayout.children[2].id != *rightButton || previewLayout.children[2].rect.x != 170) return 45;
+    struct ExpectedError { const char* filename; const char* detail; };
+    const ExpectedError errors[] = {
+        {"unsupported_grid.ui", "layout grid: class QGridLayout"},
+        {"unsupported_widget.ui", "widget custom: class FancyWidget"},
+        {"unsupported_connections.ui", "connections for sender input"},
+        {"duplicate_names.ui", "widget duplicate: duplicate widget name"},
+        {"unsupported_item_attribute.ui", "layout row: unsupported item attribute alignment"}
+    };
+    for (const auto& expected : errors)
+    {
+        try { ui::loadQt5Form(dir + expected.filename); return 46; }
+        catch (const std::runtime_error& error)
+        {
+            const std::string message = error.what();
+            if (message.find(expected.filename) == std::string::npos || message.find("error:") == std::string::npos ||
+                message.find(expected.detail) == std::string::npos) return 47;
+        }
+    }
     return 0;
 }
