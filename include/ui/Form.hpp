@@ -45,6 +45,23 @@ namespace ui
         int bottom = 0;
     };
 
+    enum class SizePolicy { Fixed, Preferred, Expanding };
+
+    struct AxisSizing
+    {
+        std::optional<float> minimum;
+        std::optional<float> preferred;
+        std::optional<float> maximum;
+        SizePolicy policy = SizePolicy::Preferred;
+        int stretch = 0;
+    };
+
+    struct WidgetSizing
+    {
+        AxisSizing horizontal;
+        AxisSizing vertical;
+    };
+
     struct VerticalLayout
     {
         std::vector<WidgetId> children;
@@ -65,6 +82,7 @@ namespace ui
         std::variant<Container, Label, Button, TextInput, Checkbox, VerticalLayout, HorizontalLayout> value;
         std::optional<WidgetId> parent;
         bool enabled = true;
+        WidgetSizing sizing;
     };
 
     class Form
@@ -77,6 +95,7 @@ namespace ui
         std::optional<WidgetId> find(std::string_view name) const noexcept;
         void setEnabled(WidgetId id, bool enabled);
         bool isEnabled(WidgetId id) const;
+        void setSizing(WidgetId id, WidgetSizing sizing);
         WidgetId addContainer(WidgetId parent, std::string name);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
         WidgetId addButton(WidgetId parent, std::string name, std::string text);

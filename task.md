@@ -716,35 +716,74 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T17 — Support size constraints and stretch
+## T17a — Model size constraints and stretch
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T10b,T15d
 
-**Goal:** Support size constraints and stretch.
+**Goal:** Store per-axis minimum, preferred, maximum, policy and stretch values.
 
-**Notes:** Implement simple fixed/preferred/expanding policies and min/max bounds; split if needed.
+**Notes:** Core data and validation only; allocation and XML import are later steps.
 
 **Questions:** Does a reproduced case justify Yoga?
 
-**Files:** `src/layout/`, `src/importers/qt5/`, `tests/`
+**Files:** `include/ui/Form.hpp`, `src/core/`, `tests/`
+
+**Completion tests:** Validate defaults, valid per-axis constraints and stretch, invalid ranges and invalid IDs.
+
+**Completion answer (fill after work):**
+- Result and evidence: Added per-axis optional minimum, preferred and maximum sizes, fixed/preferred/expanding policy, and nonnegative stretch. Tests cover defaults, valid values, invalid ordering, invalid stretch, nonfinite values and invalid IDs.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 5/5 tests passed in each configuration.
+- Actual files changed: `include/ui/Form.hpp`, `src/core/Form.cpp`, `tests/form_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Constraints are optional, default policy is preferred and default stretch is zero. Values must be finite, nonnegative and ordered; setters validate both axes before updating. No reproduced case justifies Yoga.
+- Was the smallest step taken to complete the goal? Yes; this adds only the validated core data, without changing layout or import.
+- Remaining work: T17b measures constrained sizes.
+
+---
+
+## T17b — Measure constrained sizes
+
+**Status:** NOT STARTED  
+**Depends on:** T17a
+
+**Goal:** Measure minimum and preferred sizes with widget constraints.
+
+**Completion tests:** Verify fixed, preferred and expanding measurements with min/max bounds.
+
+**Completion answer:** PENDING
+
+---
+
+## T17c — Allocate constrained sizes and stretch
+
+**Status:** NOT STARTED  
+**Depends on:** T17b
+
+**Goal:** Allocate layout space using policies, bounds and stretch.
 
 **Completion tests:** Assert allocation at two widths, 1:2 stretch, fixed size, max saturation and minimum overflow.
 
-**Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+**Completion answer:** PENDING
+
+---
+
+## T17d — Import Qt sizing properties
+
+**Status:** NOT STARTED  
+**Depends on:** T17c
+
+**Goal:** Import supported Qt minimum, maximum, size policies and layout stretch.
+
+**Completion tests:** Verify imported constraints and stretch, and diagnose unsupported or malformed policies.
+
+**Completion answer:** PENDING
 
 ---
 
 ## T18 — Support expanding QSpacerItem
 
 **Status:** NOT STARTED  
-**Depends on:** T17
+**Depends on:** T17d
 
 **Goal:** Support expanding QSpacerItem.
 

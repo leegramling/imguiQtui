@@ -1,6 +1,7 @@
 #include <ui/Form.hpp>
 
 #include <stdexcept>
+#include <cmath>
 #include <utility>
 
 namespace
@@ -9,6 +10,21 @@ namespace
     {
         if (margins.left < 0 || margins.top < 0 || margins.right < 0 || margins.bottom < 0 || spacing < 0)
             throw std::invalid_argument("layout margins and spacing must be nonnegative");
+    }
+
+    void validateSizing(const ui::AxisSizing& axis)
+    {
+        for (const auto value : {axis.minimum, axis.preferred, axis.maximum})
+            if (value && (!std::isfinite(*value) || *value < 0))
+                throw std::invalid_argument("size constraints must be finite and nonnegative");
+        if ((axis.minimum && axis.maximum && *axis.minimum > *axis.maximum) ||
+            (axis.minimum && axis.preferred && *axis.minimum > *axis.preferred) ||
+            (axis.preferred && axis.maximum && *axis.preferred > *axis.maximum))
+            throw std::invalid_argument("size constraints must satisfy minimum <= preferred <= maximum");
+        if (axis.stretch < 0) throw std::invalid_argument("stretch must be nonnegative");
+        if (axis.policy != ui::SizePolicy::Fixed && axis.policy != ui::SizePolicy::Preferred &&
+            axis.policy != ui::SizePolicy::Expanding)
+            throw std::invalid_argument("invalid size policy");
     }
 }
 
@@ -45,6 +61,14 @@ namespace ui
             current = current->parent ? &widgets_.at(*current->parent) : nullptr;
         }
         return true;
+    }
+
+    void Form::setSizing(WidgetId id, WidgetSizing sizing)
+    {
+        auto& target = widgets_.at(id);
+        validateSizing(sizing.horizontal);
+        validateSizing(sizing.vertical);
+        target.sizing = std::move(sizing);
     }
 
     WidgetId Form::addContainer(WidgetId parent, std::string name)

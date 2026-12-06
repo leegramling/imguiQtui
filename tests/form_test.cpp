@@ -1,6 +1,7 @@
 #include <ui/Form.hpp>
 
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 
 int main()
@@ -110,6 +111,30 @@ int main()
     try { form.isEnabled(99999); return 31; }
     catch (const std::out_of_range&) {}
     try { form.setEnabled(99999, true); return 32; }
+    catch (const std::out_of_range&) {}
+    const auto& defaultSizing = form.widget(first).sizing;
+    if (defaultSizing.horizontal.minimum || defaultSizing.horizontal.preferred || defaultSizing.horizontal.maximum ||
+        defaultSizing.horizontal.policy != ui::SizePolicy::Preferred || defaultSizing.horizontal.stretch != 0) return 33;
+    ui::WidgetSizing sizing;
+    sizing.horizontal = {10, 20, 30, ui::SizePolicy::Expanding, 2};
+    sizing.vertical = {5, 5, 5, ui::SizePolicy::Fixed, 0};
+    form.setSizing(first, sizing);
+    if (form.widget(first).sizing.horizontal.maximum != 30 ||
+        form.widget(first).sizing.horizontal.stretch != 2 ||
+        form.widget(first).sizing.vertical.policy != ui::SizePolicy::Fixed) return 34;
+    sizing.horizontal.minimum = 40;
+    try { form.setSizing(first, sizing); return 35; }
+    catch (const std::invalid_argument&) {}
+    if (form.widget(first).sizing.horizontal.minimum != 10) return 36;
+    sizing.horizontal.minimum = 10;
+    sizing.vertical.stretch = -1;
+    try { form.setSizing(first, sizing); return 37; }
+    catch (const std::invalid_argument&) {}
+    sizing.vertical.stretch = 0;
+    sizing.vertical.preferred = std::numeric_limits<float>::infinity();
+    try { form.setSizing(first, sizing); return 38; }
+    catch (const std::invalid_argument&) {}
+    try { form.setSizing(99999, {}); return 39; }
     catch (const std::out_of_range&) {}
     return 0;
 }
