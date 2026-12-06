@@ -13,7 +13,10 @@ int main()
         lightTheme.types.at(ui::WidgetType::Button).borderWidth != 1.0f ||
         darkTheme.types.at(ui::WidgetType::Button).borderWidth != 1.0f ||
         !(lightTheme.defaults.selected == lightTheme.palette.selection) ||
-        !(darkTheme.types.at(ui::WidgetType::Button).selected == darkTheme.palette.selection)) return 10;
+        !(darkTheme.types.at(ui::WidgetType::Button).selected == darkTheme.palette.selection) ||
+        lightTheme.palette.border.r >= lightTheme.palette.surfaceBackground.r ||
+        lightTheme.palette.border.g >= lightTheme.palette.surfaceBackground.g ||
+        lightTheme.palette.border.b >= lightTheme.palette.surfaceBackground.b) return 10;
 
     ui::Theme theme;
     const ui::Color base{0.1f, 0.2f, 0.3f, 1};
