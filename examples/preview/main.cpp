@@ -78,6 +78,24 @@ int main(int argc, char** argv)
             theme.defaults.background = {0.78f, 0.78f, 0.78f, 1};
             theme.defaults.hovered = {0.68f, 0.68f, 0.68f, 1};
             theme.defaults.active = {0.58f, 0.58f, 0.58f, 1};
+            for (const auto type : {ui::WidgetType::Button, ui::WidgetType::TextInput,
+                                    ui::WidgetType::ComboBox, ui::WidgetType::Checkbox})
+            {
+                theme.types[type].borderColor = ui::Color{0.32f, 0.32f, 0.32f, 1};
+                theme.types[type].borderWidth = 1.0f;
+            }
+        }
+        if (const auto palette = form.find("widgetPalette"))
+        {
+            ui::StyleOverride style;
+            style.containerBackground = light ? ui::Color{0.88f, 0.92f, 0.98f, 1} : ui::Color{0.12f, 0.15f, 0.23f, 1};
+            form.setStyleOverride(*palette, style);
+        }
+        if (const auto inspector = form.find("propertyInspector"))
+        {
+            ui::StyleOverride style;
+            style.containerBackground = light ? ui::Color{0.91f, 0.95f, 0.90f, 1} : ui::Color{0.12f, 0.20f, 0.17f, 1};
+            form.setStyleOverride(*inspector, style);
         }
         if (!primary.empty())
         {

@@ -25,6 +25,9 @@ namespace ui
         Color background{0.2f, 0.2f, 0.2f, 1};
         Color hovered{0.3f, 0.3f, 0.3f, 1};
         Color active{0.4f, 0.4f, 0.4f, 1};
+        Color borderColor{0, 0, 0, 0};
+        float borderWidth = 0;
+        std::optional<Color> containerBackground;
         Padding framePadding{4, 3};
         float rounding = 0;
     };
@@ -32,6 +35,8 @@ namespace ui
     struct StyleOverride
     {
         std::optional<Color> foreground, background, hovered, active;
+        std::optional<Color> borderColor, containerBackground;
+        std::optional<float> borderWidth;
         std::optional<Padding> framePadding;
         std::optional<float> rounding;
     };

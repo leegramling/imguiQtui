@@ -8,6 +8,9 @@ namespace
         if (override.background) style.background = *override.background;
         if (override.hovered) style.hovered = *override.hovered;
         if (override.active) style.active = *override.active;
+        if (override.borderColor) style.borderColor = *override.borderColor;
+        if (override.borderWidth) style.borderWidth = *override.borderWidth;
+        if (override.containerBackground) style.containerBackground = override.containerBackground;
         if (override.framePadding) style.framePadding = *override.framePadding;
         if (override.rounding) style.rounding = *override.rounding;
     }

@@ -11,6 +11,36 @@ namespace
 {
     ImVec4 color(const ui::Color& value) { return {value.r, value.g, value.b, value.a}; }
 
+    class FrameBorderScope
+    {
+    public:
+        explicit FrameBorderScope(const ui::Style& style)
+        {
+            ImGui::PushStyleColor(ImGuiCol_Border, color(style.borderColor));
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, style.borderWidth);
+        }
+        ~FrameBorderScope() { ImGui::PopStyleVar(); ImGui::PopStyleColor(); }
+        FrameBorderScope(const FrameBorderScope&) = delete;
+        FrameBorderScope& operator=(const FrameBorderScope&) = delete;
+    };
+
+    bool button(const char* text, ImVec2 size, const ui::Style& style)
+    {
+        FrameBorderScope border(style);
+        const bool clicked = ImGui::Button(text, size);
+        return clicked;
+    }
+
+    void fillRect(const ui::Rect& rect, const ui::Color& background)
+    {
+        if (rect.width <= 0 || rect.height <= 0) return;
+        ImDrawList* drawList = ImGui::GetWindowDrawList();
+        drawList->PushClipRect({rect.x, rect.y}, {rect.x + rect.width, rect.y + rect.height}, true);
+        drawList->AddRectFilled({rect.x, rect.y}, {rect.x + rect.width, rect.y + rect.height},
+                                ImGui::ColorConvertFloat4ToU32(color(background)));
+        drawList->PopClipRect();
+    }
+
     class StyleScope
     {
     public:
@@ -54,11 +84,12 @@ namespace ui
             }
             if (const auto* button = std::get_if<Button>(&form.widget(id).value))
             {
-                StyleScope style(form.resolveStyle(id, theme));
+                const auto buttonStyle = form.resolveStyle(id, theme);
+                StyleScope style(buttonStyle);
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::BeginDisabled(!form.isEnabled(id));
-                const bool clicked = ImGui::Button(button->text.c_str());
+                const bool clicked = ::button(button->text.c_str(), {}, buttonStyle);
                 ImGui::EndDisabled();
                 ImGui::PopID();
                 if (clicked) clicks.queueClick(id);
@@ -71,6 +102,7 @@ namespace ui
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::BeginDisabled(!form.isEnabled(id));
+                FrameBorderScope border(form.resolveStyle(id, theme));
                 const bool changed = ImGui::InputText("##input", &text);
                 ImGui::EndDisabled();
                 ImGui::PopID();
@@ -84,6 +116,7 @@ namespace ui
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::BeginDisabled(!form.isEnabled(id));
+                FrameBorderScope border(form.resolveStyle(id, theme));
                 const bool changed = ImGui::Checkbox(checkbox->text.c_str(), &checked);
                 ImGui::EndDisabled();
                 ImGui::PopID();
@@ -95,6 +128,7 @@ namespace ui
                 StyleScope style(form.resolveStyle(id, theme));
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
+                FrameBorderScope border(form.resolveStyle(id, theme));
                 const char* preview = combo->currentIndex >= 0 ? combo->items[combo->currentIndex].c_str() : "";
                 ImGui::BeginDisabled(!form.isEnabled(id));
                 int selected = combo->currentIndex;
@@ -116,6 +150,11 @@ namespace ui
 
             const ImVec2 origin = ImGui::GetCursorScreenPos();
             const ImVec2 available = ImGui::GetContentRegionAvail();
+            if (std::holds_alternative<Container>(form.widget(id).value))
+            {
+                const auto style = form.resolveStyle(id, theme);
+                if (style.containerBackground) fillRect({origin.x, origin.y, available.x, available.y}, *style.containerBackground);
+            }
             const auto metrics = [&form, &theme](WidgetId child) -> Size {
                 StyleScope style(form.resolveStyle(child, theme));
                 const auto& value = form.widget(child).value;
@@ -151,6 +190,12 @@ namespace ui
                 const auto* checkbox = std::get_if<Checkbox>(&form.widget(positioned.id).value);
                 const auto* combo = std::get_if<ComboBox>(&form.widget(positioned.id).value);
                 const auto& rect = positioned.rect;
+                if (std::holds_alternative<Container>(form.widget(positioned.id).value))
+                {
+                    const auto style = form.resolveStyle(positioned.id, theme);
+                    if (style.containerBackground) fillRect(rect, *style.containerBackground);
+                    continue;
+                }
                 if ((!label && !button && !input && !checkbox && !combo) || rect.width <= 0 || rect.height <= 0) continue;
                 StyleScope style(form.resolveStyle(positioned.id, theme));
                 std::string text = input ? input->text : std::string{};
@@ -166,10 +211,15 @@ namespace ui
                 bool toggled = false;
                 bool selectionChanged = false;
                 if (label) ImGui::TextUnformatted(label->text.c_str());
-                else if (button) clicked = ImGui::Button(button->text.c_str(), {rect.width, rect.height});
-                else if (checkbox) toggled = ImGui::Checkbox(checkbox->text.c_str(), &checked);
+                else if (button) clicked = ::button(button->text.c_str(), {rect.width, rect.height}, form.resolveStyle(positioned.id, theme));
+                else if (checkbox)
+                {
+                    FrameBorderScope border(form.resolveStyle(positioned.id, theme));
+                    toggled = ImGui::Checkbox(checkbox->text.c_str(), &checked);
+                }
                 else if (combo)
                 {
+                    FrameBorderScope border(form.resolveStyle(positioned.id, theme));
                     const char* preview = selected >= 0 ? combo->items[selected].c_str() : "";
                     ImGui::SetNextItemWidth(rect.width);
                     if (ImGui::BeginCombo("##combo", preview))
@@ -189,6 +239,7 @@ namespace ui
                 }
                 else
                 {
+                    FrameBorderScope border(form.resolveStyle(positioned.id, theme));
                     ImGui::SetNextItemWidth(rect.width);
                     changed = ImGui::InputText("##input", &text);
                 }

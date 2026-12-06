@@ -1163,14 +1163,14 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T26a — Style button borders and container backgrounds
 
-**Status:** NOT STARTED
+**Status:** IN PROGRESS
 **Depends on:** T25
 
-**Goal:** Give push buttons a visible one-pixel border in the light theme and let applications assign background colors to individual QWidget containers.
+**Goal:** Give supported Qt controls that have frames in Qt Designer matching one-pixel ImGui borders in the light theme, and let applications assign background colors to individual QWidget containers.
 
-**Notes:** Resolve border color, border width, and optional container fill through the existing theme and widget overrides. Scope the border to the button wrapper. Draw each container fill behind its children, clipped to its assigned rectangle. Keep unstyled containers transparent.
+**Notes:** Apply the scoped border to QPushButton, QLineEdit, QComboBox and the QCheckBox indicator. Labels have no frame by default. Resolve border color, border width, and optional container fill through the existing theme and widget overrides. Draw each container fill behind its children, clipped to its assigned rectangle. Keep unstyled containers transparent.
 
-**Completion tests:** Check that button styles are restored after drawing and that borders preserve button size and click behavior. In the uiDesigner sample, give the palette and inspector distinct background colors and verify that fills follow their bounds on resize and leave child controls visible.
+**Completion tests:** Check that widget styles are restored after drawing and that borders preserve control size and interaction. In the uiDesigner sample, give the palette and inspector distinct background colors and verify that fills follow their bounds on resize and leave child controls visible.
 
 **Completion answer:** PENDING
 
@@ -1288,9 +1288,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Goal:** Extend the current theme system into a documented, application-configurable styling system suitable for a designer and real applications.
 
-**Notes:** Define named themes and palettes, widget-type and ordered class styles, per-widget overrides, interaction and disabled states, fonts, spacing and scaling. Provide validated theme loading/saving or an explicit documented configuration format; keep resolution independent of ImGui and preserve scoped state and measurement consistency. Define compatibility and diagnostics for unsupported Qt styling rather than assuming QSS support.
+**Notes:** Compare palette-based Qt themes such as [Catppuccin for qt5ct](https://github.com/catppuccin/qt5ct) with the semantic UI color roles and variants in [Tokyo Night for VS Code](https://github.com/tokyo-night/tokyo-night-vscode-theme). Evaluate loading a constrained CSS theme file, including Bootstrap-style CSS custom properties and light/dark selectors, so applications can reuse familiar theme tokens. Define the supported CSS subset and map it to our role palette and supported widget types; do not promise a browser CSS engine or full QSS compatibility. Use window and surface backgrounds, text, muted text, borders, accent, selection, hover, active and disabled states. Include at least one light and one dark palette and consider multiple named variants. Define named themes and palettes, widget-type and ordered class styles, per-widget overrides, interaction and disabled states, fonts, spacing and scaling. Provide validated theme loading/saving or an explicit documented configuration format; keep resolution independent of ImGui and preserve scoped state and measurement consistency. Check readable contrast and provide diagnostics for malformed or unsupported CSS and Qt styles. Retain required attribution and license notices if palette data or assets are copied.
 
-**Completion tests:** Headless precedence, validation, theme round-trip and state tests; backend tests for scoped restoration and matching metrics; manual theme switching and comparison on multiple control types.
+**Completion tests:** Headless precedence, CSS subset parsing and diagnostics, validation, theme round-trip and state tests; backend tests for scoped restoration and matching metrics; manual light/dark theme switching and comparison on multiple control types.
 
 **Completion answer:** PENDING
 
