@@ -1467,7 +1467,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 ## T41 — Add QComboBox construction to the builder
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T39
 
 **Goal:** Build combo boxes with ordered items, current index, and enabled/sizing configuration.
@@ -1476,7 +1476,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 **Completion tests:** Build the combo-box fixture in C++, compare it with its imported model, and verify existing typed change callbacks work unchanged.
 
-**Completion answer:** PENDING
+**Completion answer:** `LayoutBuilder::comboBox` now accepts ordered items and an optional selected index, using the existing `Form::addComboBox` validation and defaults. The parity test covers selected, default-selected, and empty combos; existing controller callback tests still pass unchanged. All 28 CTest tests pass.
 
 ---
 

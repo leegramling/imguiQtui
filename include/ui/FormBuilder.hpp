@@ -13,6 +13,8 @@ namespace ui
         WidgetId label(std::string name, std::string text);
         WidgetId button(std::string name, std::string text);
         WidgetId textInput(std::string name, std::string text = {});
+        WidgetId comboBox(std::string name, std::vector<std::string> items,
+                          std::optional<int> currentIndex = std::nullopt);
         WidgetId checkbox(std::string name, std::string text, bool checked = false);
         WidgetId spacer(std::string name, Spacer spacer = {});
         WidgetId container(std::string name, const std::function<void(LayoutBuilder&)>& content);

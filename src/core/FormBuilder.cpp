@@ -20,6 +20,12 @@ namespace ui
         return form_.addTextInput(parent_, std::move(name), std::move(text));
     }
 
+    WidgetId LayoutBuilder::comboBox(std::string name, std::vector<std::string> items,
+                                     std::optional<int> currentIndex)
+    {
+        return form_.addComboBox(parent_, std::move(name), std::move(items), currentIndex);
+    }
+
     WidgetId LayoutBuilder::checkbox(std::string name, std::string text, bool checked)
     {
         return form_.addCheckbox(parent_, std::move(name), std::move(text), checked);
