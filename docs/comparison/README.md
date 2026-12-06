@@ -1,6 +1,6 @@
 # Qt Designer and imguiUi comparison
 
-Status: **pending updated screenshots and measurements**. Both previews must use the same `assets/forms/properties.ui` file. Do not compare title bars or window decorations.
+Status: **partial**. Both previews use the same `assets/forms/properties.ui` file. Do not compare title bars or window decorations.
 
 ## Initial screenshots and adjustment
 
@@ -12,9 +12,9 @@ These changes were made after the initial screenshots; the revised pair below re
 
 ## Revised screenshot pair
 
-The user supplied `qt.png` (493 × 276 image pixels) and `imgui.png` (490 × 279 image pixels) after the bottom-spacer and padding adjustments. Both show the title, name row, checked Visible control, and Apply/Reset buttons in the same order and compact arrangement. Their left margins appear close in the screenshots. Qt's text and controls are visibly larger than ImGui's, and the name input starts farther right in Qt; these toolkit/font metric differences require measurement before the comparison can pass. Image pixel dimensions include window decorations, and exact logical content bounds, DPI and scaling have not been established. The user-supplied originals remain in the repository root.
+The user initially supplied `qt.png` (493 × 276 image pixels) and `imgui.png` (490 × 279 image pixels) after the bottom-spacer and padding adjustments. The user later saved new screenshots to the same filenames: current `qt.png` is 891 × 547 image pixels and current `imgui.png` is 928 × 595 image pixels. Both current images show the title, name row, checked Visible control, and Apply/Reset buttons in the same order and compact arrangement at a substantially larger window size. The window sizes differ, so they are not an equal-size pair. Qt's text and controls are visibly larger than ImGui's, and the name input starts farther right in Qt; these toolkit/font metric differences require measurement before the comparison can pass. Image pixel dimensions include window decorations, and exact logical content bounds, DPI and scaling have not been established. The user-supplied originals remain in the repository root and are not tracked.
 
-This is one screenshot pair, not evidence of both required comparison sizes. A second-size pair and measured bounds remain outstanding.
+The earlier small-size pair is documented above; this updated pair provides evidence at a larger size. Both pairs use different Qt and ImGui outer window dimensions, and the current screenshot files replace the earlier small-size files. Exact content bounds, matched-size captures, DPI/style details and remaining interaction/resize checks are outstanding.
 
 ## Environment
 
@@ -38,16 +38,16 @@ This is one screenshot pair, not evidence of both required comparison sizes. A s
 
 | Target content size | Qt actual content bounds | ImGui actual content bounds | Screenshots |
 |---|---|---|---|
-| Approximately 480 × 240 | Exact content bounds pending | Exact content bounds pending | Revised pair: `qt.png`, `imgui.png` |
-| 640 × 320 | Pending | Pending | Pending |
+| Approximately 480 × 240 | Exact content bounds pending | Exact content bounds pending | Earlier revised pair: `qt.png` (493 × 276), `imgui.png` (490 × 279); files since overwritten |
+| Larger resized window | Approx. 873 × 512 image pixels inside decorations | Approx. 918 × 560 image pixels inside decorations | Current `qt.png` (891 × 547), `imgui.png` (928 × 595); sizes differ |
 
 | Check | Result and observations |
 |---|---|
-| Hierarchy, text and ordering | Revised screenshots show the same controls, text and order at one size |
-| Nested rows and columns | Revised screenshots show the same name and button rows at one size |
-| Margins and gaps (target within 2 logical pixels where both toolkits can honor them) | Left margins appear close after adjustment; exact measurement and second size pending |
-| Relative widths and spacer behavior | Pending |
-| Clipping and resize behavior | Pending |
+| Hierarchy, text and ordering | Both screenshot pairs show the same controls, text and order |
+| Nested rows and columns | Both pairs show the same name and button rows |
+| Margins and gaps (target within 2 logical pixels where both toolkits can honor them) | Left margins appear close; exact logical measurements pending |
+| Relative widths and spacer behavior | Name fields span most available width in both current screenshots; exact ratios not measured |
+| Clipping and resize behavior | Larger windows show no obvious clipping; resize behavior not verified |
 | Typing and checkbox toggle | Pending |
 | Apply and Reset callbacks | Pending; prior T22c interaction confirmed by user, repeat for this comparison |
 | Disabled controls and enabled sibling | Pending; prior T16c interaction confirmed by user, repeat for this comparison |
