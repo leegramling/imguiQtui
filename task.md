@@ -1497,7 +1497,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 ## T43 — Add sliders to the builder
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T39
 
 **Goal:** Build horizontal and vertical sliders with range, value, step, and sizing configuration.
@@ -1506,7 +1506,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 **Completion tests:** Build the slider fixture in C++, compare orientation/range/value with `.ui` import, and verify the existing typed change callback.
 
-**Completion answer:** PENDING
+**Completion answer:** `LayoutBuilder::slider` now covers both orientations and uses existing value/range/step validation. The fixture test compares both orientations and confirms the typed slider change callback still fires. All 30 CTest tests pass.
 
 ---
 

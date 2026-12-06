@@ -37,6 +37,12 @@ namespace ui
         return form_.addDoubleSpinBox(parent_, std::move(name), value, minimum, maximum, step, decimals);
     }
 
+    WidgetId LayoutBuilder::slider(std::string name, int value, int minimum, int maximum,
+                                   int step, Orientation orientation)
+    {
+        return form_.addSlider(parent_, std::move(name), value, minimum, maximum, step, orientation);
+    }
+
     WidgetId LayoutBuilder::checkbox(std::string name, std::string text, bool checked)
     {
         return form_.addCheckbox(parent_, std::move(name), std::move(text), checked);
