@@ -1542,7 +1542,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 ## T46 — Extend `.ui` export and C++ generation to builder parity
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T40,T41,T42,T43,T44,T45
 
 **Goal:** Export and generate builder code for the widget families added in T39–T45.
@@ -1551,6 +1551,6 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 **Completion tests:** Round-trip representative forms with `uic`, re-import and compare normalized models, compile generated C++ against `designerui_core` only, and run the existing importer/rendering regression suite.
 
-**Completion answer:** PENDING
+**Completion answer:** The exporter now round-trips nested containers, combo boxes, integer/double spin boxes, sliders, icon/checkable buttons, menus, and status bars. Unrepresentable style classes and overrides produce explicit diagnostics. `uiToBuilder` now generates the same widget set plus enabled state, sizing, style modifiers, menus, and status bars. Generated code for controls, button modes, and a main window compiles against `designerui_core` only and matches imported models by object name. `uic` accepts the extended widget and main-window exports. All 35 CTest tests pass; `git diff --check` is clean.
 
 ---

@@ -144,6 +144,22 @@ if(BUILD_TESTING)
     target_include_directories(form_builder_menus_test PRIVATE tests)
     target_link_libraries(form_builder_menus_test PRIVATE designerui_qt5_importer)
     add_test(NAME form_builder_menus_test COMMAND form_builder_menus_test "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui")
+    add_executable(form_builder_export_parity_test tests/form_builder_export_parity_test.cpp)
+    target_include_directories(form_builder_export_parity_test PRIVATE tests)
+    target_link_libraries(form_builder_export_parity_test PRIVATE designerui_qt5_exporter designerui_qt5_importer)
+    add_test(NAME form_builder_export_parity_test COMMAND form_builder_export_parity_test
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/comboboxes.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/spinboxes.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/sliders.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/nested_container.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_icons.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_modes.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui"
+        "${CMAKE_CURRENT_BINARY_DIR}/builder_parity_export_")
+    if(DESIGNERUI_UIC_EXECUTABLE)
+        add_test(NAME form_builder_mainwindow_uic_test COMMAND ${DESIGNERUI_UIC_EXECUTABLE} "${CMAKE_CURRENT_BINARY_DIR}/builder_parity_export_7.ui" -o "${CMAKE_CURRENT_BINARY_DIR}/builder_parity_export_7.h")
+        set_tests_properties(form_builder_mainwindow_uic_test PROPERTIES DEPENDS form_builder_export_parity_test)
+    endif()
     add_executable(form_builder_components_test tests/form_builder_components_test.cpp)
     target_include_directories(form_builder_components_test PRIVATE examples/application)
     target_link_libraries(form_builder_components_test PRIVATE designerui_core)
@@ -176,6 +192,30 @@ if(BUILD_TESTING)
     target_include_directories(generated_form_compare PRIVATE tests)
     target_link_libraries(generated_form_compare PRIVATE designerui_qt5_importer generated_properties_form)
     add_test(NAME generated_form_compare COMMAND generated_form_compare "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/properties.ui")
+
+    set(GENERATED_BUILDER_PARITY_SOURCES
+        "${CMAKE_CURRENT_BINARY_DIR}/generated_controls.cpp"
+        "${CMAKE_CURRENT_BINARY_DIR}/generated_buttons.cpp"
+        "${CMAKE_CURRENT_BINARY_DIR}/generated_main_window.cpp")
+    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated_controls.cpp"
+        COMMAND $<TARGET_FILE:uiToBuilder> "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/builder_controls.ui" "${CMAKE_CURRENT_BINARY_DIR}/generated_controls.cpp" buildGeneratedControls
+        DEPENDS uiToBuilder "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/builder_controls.ui" VERBATIM)
+    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated_buttons.cpp"
+        COMMAND $<TARGET_FILE:uiToBuilder> "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_modes.ui" "${CMAKE_CURRENT_BINARY_DIR}/generated_buttons.cpp" buildGeneratedButtons
+        DEPENDS uiToBuilder "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_modes.ui" VERBATIM)
+    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated_main_window.cpp"
+        COMMAND $<TARGET_FILE:uiToBuilder> "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui" "${CMAKE_CURRENT_BINARY_DIR}/generated_main_window.cpp" buildGeneratedMainWindow
+        DEPENDS uiToBuilder "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui" VERBATIM)
+    add_library(generated_builder_parity_forms STATIC ${GENERATED_BUILDER_PARITY_SOURCES})
+    target_compile_features(generated_builder_parity_forms PRIVATE cxx_std_20)
+    target_link_libraries(generated_builder_parity_forms PRIVATE designerui_core)
+    add_executable(generated_builder_parity_test tests/generated_builder_parity_test.cpp)
+    target_include_directories(generated_builder_parity_test PRIVATE tests)
+    target_link_libraries(generated_builder_parity_test PRIVATE designerui_qt5_importer generated_builder_parity_forms)
+    add_test(NAME generated_builder_parity_test COMMAND generated_builder_parity_test
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/builder_controls.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_modes.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui")
     if(DESIGNERUI_BUILD_PREVIEW)
         add_executable(window_traits_test tests/window_traits_test.cpp)
         target_include_directories(window_traits_test PRIVATE examples/preview)

@@ -77,6 +77,10 @@ namespace ui
         FormBuilder& operator=(const FormBuilder&) = delete;
 
         void initialSize(ContentSize size);
+        FormBuilder& setWidgetEnabled(WidgetId widget, bool enabled);
+        FormBuilder& setWidgetSizing(WidgetId widget, WidgetSizing sizing);
+        FormBuilder& addWidgetStyleClass(WidgetId widget, std::string name);
+        FormBuilder& setWidgetStyleOverride(WidgetId widget, StyleOverride style);
         WidgetId menuBar(std::string name, const std::function<void(MenuBarBuilder&)>& content);
         WidgetId statusBar(std::string name);
         FormBuilder& setRootEnabled(bool enabled);

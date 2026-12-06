@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>BuilderControls</class><widget class="QWidget" name="root">
+ <property name="enabled"><bool>false</bool></property>
+ <property name="minimumSize"><size><width>400</width><height>200</height></size></property>
+ <property name="geometry"><rect><x>0</x><y>0</y><width>600</width><height>320</height></rect></property>
+ <layout class="QVBoxLayout" name="column">
+  <item><widget class="QWidget" name="panel">
+   <property name="minimumSize"><size><width>40</width><height>30</height></size></property>
+   <layout class="QHBoxLayout" name="row">
+    <item><widget class="QComboBox" name="mode">
+     <item><property name="text"><string>Fast</string></property></item>
+     <item><property name="text"><string>Safe</string></property></item>
+     <property name="currentIndex"><number>1</number></property>
+    </widget></item>
+    <item><widget class="QSpinBox" name="count">
+     <property name="minimum"><number>-2</number></property><property name="maximum"><number>18</number></property>
+     <property name="singleStep"><number>2</number></property><property name="value"><number>4</number></property>
+    </widget></item>
+    <item><widget class="QDoubleSpinBox" name="ratio">
+     <property name="minimum"><double>-1.5</double></property><property name="maximum"><double>2.5</double></property>
+     <property name="singleStep"><double>0.25</double></property><property name="decimals"><number>2</number></property>
+     <property name="value"><double>1.25</double></property>
+    </widget></item>
+    <item><widget class="QSlider" name="level">
+     <property name="minimum"><number>0</number></property><property name="maximum"><number>10</number></property>
+     <property name="singleStep"><number>2</number></property><property name="value"><number>6</number></property>
+     <property name="orientation"><enum>Qt::Vertical</enum></property>
+    </widget></item>
+   </layout>
+  </widget></item>
+  <item><widget class="QLabel" name="disabledLabel"><property name="text"><string>Disabled</string></property><property name="enabled"><bool>false</bool></property></widget></item>
+ </layout>
+</widget><layoutdefault spacing="0" margin="0"/></ui>

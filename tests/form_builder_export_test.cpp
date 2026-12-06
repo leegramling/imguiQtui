@@ -20,7 +20,8 @@ int main(int argc, char** argv)
 
     ui::Form unsupported("unsupported");
     const auto layout = unsupported.addVerticalLayout(unsupported.root(), "layout");
-    unsupported.addComboBox(layout, "unsupportedCombo", {"one"});
+    const auto combo = unsupported.addComboBox(layout, "unsupportedCombo", {"one"});
+    unsupported.addStyleClass(combo, "accent");
     if (ui::exportQt5Form(unsupported).ok()) return 5;
     return 0;
 }

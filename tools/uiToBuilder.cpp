@@ -8,9 +8,9 @@
 
 int main(int argc, char** argv)
 {
-    if (argc != 3)
+    if (argc != 3 && argc != 4)
     {
-        std::cerr << "Usage: uiToBuilder <input.ui> <output.cpp>\n";
+        std::cerr << "Usage: uiToBuilder <input.ui> <output.cpp> [functionName]\n";
         return 1;
     }
     try
@@ -18,7 +18,7 @@ int main(int argc, char** argv)
         const auto imported = ui::importQt5Form(argv[1]);
         for (const auto& warning : imported.diagnostics)
             std::cerr << warning.file << ": warning: " << warning.object << ": " << warning.property << ": " << warning.message << '\n';
-        const auto generated = ui::generateFormBuilderCpp(imported.form);
+        const auto generated = ui::generateFormBuilderCpp(imported.form, argc == 4 ? argv[3] : "buildGeneratedForm");
         if (!generated.ok())
         {
             for (const auto& diagnostic : generated.diagnostics)

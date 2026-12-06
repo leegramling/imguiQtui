@@ -159,6 +159,30 @@ namespace ui
         form_.setInitialSize(size);
     }
 
+    FormBuilder& FormBuilder::setWidgetEnabled(WidgetId widget, bool enabled)
+    {
+        form_.setEnabled(widget, enabled);
+        return *this;
+    }
+
+    FormBuilder& FormBuilder::setWidgetSizing(WidgetId widget, WidgetSizing sizing)
+    {
+        form_.setSizing(widget, std::move(sizing));
+        return *this;
+    }
+
+    FormBuilder& FormBuilder::addWidgetStyleClass(WidgetId widget, std::string name)
+    {
+        form_.addStyleClass(widget, std::move(name));
+        return *this;
+    }
+
+    FormBuilder& FormBuilder::setWidgetStyleOverride(WidgetId widget, StyleOverride style)
+    {
+        form_.setStyleOverride(widget, std::move(style));
+        return *this;
+    }
+
     WidgetId FormBuilder::menuBar(std::string name, const std::function<void(MenuBarBuilder&)>& content)
     {
         const auto id = form_.addMenuBar(std::move(name));
