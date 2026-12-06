@@ -85,6 +85,27 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.setText("first", "bad"); return 21; }
     catch (const std::invalid_argument&) {}
+    const auto combo = form.addComboBox(rowLayout, "mode", {"Automatic", "Manual", "Custom"});
+    const auto emptyCombo = form.addComboBox(rowLayout, "emptyMode", {});
+    const auto selectedCombo = form.addComboBox(rowLayout, "selectedMode", {"A", "B"}, 1);
+    const auto& comboValue = std::get<ui::ComboBox>(form.widget(combo).value);
+    if (comboValue.items != std::vector<std::string>{"Automatic", "Manual", "Custom"} ||
+        form.getCurrentIndex("mode") != 0 || form.getCurrentIndex("emptyMode") != -1 ||
+        form.getCurrentIndex("selectedMode") != 1 || form.find("mode") != combo) return 44;
+    form.setCurrentIndex("mode", 2);
+    form.setCurrentIndex("mode", 2);
+    form.setCurrentIndex("emptyMode", -1);
+    if (form.getCurrentIndex("mode") != 2 || form.getCurrentIndex("emptyMode") != -1) return 45;
+    try { form.setCurrentIndex("mode", 3); return 46; }
+    catch (const std::out_of_range&) {}
+    try { form.setCurrentIndex("mode", -2); return 47; }
+    catch (const std::out_of_range&) {}
+    try { form.addComboBox(rowLayout, "badMode", {"A"}, 1); return 48; }
+    catch (const std::out_of_range&) {}
+    try { form.getCurrentIndex("first"); return 49; }
+    catch (const std::invalid_argument&) {}
+    try { form.getCurrentIndex("missing"); return 50; }
+    catch (const std::invalid_argument&) {}
     const auto checked = form.addCheckbox(rowLayout, "visible", "Visible", true);
     const auto unchecked = form.addCheckbox(rowLayout, "defaultCheck", "Default");
     if (!form.getChecked("visible") || form.getChecked("defaultCheck") ||

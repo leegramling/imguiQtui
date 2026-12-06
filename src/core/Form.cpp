@@ -98,6 +98,7 @@ namespace ui
         else if (std::holds_alternative<Label>(value)) type = WidgetType::Label;
         else if (std::holds_alternative<Button>(value)) type = WidgetType::Button;
         else if (std::holds_alternative<TextInput>(value)) type = WidgetType::TextInput;
+        else if (std::holds_alternative<ComboBox>(value)) type = WidgetType::ComboBox;
         else if (std::holds_alternative<Checkbox>(value)) type = WidgetType::Checkbox;
         else if (std::holds_alternative<Spacer>(value)) type = WidgetType::Spacer;
         else if (std::holds_alternative<HorizontalLayout>(value)) type = WidgetType::Row;
@@ -123,6 +124,36 @@ namespace ui
     WidgetId Form::addTextInput(WidgetId parent, std::string name, std::string text)
     {
         return add(parent, {std::move(name), TextInput{std::move(text)}});
+    }
+
+    WidgetId Form::addComboBox(WidgetId parent, std::string name, std::vector<std::string> items,
+                               std::optional<int> currentIndex)
+    {
+        const int selected = currentIndex.value_or(items.empty() ? -1 : 0);
+        if (selected < -1 || selected >= static_cast<int>(items.size()) || (items.empty() && selected != -1))
+            throw std::out_of_range("combo box current index is outside its item list");
+        return add(parent, {std::move(name), ComboBox{std::move(items), selected}});
+    }
+
+    int Form::getCurrentIndex(std::string_view name) const
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        const auto* comboBox = std::get_if<ComboBox>(&widgets_[*id].value);
+        if (!comboBox) throw std::invalid_argument("widget is not a combo box: " + std::string(name));
+        return comboBox->currentIndex;
+    }
+
+    void Form::setCurrentIndex(std::string_view name, int currentIndex)
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        auto* comboBox = std::get_if<ComboBox>(&widgets_[*id].value);
+        if (!comboBox) throw std::invalid_argument("widget is not a combo box: " + std::string(name));
+        if (currentIndex < -1 || currentIndex >= static_cast<int>(comboBox->items.size()) ||
+            (comboBox->items.empty() && currentIndex != -1))
+            throw std::out_of_range("combo box current index is outside its item list");
+        comboBox->currentIndex = currentIndex;
     }
 
     const std::string& Form::getText(std::string_view name) const

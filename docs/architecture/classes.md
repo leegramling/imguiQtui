@@ -14,6 +14,9 @@ classDiagram
         +widget(id) Widget
         +setText(name, text)
         +setChecked(name, checked)
+        +addComboBox(parent, name, items, currentIndex) WidgetId
+        +getCurrentIndex(name) int
+        +setCurrentIndex(name, currentIndex)
         +resolveStyle(id, theme) Style
     }
 
@@ -33,6 +36,7 @@ classDiagram
         Label
         Button
         TextInput
+        ComboBox
         Checkbox
         Spacer
         VerticalLayout
@@ -50,6 +54,10 @@ classDiagram
     }
     class TextInput {
         +string text
+    }
+    class ComboBox {
+        +vector~string~ items
+        +int currentIndex
     }
     class Checkbox {
         +string text
@@ -109,6 +117,7 @@ classDiagram
         Label
         Button
         TextInput
+        ComboBox
         Checkbox
         Spacer
         Row
@@ -229,6 +238,7 @@ classDiagram
     WidgetValue ..> Label
     WidgetValue ..> Button
     WidgetValue ..> TextInput
+    WidgetValue ..> ComboBox
     WidgetValue ..> Checkbox
     WidgetValue ..> Spacer
     WidgetValue ..> VerticalLayout

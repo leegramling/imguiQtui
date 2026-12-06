@@ -33,6 +33,12 @@ namespace ui
         std::string text;
     };
 
+    struct ComboBox
+    {
+        std::vector<std::string> items;
+        int currentIndex = -1;
+    };
+
     struct Checkbox
     {
         std::string text;
@@ -96,7 +102,7 @@ namespace ui
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, Button, TextInput, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
+        std::variant<Container, Label, Button, TextInput, ComboBox, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
         std::optional<WidgetId> parent;
         bool enabled = true;
         WidgetSizing sizing;
@@ -124,6 +130,10 @@ namespace ui
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
         WidgetId addButton(WidgetId parent, std::string name, std::string text);
         WidgetId addTextInput(WidgetId parent, std::string name, std::string text = {});
+        WidgetId addComboBox(WidgetId parent, std::string name, std::vector<std::string> items,
+                             std::optional<int> currentIndex = std::nullopt);
+        int getCurrentIndex(std::string_view name) const;
+        void setCurrentIndex(std::string_view name, int currentIndex);
         // References may be invalidated by adding widgets or updating this value.
         const std::string& getText(std::string_view name) const;
         void setText(std::string_view name, std::string text);

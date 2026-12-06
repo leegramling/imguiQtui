@@ -1124,7 +1124,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T26 — Support QComboBox
 
-**Status:** NOT STARTED
+**Status:** IN PROGRESS
 **Depends on:** T25
 
 **Goal:** Import and render a combo box with ordered items and a selected index, using a reusable ImGui wrapper and deferred typed change callbacks.
@@ -1133,6 +1133,30 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Headless model/import/event tests plus a Qt Designer fixture and manual selection/resize comparison.
 
+**Completion answer:** PENDING
+
+### T26.1 — Add combo box model and value accessors
+
+**Status:** PASS
+**Goal:** Store ordered item strings and a selected index in the form model, with typed accessors and validated programmatic updates.
+**Decisions:** Empty combos use index -1. Nonempty combos default to index 0. Out-of-range setters throw `std::out_of_range`; unchanged values are accepted.
+**Completion tests:** Model tests cover empty items, ordering, defaults, updates, unchanged updates and invalid indices.
+**Completion answer:** Added `ui::ComboBox` with ordered item strings and a selected index, plus Form accessors for adding, reading, and updating the index. Empty lists use -1. Nonempty lists select index 0 by default. Invalid explicit selections throw `std::out_of_range`; setting the current selection again is accepted. Extended the form model test for ordering, default and explicit selection, empty items, unchanged updates, and invalid names/types/indices. Updated the class diagram. `cmake --build /tmp/imguiui-headless-t04 --target form_test --parallel 4` and `/tmp/imguiui-headless-t04/form_test` passed. Was the smallest step taken? Yes, this step only adds retained combo state and typed accessors. Remaining: T26.2 importer support.
+
+### T26.2 — Import QComboBox items and currentIndex
+
+**Status:** NOT STARTED
+**Depends on:** T26.1
+**Goal:** Import ordered item text and the selected index, diagnosing unsupported item properties and invalid indices.
+**Completion tests:** Qt Designer fixtures and importer tests for ordering, default selection, currentIndex and diagnostics.
+**Completion answer:** PENDING
+
+### T26.3 — Render combo box and dispatch selection events
+
+**Status:** NOT STARTED
+**Depends on:** T26.2
+**Goal:** Draw a combo box through the reusable ImGui backend and provide deferred typed selection change callbacks.
+**Completion tests:** Headless rendering/event tests and manual Qt Designer comparison for selection, disabled state and resizing.
 **Completion answer:** PENDING
 
 ---
