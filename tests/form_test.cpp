@@ -73,5 +73,16 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.addButton(first, "invalid-button", "No"); return 16; }
     catch (const std::invalid_argument&) {}
+    const auto input = form.addTextInput(rowLayout, "nameEdit", "Café");
+    if (form.find("nameEdit") != input || form.getText("nameEdit") != "Café") return 17;
+    const std::string longText(4096, 'x');
+    form.setText("nameEdit", longText + " 世界");
+    if (form.getText("nameEdit") != longText + " 世界") return 18;
+    form.setText("nameEdit", "");
+    if (!form.getText("nameEdit").empty()) return 19;
+    try { form.getText("missing"); return 20; }
+    catch (const std::invalid_argument&) {}
+    try { form.setText("first", "bad"); return 21; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

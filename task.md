@@ -508,7 +508,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T13b — Connect button clicks to deferred callbacks
 
-**Status:** PARTIAL  
+**Status:** PASS  
 **Depends on:** T13a,T12c
 
 **Goal:** Queue ImGui button clicks and dispatch callbacks after traversal.
@@ -522,44 +522,89 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Automated queue/dispatch checks and manual click produces one callback after traversal.
 
 **Completion answer (fill after work):**
-- Result and evidence: ImGui button presses enqueue stable IDs; the application dispatches after VSG record/submit and presentation. The demo registers callbacks that print the clicked object name. Manual click verification is pending.
+- Result and evidence: ImGui button presses enqueue stable IDs; the application dispatches after VSG record/submit and presentation. The demo registers callbacks that print the clicked object name. The user confirmed each Apply button produced exactly one corresponding object-name message when clicked.
 - Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 5/5 tests passed in each configuration. After a renderer-only edit, the preview build and its 5/5 tests passed again.
 - Actual files changed: `src/backends/imgui/Draw.hpp`, `src/backends/imgui/Draw.cpp`, `examples/preview/main.cpp`, `task.md`.
 - Questions resolved / decisions / blockers: Rendering queues events only; callbacks dispatch after traversal. Render exceptions are captured in the render callback and rethrown after presentation; callback exceptions are caught by the application loop's outer handler. The form and captured callback values must outlive dispatch.
 - Was the smallest step taken to complete the goal? Yes; integration reuses the tested queue and demonstrates one callback per button without adding other event types.
-- Remaining work: Run `./build/imguiUi --ui tests/fixtures/buttons.ui`, click each Apply button once and confirm exactly one corresponding object-name message per click.
+- Remaining work: T14 adds QLineEdit values and change callbacks.
 
 ---
 
-## T14 — Add QLineEdit value and change callbacks
+## T14a — Add text-input values
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T13b
 
-**Goal:** Add QLineEdit value and change callbacks.
+**Goal:** Add a text-input value and typed getter/setter to the form.
 
-**Notes:** UTF-8 mutable string; typed getter/setter; use supported ImGui string adapter.
+**Notes:** Store UTF-8 in a mutable string. Import, events and rendering are later T14 steps.
 
 **Questions:** What are setter emission semantics?
 
-**Files:** `src/core/`, `src/importers/qt5/`, `src/backends/imgui/`, `tests/`
+**Files:** `include/ui/Form.hpp`, `src/core/`, `tests/`
 
-**Completion tests:** Test initial text, setter, wrong type, single change event; manual edit including non-ASCII and long string.
+**Completion tests:** Test initial UTF-8 text, long values, setter, missing name and wrong type.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added a text-input value with typed name-based access. Tests cover initial UTF-8, long and empty values, missing names and type errors.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 5/5 tests passed in each configuration.
+- Actual files changed: `include/ui/Form.hpp`, `src/core/Form.cpp`, `tests/form_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Programmatic setters only update the stored value and do not emit events. Returned text references can be invalidated by form growth or updating the value.
+- Was the smallest step taken to complete the goal? Yes; no XML, event or rendering behavior was introduced.
+- Remaining work: T14b imports QLineEdit.
+
+---
+
+## T14b — Import QLineEdit
+
+**Status:** NOT STARTED  
+**Depends on:** T14a
+
+**Goal:** Import initial QLineEdit text and object name.
+
+**Notes:** Preserve empty and UTF-8 values; reject unsupported properties.
+
+**Completion tests:** Parse initial and empty text; diagnose malformed properties.
+
+**Completion answer:** PENDING
+
+---
+
+## T14c — Add deferred text-change callbacks
+
+**Status:** NOT STARTED  
+**Depends on:** T14a
+
+**Goal:** Queue typed text change events and dispatch them after traversal.
+
+**Notes:** Programmatic setters do not emit; user edits emit once per change. Support unregister and defer callback-induced events.
+
+**Completion tests:** Test changed and unchanged values, registration type checks, deferred dispatch and unregister.
+
+**Completion answer:** PENDING
+
+---
+
+## T14d — Render and edit QLineEdit
+
+**Status:** NOT STARTED  
+**Depends on:** T14b,T14c
+
+**Goal:** Render imported QLineEdit and queue user change events.
+
+**Notes:** Use the supported ImGui string adapter; callbacks dispatch after traversal.
+
+**Completion tests:** Manual edit including non-ASCII and long string; verify one callback per change.
+
+**Completion answer:** PENDING
 
 ---
 
 ## T15 — Add QCheckBox and bool callbacks
 
 **Status:** NOT STARTED  
-**Depends on:** T14
+**Depends on:** T14d
 
 **Goal:** Add QCheckBox and bool callbacks.
 

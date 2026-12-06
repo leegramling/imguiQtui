@@ -46,6 +46,29 @@ namespace ui
         return add(parent, {std::move(name), Button{std::move(text)}});
     }
 
+    WidgetId Form::addTextInput(WidgetId parent, std::string name, std::string text)
+    {
+        return add(parent, {std::move(name), TextInput{std::move(text)}});
+    }
+
+    const std::string& Form::getText(std::string_view name) const
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        const auto* input = std::get_if<TextInput>(&widgets_[*id].value);
+        if (!input) throw std::invalid_argument("widget is not a text input: " + std::string(name));
+        return input->text;
+    }
+
+    void Form::setText(std::string_view name, std::string text)
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        auto* input = std::get_if<TextInput>(&widgets_[*id].value);
+        if (!input) throw std::invalid_argument("widget is not a text input: " + std::string(name));
+        input->text = std::move(text);
+    }
+
     WidgetId Form::addVerticalLayout(WidgetId parent, std::string name, Margins margins, int spacing)
     {
         validateLayout(margins, spacing);
