@@ -103,6 +103,8 @@ To preview the QMainWindow menu and status bar sample, run `./build/imguiUi --ui
 
 To preview text and image buttons, run `./build/imguiUi --ui assets/forms/button_icons.ui`. The sample uses a small text-based PPM icon, which does not require additional image plugins.
 
+To compare a persistent checkable toolbar button with a momentary button, run `./build/imguiUi --ui assets/forms/button_modes.ui`. Toggle callbacks print the new checked state; the unsupported exclusive button group is reported as a warning.
+
 ## Project structure
 
 - `include/ui/` — public form, event, layout, theme and Qt5 import types.
