@@ -5,6 +5,9 @@ Build a C++20 library that loads Qt5 Designer `.ui` XML into a retained form and
 
 The test and preview application executable and CMake target are named `imguiUi`. Inspect the existing dependencies in `../vsg_deps`, including the `../vsg_deps/install` prefix, before selecting or acquiring dependencies.
 
+## Long-term direction
+After the MVP acceptance gates, evolve the reusable ImGui backend and form model into a foundation for our own visual designer application. The designer should eventually load, edit, preview and save supported Qt Designer `.ui` forms, while applications bind named widgets to their own typed C++ lambdas and business logic. Add support for common controls, image/icon buttons and persistent up/down button modes, and expand themes and styling. The user interface files describe UI state and resources; they do not execute application code. The post-MVP tasks in `task.md` record incremental steps toward this goal; they do not expand the current MVP acceptance contract.
+
 ## Scope and architecture
 - Qt5 Designer is an authoring and comparison tool only; no Qt runtime linkage in the library or demo.
 - VSG owns windowing, input, scene rendering and Vulkan resources. Use `vsg::Window`, `vsg::Viewer` and VSG event handlers with compatible vsgImGui. Verify the installed APIs and upstream examples; do not create a second ImGui context or duplicate input/frame processing. No GLFW dependency.

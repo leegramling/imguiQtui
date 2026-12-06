@@ -114,6 +114,7 @@ int main(int argc, char** argv)
         renderImGui->add([&form, &theme, &events, &edits, &toggles, &renderError]() {
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
             try
             {
@@ -121,6 +122,7 @@ int main(int argc, char** argv)
             }
             catch (...) { renderError = std::current_exception(); }
             ImGui::End();
+            ImGui::PopStyleVar();
             return true;
         });
         viewer->addEventHandler(vsgImGui::SendEventsToImGui::create());

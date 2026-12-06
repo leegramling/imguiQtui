@@ -1024,10 +1024,25 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
+## T22d — Support nested QWidget containers
+
+**Status:** NOT STARTED
+**Depends on:** T22c
+
+**Goal:** Import, arrange and render supported nested QWidget containers, including inherited enabled state.
+
+**Notes:** This closes an existing PLAN.md MVP requirement; split into independently testable model/import, layout and rendering steps before implementation. Preserve structural diagnostics for unsupported containers and properties.
+
+**Completion tests:** Headless tests for nested containers, layout order and disabled-parent propagation; manual preview comparison with a nested container.
+
+**Completion answer:** PENDING
+
+---
+
 ## T23 — Compare Qt5 Designer and VSG/ImGui previews
 
-**Status:** NOT STARTED  
-**Depends on:** T22c
+**Status:** PARTIAL
+**Depends on:** T22c,T22d
 
 **Goal:** Compare Qt5 Designer and VSG/ImGui previews.
 
@@ -1040,12 +1055,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Both previews at two sizes, paired screenshots, comparison checklist, interaction tests; unresolved required deviations block PASS.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: The user supplied `qtdesigner.png` (498 × 280 pixels) and `imguiproperty.png` (493 × 280 pixels), showing the same controls and order at one approximate size. The user preferred the compact ImGui layout over the large vertical gap in Qt. Added an expanding bottom spacer to the shared fixture and removed extra ImGui window padding. The user then supplied revised `qt.png` (493 × 276 pixels) and `imgui.png` (490 × 279 pixels); these show the same controls and compact order at one approximate size, with visible native font/control metric differences.
+- Commands and test results: `uname -srmo`, `cmake --version`, `dpkg-query -W`, and installed dependency inspection recorded the environment. A temporary Qt 5.15.3 offscreen Fusion geometry probe, built using `uic` and `pkg-config --cflags --libs Qt5Widgets`, measured the title layout item at 107 pixels high before and 21 pixels after the spacer change at 480 × 240. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (10/10 preview and 8/8 headless tests).
+- Actual files changed: `docs/comparison/README.md`, `assets/forms/properties.ui`, `examples/preview/main.cpp`, `tests/properties_form_test.cpp`, `task.md`; the user-supplied screenshots remain in the repository root.
+- Questions resolved / decisions / blockers: The original Qt form expanded the title item; the user preferred compact placement. The spacer expresses that preference in the shared UI. Actual content bounds, DPI/scaling, Qt desktop style, updated screenshots and a second-size comparison remain unknown. A prior display capture failed with X get_image error 8.
+- Was the smallest step taken to complete the goal? Yes; the fixture and preview padding changes directly address the observed discrepancies without changing the general layout solver.
+- Remaining work: Capture the revised form at a second requested size, record actual content dimensions and environment, measure margins/gaps, compare the checklist, and repeat interactions. Complete T22d first; unresolved required deviations block PASS.
 
 ---
 
@@ -1071,6 +1086,145 @@ If a task contains more than one independently testable change, split it before 
 - Questions resolved / decisions / blockers: PENDING
 - Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
 - Remaining work: PENDING
+
+---
+
+# Post-MVP widget and wrapper expansion
+
+These tasks extend the project after the existing MVP comparison and clean-build gates. Split each task into the smallest independently testable model, import, event and renderer steps before implementation. Keep the core free of Qt, ImGui and VSG; reuse the existing deferred event and style rules.
+
+## T25 — Extract a reusable ImGui wrapper library
+
+**Status:** NOT STARTED
+**Depends on:** T24
+
+**Goal:** Provide a documented CMake backend target with reusable wrappers for the supported label, button, text input and checkbox controls.
+
+**Notes:** Separate the backend from the `imguiUi` example, centralize scoped style, stable IDs, measurement and drawing, and retain the existing VSG/vsgImGui integration. Define ownership and event-dispatch boundaries; do not add a second ImGui context or windowing system.
+
+**Completion tests:** Build a separate consumer against the backend target; headless ImGui tests cover rendering, sizing, style restoration and event delivery; verify `imguiUi` regressions.
+
+**Completion answer:** PENDING
+
+---
+
+## T26 — Support QComboBox
+
+**Status:** NOT STARTED
+**Depends on:** T25
+
+**Goal:** Import and render a combo box with ordered items and a selected index, using a reusable ImGui wrapper and deferred typed change callbacks.
+
+**Notes:** Define supported item text, initial selection, invalid-index behavior and programmatic setter semantics; diagnose unsupported item properties.
+
+**Completion tests:** Headless model/import/event tests plus a Qt Designer fixture and manual selection/resize comparison.
+
+**Completion answer:** PENDING
+
+---
+
+## T27 — Support QSpinBox and QDoubleSpinBox
+
+**Status:** NOT STARTED
+**Depends on:** T25
+
+**Goal:** Import and render integer and floating-point numeric inputs using reusable ImGui wrappers and deferred typed callbacks.
+
+**Notes:** Define supported ranges, initial values, step, decimal precision and clamping; diagnose unsupported properties. Split integer and floating-point support if independently testable.
+
+**Completion tests:** Headless range, initial-value, setter and callback tests; Qt Designer fixtures and manual editing/comparison for both types.
+
+**Completion answer:** PENDING
+
+---
+
+## T28 — Support QSlider
+
+**Status:** NOT STARTED
+**Depends on:** T25
+
+**Goal:** Import and render horizontal and vertical integer sliders with range, value and deferred change callbacks.
+
+**Notes:** Define supported orientation, minimum/maximum, initial value and step semantics; diagnose unsupported slider features.
+
+**Completion tests:** Headless orientation/range/value/event tests; Designer fixtures and manual drag, keyboard and resize checks.
+
+**Completion answer:** PENDING
+
+---
+
+## T29 — Bind application logic to loaded forms
+
+**Status:** NOT STARTED
+**Depends on:** T25
+
+**Goal:** Provide a documented application-facing API to load a form, resolve named widgets and bind typed C++ lambdas and business logic.
+
+**Notes:** Support registration, replacement and unregistration; typed getters/setters and deferred events for supported controls; clear lifetime and error handling. Allow an application-owned controller or binding registry to connect logic after loading, without executing code or embedding lambdas in XML. Review current separate event queues and establish deterministic ordering and reentrancy semantics before expanding them.
+
+**Completion tests:** Build an independent example application that loads a form, binds capturing lambdas, reads and updates values, unregisters handlers and handles wrong names/types. Headless tests cover lifetimes, silent setters, deferred events and callback-induced changes; manually verify a user interaction.
+
+**Completion answer:** PENDING
+
+---
+
+## T30 — Support images and icons on buttons
+
+**Status:** NOT STARTED
+**Depends on:** T25
+
+**Goal:** Import and render button images/icons suitable for toolbar buttons through reusable ImGui wrappers.
+
+**Notes:** Define the supported Qt icon/pixmap properties and resource/path subset, icon size, text-and-image layout, diagnostics for missing/unsupported assets, and clear texture ownership and release. Keep image loading and GPU resources out of the core model; use the existing VSG/vsgImGui integration without a second window or ImGui context.
+
+**Completion tests:** Headless tests for import, resource resolution and missing assets; Qt Designer fixture and manual checks for image-only and image-plus-text buttons, resizing and cleanup.
+
+**Completion answer:** PENDING
+
+---
+
+## T31 — Support checkable and persistent button modes
+
+**Status:** NOT STARTED
+**Depends on:** T29
+
+**Goal:** Support momentary buttons and checkable buttons that stay up or down, including imported initial state and typed toggle callbacks.
+
+**Notes:** Define Qt `checkable`/`checked` mapping, programmatic setters without implicit events, disabled behavior, repeated clicks and pressed versus persistent checked appearance. Explicitly diagnose unsupported exclusive button-group behavior until it is implemented.
+
+**Completion tests:** Headless import/state/event tests plus manual checks that a checkable toolbar-style button stays down after release, toggles once per click and remains independent of momentary buttons.
+
+**Completion answer:** PENDING
+
+---
+
+## T32 — Expand reusable themes and styling
+
+**Status:** NOT STARTED
+**Depends on:** T25
+
+**Goal:** Extend the current theme system into a documented, application-configurable styling system suitable for a designer and real applications.
+
+**Notes:** Define named themes and palettes, widget-type and ordered class styles, per-widget overrides, interaction and disabled states, fonts, spacing and scaling. Provide validated theme loading/saving or an explicit documented configuration format; keep resolution independent of ImGui and preserve scoped state and measurement consistency. Define compatibility and diagnostics for unsupported Qt styling rather than assuming QSS support.
+
+**Completion tests:** Headless precedence, validation, theme round-trip and state tests; backend tests for scoped restoration and matching metrics; manual theme switching and comparison on multiple control types.
+
+**Completion answer:** PENDING
+
+---
+
+## T33 — Build a first visual designer application
+
+**Status:** NOT STARTED
+**Depends on:** T25,T29,T30,T31,T32
+
+**Goal:** Build a separate designer application that opens, edits, previews and saves the supported subset of Qt Designer `.ui` forms.
+
+**Notes:** Begin with a minimal editable form canvas, widget selection, property inspector and widget palette; support saving valid `.ui` files that reopen in Qt Designer and the runtime. Define editable structure and stable identity, undo/redo, resource references, diagnostics, project persistence and preview/runtime boundaries before implementation. The designer uses the reusable backend and application binding interfaces; business logic stays in application code. Split design, editing, serialization and interaction into independently testable tasks.
+
+**Completion tests:** Round-trip supported forms through the designer and Qt Designer without losing supported properties; automated editing/serialization tests and manual create, edit, save, reopen and runtime preview checks.
+
+**Completion answer:** PENDING
 
 ---
 
