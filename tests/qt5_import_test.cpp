@@ -117,5 +117,23 @@ int main(int argc, char** argv)
         if (message.find("enabled_invalid.ui") == std::string::npos ||
             message.find("widget input: property enabled") == std::string::npos) return 27;
     }
+    const auto sized = ui::loadQt5Form(dir + "size_bounds.ui");
+    const auto bounded = sized.find("bounded"), sizedCheck = sized.find("check");
+    if (!bounded || !sizedCheck) return 28;
+    const auto& bounds = sized.widget(*bounded).sizing;
+    const auto& checkBounds = sized.widget(*sizedCheck).sizing;
+    if (bounds.horizontal.minimum != 20 || bounds.vertical.minimum != 10 ||
+        bounds.horizontal.maximum != 200 || bounds.vertical.maximum != 100 ||
+        checkBounds.horizontal.minimum || checkBounds.vertical.maximum != 80 ||
+        sized.widget(sized.root()).sizing.horizontal.minimum != 100) return 29;
+    for (const auto& filename : {std::string("size_bounds_invalid.ui"), std::string("size_bounds_conflict.ui")})
+    {
+        try { ui::loadQt5Form(dir + filename); return 30; }
+        catch (const std::runtime_error& error)
+        {
+            const std::string message = error.what();
+            if (message.find(filename) == std::string::npos || message.find("widget input") == std::string::npos) return 31;
+        }
+    }
     return 0;
 }

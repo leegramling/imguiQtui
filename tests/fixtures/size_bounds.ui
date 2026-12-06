@@ -1,0 +1,9 @@
+<ui version="4.0"><class>SizeBounds</class><widget class="QWidget" name="root">
+ <property name="minimumSize"><size><width>100</width><height>50</height></size></property>
+ <layout class="QHBoxLayout" name="row">
+  <item><widget class="QPushButton" name="bounded"><property name="text"><string>Button</string></property>
+   <property name="minimumSize"><size><width>20</width><height>10</height></size></property>
+   <property name="maximumSize"><size><width>200</width><height>100</height></size></property>
+  </widget></item>
+  <item><widget class="QCheckBox" name="check"><property name="maximumSize"><size><width>90</width><height>80</height></size></property></widget></item>
+ </layout></widget></ui>

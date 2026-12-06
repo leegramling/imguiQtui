@@ -37,6 +37,28 @@ namespace
         return is(value->GetText(), "true");
     }
 
+    bool sizeBoundProperty(const XMLElement& property, ui::WidgetSizing& sizing, bool& seenMin, bool& seenMax,
+                           const std::string& file, const std::string& context)
+    {
+        const bool minimum = is(property.Attribute("name"), "minimumSize");
+        const bool maximum = is(property.Attribute("name"), "maximumSize");
+        if (!minimum && !maximum) return false;
+        bool& seen = minimum ? seenMin : seenMax;
+        if (seen) fail(file, context + ": duplicate size bound");
+        const auto* size = property.FirstChildElement();
+        const auto* width = size ? size->FirstChildElement("width") : nullptr;
+        const auto* height = size ? size->FirstChildElement("height") : nullptr;
+        if (!size || !is(size->Name(), "size") || size->NextSiblingElement() || !width || !height ||
+            width == height || size->FirstChildElement() != width || width->NextSiblingElement() != height || height->NextSiblingElement())
+            fail(file, context + ": expected size with width and height");
+        const float w = static_cast<float>(nonnegative(*width, file, context));
+        const float h = static_cast<float>(nonnegative(*height, file, context));
+        if (minimum) { sizing.horizontal.minimum = w; sizing.vertical.minimum = h; }
+        else { sizing.horizontal.maximum = w; sizing.vertical.maximum = h; }
+        seen = true;
+        return true;
+    }
+
     void addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
     {
         const bool label = is(element.Attribute("class"), "QLabel");
@@ -45,6 +67,8 @@ namespace
         if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
             fail(file, std::string("unsupported or unnamed widget: ") + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
         const char* name = element.Attribute("name");
+        ui::WidgetSizing sizing;
+        bool seenMin = false, seenMax = false;
         if (checkbox)
         {
             std::string text;
@@ -55,7 +79,8 @@ namespace
                 const auto* value = property->FirstChildElement();
                 const std::string context = std::string("widget ") + name + ": property " + (propertyName ? propertyName : "<unnamed>");
                 if (!is(property->Name(), "property") || !value || value->NextSiblingElement()) fail(file, context + ": invalid value");
-                if (is(propertyName, "enabled") && !seenEnabled)
+                if (sizeBoundProperty(*property, sizing, seenMin, seenMax, file, context)) {}
+                else if (is(propertyName, "enabled") && !seenEnabled)
                 {
                     enabled = booleanProperty(*property, file, context);
                     seenEnabled = true;
@@ -73,7 +98,7 @@ namespace
                 }
                 else fail(file, context + ": unsupported, duplicate or invalid value");
             }
-            try { const auto id = form.addCheckbox(parent, name, std::move(text), checked); form.setEnabled(id, enabled); }
+            try { const auto id = form.addCheckbox(parent, name, std::move(text), checked); form.setEnabled(id, enabled); form.setSizing(id, sizing); }
             catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
             return;
         }
@@ -84,7 +109,8 @@ namespace
             const char* propName = property->Attribute("name");
             const std::string context = std::string("widget ") + name + ": property " + (propName ? propName : "<unnamed>");
             if (!is(property->Name(), "property")) fail(file, context + ": unsupported element");
-            if (is(propName, "enabled") && !seenEnabled)
+            if (sizeBoundProperty(*property, sizing, seenMin, seenMax, file, context)) {}
+            else if (is(propName, "enabled") && !seenEnabled)
             {
                 enabled = booleanProperty(*property, file, context);
                 seenEnabled = true;
@@ -107,6 +133,7 @@ namespace
             else if (input) id = form.addTextInput(parent, name, value);
             else id = form.addButton(parent, name, value);
             form.setEnabled(id, enabled);
+            form.setSizing(id, sizing);
         }
         catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
     }
@@ -192,12 +219,17 @@ namespace ui
         if (!root || !is(root->Attribute("class"), "QWidget") || !root->Attribute("name"))
             fail(filename, "expected named QWidget root");
         Form form(root->Attribute("name"));
+        WidgetSizing rootSizing;
+        bool seenMin = false, seenMax = false;
         const XMLElement* child = nullptr;
         bool seenEnabled = false;
         for (auto* element = root->FirstChildElement(); element; element = element->NextSiblingElement())
         {
             if (is(element->Name(), "property"))
             {
+                const char* name = element->Attribute("name");
+                const std::string context = std::string("widget ") + root->Attribute("name") + ": property " + (name ? name : "<unnamed>");
+                if (sizeBoundProperty(*element, rootSizing, seenMin, seenMax, filename, context)) continue;
                 if (!is(element->Attribute("name"), "enabled") || seenEnabled)
                     fail(filename, std::string("widget ") + root->Attribute("name") + ": unsupported or duplicate property");
                 form.setEnabled(form.root(), booleanProperty(*element, filename, std::string("widget ") + root->Attribute("name") + ": property enabled"));
@@ -209,6 +241,8 @@ namespace ui
                 child = element;
             }
         }
+        try { form.setSizing(form.root(), rootSizing); }
+        catch (const std::invalid_argument& error) { fail(filename, std::string("widget ") + root->Attribute("name") + ": " + error.what()); }
         if (!child) fail(filename, "root must contain one widget or layout");
         if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing);
         else addTextWidget(form, form.root(), *child, filename);

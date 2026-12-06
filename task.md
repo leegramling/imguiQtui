@@ -767,14 +767,40 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T17d — Import Qt sizing properties
+## T17d1 — Import Qt size bounds
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T17c
 
-**Goal:** Import supported Qt minimum, maximum, size policies and layout stretch.
+**Goal:** Import Qt minimumSize and maximumSize for supported widgets.
 
-**Completion tests:** Verify imported constraints and stretch, and diagnose unsupported or malformed policies.
+**Completion tests:** Verify both axes, omitted bounds, malformed sizes and conflicting min/max bounds.
+
+**Completion answer:** Imported per-axis `minimumSize` and `maximumSize` on the supported root QWidget and leaf widgets; tests cover both axes, omitted bounds, malformed size elements and conflicting bounds. Changed `src/importers/qt5/Import.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/size_bounds.ui`, `tests/fixtures/size_bounds_invalid.ui`, `tests/fixtures/size_bounds_conflict.ui`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). Imported leaf bounds are available to layout; root bounds are stored but not yet applied to the native window. Was the smallest step taken to complete the goal? Yes: only size bounds were added, with policy and stretch import deferred. Remaining: T17d2 imports size policies.
+
+---
+
+## T17d2 — Import Qt size policies
+
+**Status:** NOT STARTED  
+**Depends on:** T17d1
+
+**Goal:** Import supported fixed, preferred and expanding size policies.
+
+**Completion tests:** Verify per-axis policies and reject unsupported values.
+
+**Completion answer:** PENDING
+
+---
+
+## T17d3 — Import Qt layout stretch
+
+**Status:** NOT STARTED  
+**Depends on:** T17d2
+
+**Goal:** Import nonnegative layout stretch factors in item order.
+
+**Completion tests:** Verify 1:2 stretch allocation from an imported form and reject malformed stretch.
 
 **Completion answer:** PENDING
 
@@ -783,7 +809,7 @@ If a task contains more than one independently testable change, split it before 
 ## T18 — Support expanding QSpacerItem
 
 **Status:** NOT STARTED  
-**Depends on:** T17d
+**Depends on:** T17d3
 
 **Goal:** Support expanding QSpacerItem.
 
