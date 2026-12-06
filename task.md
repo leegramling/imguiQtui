@@ -1331,7 +1331,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T33 — Add a core C++ form builder
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T25
 
 **Goal:** Construct a `ui::Form` from C++ with a small typed, nested builder API over the existing core model.
@@ -1340,7 +1340,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Build and run a headless example linked to `designerui_core` only. Assert its widget tree, names, layout order, and values. Existing Qt5 importer tests remain unchanged and pass.
 
-**Completion answer:** PENDING
+**Progress:** Added a typed nested builder over the existing `Form` methods for vertical/horizontal layouts, labels, buttons, and text inputs. Added a headless example target linked only to `designerui_core`; its checks cover the widget tree, names/order, values, initial size, margins, and spacing. Documented the core-only path. The project builds and all CTest checks pass (18/18); no importer code or callback APIs changed.
+
+**Completion answer:** Applications can construct a nested `ui::Form` directly in C++ with `FormBuilder` and `LayoutBuilder` for vertical/horizontal layouts, labels, buttons, and text inputs. The core-only example verifies hierarchy and values. It uses the existing model and leaves `.ui` import and `FormController` callback APIs unchanged.
 
 ---
 

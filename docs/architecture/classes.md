@@ -34,6 +34,18 @@ classDiagram
         +setCurrentIndex(name, currentIndex)
         +resolveStyle(id, theme) Style
     }
+    class FormBuilder {
+        +initialSize(size)
+        +root() LayoutBuilder
+        +build() Form
+    }
+    class LayoutBuilder {
+        +label(name, text) WidgetId
+        +button(name, text) WidgetId
+        +textInput(name, text) WidgetId
+        +vertical(name, content, margins, spacing) WidgetId
+        +horizontal(name, content, margins, spacing) WidgetId
+    }
 
     class Widget {
         +string name
@@ -375,6 +387,8 @@ classDiagram
     }
 
     Form *-- Widget : owns indexed values
+    FormBuilder *-- Form : constructs
+    LayoutBuilder --> Form : adds existing model nodes
     Form o-- ContentSize : optional initial size
     Form ..> Theme : resolves widget styles
     Form ..> WidgetSizing

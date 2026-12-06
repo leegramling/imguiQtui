@@ -4,7 +4,7 @@ project(DesignerUI LANGUAGES CXX)
 option(DESIGNERUI_BUILD_PREVIEW "Build the VSG preview application" OFF)
 include(CTest)
 
-add_library(designerui_core STATIC src/core/Form.cpp src/core/Event.cpp src/core/FormController.cpp src/layout/Layout.cpp src/style/Theme.cpp src/style/ThemeCss.cpp)
+add_library(designerui_core STATIC src/core/Form.cpp src/core/FormBuilder.cpp src/core/Event.cpp src/core/FormController.cpp src/layout/Layout.cpp src/style/Theme.cpp src/style/ThemeCss.cpp)
 target_compile_features(designerui_core PUBLIC cxx_std_20)
 target_include_directories(designerui_core PUBLIC include)
 
@@ -20,6 +20,10 @@ target_link_libraries(designerui_qt5_importer PUBLIC designerui_core PRIVATE tin
 add_executable(form_binding_example examples/application/main.cpp)
 target_compile_features(form_binding_example PRIVATE cxx_std_20)
 target_link_libraries(form_binding_example PRIVATE designerui_qt5_importer)
+
+add_executable(form_builder_example examples/application/form_builder_example.cpp)
+target_compile_features(form_builder_example PRIVATE cxx_std_20)
+target_link_libraries(form_builder_example PRIVATE designerui_core)
 
 if(DESIGNERUI_BUILD_PREVIEW)
     find_package(vsg 1.1.14 CONFIG REQUIRED)
@@ -75,6 +79,7 @@ if(BUILD_TESTING)
     add_executable(theme_css_test tests/theme_css_test.cpp)
     target_link_libraries(theme_css_test PRIVATE designerui_core)
     add_test(NAME theme_css_test COMMAND theme_css_test)
+    add_test(NAME form_builder_example COMMAND form_builder_example)
     if(DESIGNERUI_BUILD_PREVIEW)
         add_executable(window_traits_test tests/window_traits_test.cpp)
         target_include_directories(window_traits_test PRIVATE examples/preview)

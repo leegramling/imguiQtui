@@ -117,6 +117,8 @@ To preview text and image buttons, run `./build/imguiUi --ui assets/forms/button
 
 To compare a persistent checkable toolbar button with a momentary button, run `./build/imguiUi --ui assets/forms/button_modes.ui`. Toggle callbacks print the new checked state; the unsupported exclusive button group is reported as a warning.
 
+To see a form constructed directly in C++ without loading a `.ui` file or linking the Qt importer, run `./build/form_builder_example`. See the [C++ form builder example](docs/integration.md#building-a-form-in-c) for its API and source location.
+
 ## Project structure
 
 - `include/ui/` — public form, event, layout, theme and Qt5 import types.

@@ -1,0 +1,42 @@
+#pragma once
+
+#include <ui/Form.hpp>
+
+#include <functional>
+#include <string>
+
+namespace ui
+{
+    class LayoutBuilder
+    {
+    public:
+        WidgetId label(std::string name, std::string text);
+        WidgetId button(std::string name, std::string text);
+        WidgetId textInput(std::string name, std::string text = {});
+        WidgetId vertical(std::string name, const std::function<void(LayoutBuilder&)>& content,
+                          Margins margins = {}, int spacing = 0);
+        WidgetId horizontal(std::string name, const std::function<void(LayoutBuilder&)>& content,
+                            Margins margins = {}, int spacing = 0);
+
+    private:
+        friend class FormBuilder;
+        LayoutBuilder(Form& form, WidgetId parent) : form_(form), parent_(parent) {}
+        Form& form_;
+        WidgetId parent_;
+    };
+
+    class FormBuilder
+    {
+    public:
+        explicit FormBuilder(std::string rootName);
+        FormBuilder(const FormBuilder&) = delete;
+        FormBuilder& operator=(const FormBuilder&) = delete;
+
+        void initialSize(ContentSize size);
+        LayoutBuilder root();
+        Form build();
+
+    private:
+        Form form_;
+    };
+}

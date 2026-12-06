@@ -1,5 +1,27 @@
 # Dependency and integration inventory
 
+## Building a form in C++
+
+`ui::FormBuilder` is a core-only way to construct the same `ui::Form` model used by the Qt5 importer. It does not load `.ui` files or require the importer target:
+
+```cpp
+ui::FormBuilder builder("propertiesForm");
+builder.initialSize({420, 220});
+builder.root().vertical("mainLayout", [](ui::LayoutBuilder& column) {
+    column.label("titleLabel", "Properties");
+    column.horizontal("nameRow", [](ui::LayoutBuilder& row) {
+        row.label("nameLabel", "Name");
+        row.textInput("nameEdit", "Example");
+    }, {}, 8);
+    column.button("applyButton", "Apply");
+}, {12, 12, 12, 12}, 8);
+auto form = builder.build();
+```
+
+The resulting form uses the existing `FormController`, renderer, and theme APIs. Register application callbacks in the same way as for imported forms; the builder defines structure and does not change callback signatures.
+
+Run the small headless example with `./build/form_builder_example`. It links only `designerui_core` and checks the constructed tree and values.
+
 ## Reusable ImGui backend
 
 When configured with `DESIGNERUI_BUILD_PREVIEW=ON`, CMake provides `designerui_imgui`, which publicly links `designerui_core` and `vsgImGui::vsgImGui`. Consumers include `ui/ImGuiBackend.hpp` and call `ui::drawForm(form, theme, clicks, edits, toggles, combos, spins, sliders)` while their ImGui context and frame are active. The consumer owns the context, window, frame lifecycle, and event queue objects. Dispatch queued events after drawing. The backend neither creates a context nor takes ownership of the queues or form.
