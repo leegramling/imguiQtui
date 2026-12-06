@@ -18,7 +18,8 @@ namespace ui
             if (sizing.policy == SizePolicy::Fixed) minimum = preferred;
         }
 
-        SizeMeasurement measureConstrainedNode(const Form& form, WidgetId id, const LeafMetrics& metrics)
+        SizeMeasurement measureConstrainedNode(const Form& form, WidgetId id, const LeafMetrics& metrics,
+                                               std::unordered_map<WidgetId, SizeMeasurement>* cache = nullptr)
         {
             const auto& widget = form.widget(id);
             SizeMeasurement result;
@@ -42,7 +43,7 @@ namespace ui
                 bool first = true;
                 for (const auto child : children)
                 {
-                    const auto childSize = measureConstrainedNode(form, child, metrics);
+                    const auto childSize = measureConstrainedNode(form, child, metrics, cache);
                     const float gap = first ? 0 : static_cast<float>(spacing);
                     if (vertical)
                     {
@@ -70,6 +71,7 @@ namespace ui
                 throw std::overflow_error("layout measurement overflow");
             constrainAxis(result.minimum.width, result.preferred.width, widget.sizing.horizontal);
             constrainAxis(result.minimum.height, result.preferred.height, widget.sizing.vertical);
+            if (cache) cache->emplace(id, result);
             return result;
         }
 
@@ -112,7 +114,7 @@ namespace ui
         }
 
         void arrangeNode(const Form& form, WidgetId id, Rect bounds,
-                         const std::unordered_map<WidgetId, Size>& sizes, LayoutResult& result)
+                         const std::unordered_map<WidgetId, SizeMeasurement>& sizes, LayoutResult& result)
         {
             const auto& value = form.widget(id).value;
             const auto* vertical = std::get_if<VerticalLayout>(&value);
@@ -125,6 +127,68 @@ namespace ui
             const float top = std::min(bounds.height, static_cast<float>(margins.top));
             const float right = std::max(left, bounds.width - static_cast<float>(margins.right));
             const float bottom = std::max(top, bounds.height - static_cast<float>(margins.bottom));
+            const float available = vertical ? bottom - top : right - left;
+            const float gaps = children.empty() ? 0.0f : static_cast<float>(spacing) * (children.size() - 1);
+            const float usable = std::max(0.0f, available - gaps);
+            std::vector<float> allocated;
+            float preferredTotal = 0, minimumTotal = 0;
+            for (auto child : children)
+            {
+                const auto& size = sizes.at(child);
+                const float preferred = vertical ? size.preferred.height : size.preferred.width;
+                const float minimum = vertical ? size.minimum.height : size.minimum.width;
+                allocated.push_back(preferred);
+                preferredTotal += preferred;
+                minimumTotal += minimum;
+            }
+            if (usable < preferredTotal && preferredTotal > minimumTotal)
+            {
+                const float factor = std::clamp((usable - minimumTotal) / (preferredTotal - minimumTotal), 0.0f, 1.0f);
+                for (std::size_t i = 0; i < children.size(); ++i)
+                {
+                    const auto& size = sizes.at(children[i]);
+                    const float minimum = vertical ? size.minimum.height : size.minimum.width;
+                    allocated[i] = minimum + (allocated[i] - minimum) * factor;
+                }
+            }
+            else if (usable > preferredTotal)
+            {
+                float extra = usable - preferredTotal;
+                std::vector<bool> active(children.size(), false);
+                for (std::size_t i = 0; i < children.size(); ++i)
+                {
+                    const auto& sizing = form.widget(children[i]).sizing;
+                    const auto& axis = vertical ? sizing.vertical : sizing.horizontal;
+                    active[i] = axis.policy != SizePolicy::Fixed && (axis.policy == SizePolicy::Expanding || axis.stretch > 0) &&
+                                allocated[i] < axis.maximum.value_or(std::numeric_limits<float>::infinity());
+                }
+                while (extra > 0.0001f)
+                {
+                    float weight = 0;
+                    for (std::size_t i = 0; i < children.size(); ++i)
+                    {
+                        const auto& sizing = form.widget(children[i]).sizing;
+                        const auto& axis = vertical ? sizing.vertical : sizing.horizontal;
+                        if (active[i]) weight += static_cast<float>(axis.stretch > 0 ? axis.stretch : 1);
+                    }
+                    if (weight == 0) break;
+                    float distributed = 0;
+                    for (std::size_t i = 0; i < children.size(); ++i)
+                    {
+                        if (!active[i]) continue;
+                        const auto& sizing = form.widget(children[i]).sizing;
+                        const auto& axis = vertical ? sizing.vertical : sizing.horizontal;
+                        const float share = extra * (static_cast<float>(axis.stretch > 0 ? axis.stretch : 1) / weight);
+                        const float room = axis.maximum.value_or(std::numeric_limits<float>::infinity()) - allocated[i];
+                        const float increase = std::min(share, room);
+                        allocated[i] += increase;
+                        distributed += increase;
+                        if (room <= share) active[i] = false;
+                    }
+                    if (distributed <= 0.0001f) break;
+                    extra = std::max(0.0f, extra - distributed);
+                }
+            }
             float cursor = vertical ? top : left;
             const float end = vertical ? bottom : right;
             for (std::size_t i = 0; i < children.size(); ++i)
@@ -132,11 +196,17 @@ namespace ui
                 const auto child = children[i];
                 const auto size = sizes.at(child);
                 cursor = std::min(cursor, end);
-                const float extent = std::min(vertical ? size.height : size.width, end - cursor);
-                const Rect rect = vertical ? Rect{bounds.x + left, bounds.y + cursor, right - left, extent}
-                                           : Rect{bounds.x + cursor, bounds.y + top, extent, bottom - top};
+                const float extent = std::min(allocated[i], end - cursor);
+                const auto& sizing = form.widget(child).sizing;
+                const auto& crossAxis = vertical ? sizing.horizontal : sizing.vertical;
+                const float crossAvailable = vertical ? right - left : bottom - top;
+                const float crossPreferred = vertical ? size.preferred.width : size.preferred.height;
+                const float crossExtent = std::min(crossAvailable, crossAxis.policy == SizePolicy::Fixed ? crossPreferred :
+                                                   crossAxis.maximum.value_or(std::numeric_limits<float>::infinity()));
+                const Rect rect = vertical ? Rect{bounds.x + left, bounds.y + cursor, crossExtent, extent}
+                                           : Rect{bounds.x + cursor, bounds.y + top, extent, crossExtent};
                 result.children.push_back({child, rect});
-                if (rect.width < size.width || rect.height < size.height) result.overflow = true;
+                if (rect.width < size.minimum.width || rect.height < size.minimum.height) result.overflow = true;
                 arrangeNode(form, child, rect, sizes, result);
                 cursor += extent;
                 if (i + 1 < children.size()) cursor = std::min(end, cursor + static_cast<float>(spacing));
@@ -173,10 +243,10 @@ namespace ui
         if (!metrics) throw std::invalid_argument("leaf metrics are required");
         bounds.width = std::max(0.0f, bounds.width);
         bounds.height = std::max(0.0f, bounds.height);
-        std::unordered_map<WidgetId, Size> sizes;
-        const auto measured = measureNode(form, id, metrics, &sizes);
+        std::unordered_map<WidgetId, SizeMeasurement> sizes;
+        const auto measured = measureConstrainedNode(form, id, metrics, &sizes);
         LayoutResult result;
-        result.overflow = measured.width > bounds.width || measured.height > bounds.height;
+        result.overflow = measured.minimum.width > bounds.width || measured.minimum.height > bounds.height;
         arrangeNode(form, id, bounds, sizes, result);
         return result;
     }

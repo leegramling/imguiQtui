@@ -117,5 +117,29 @@ int main()
     catch (const std::invalid_argument&) {}
     try { ui::measureConstrainedLayout(nested, column, [](ui::WidgetId) { return ui::Size{-1, 0}; }); return 22; }
     catch (const std::invalid_argument&) {}
+    ui::Form allocation("allocation-root");
+    const auto allocationRow = allocation.addHorizontalLayout(allocation.root(), "allocation-row");
+    const auto a = allocation.addLabel(allocationRow, "a", "a");
+    const auto b = allocation.addLabel(allocationRow, "b", "b");
+    const auto fixed = allocation.addLabel(allocationRow, "fixed", "fixed");
+    ui::WidgetSizing aSizing, bSizing, fixedSizing;
+    aSizing.horizontal = {5, 10, 20, ui::SizePolicy::Expanding, 1};
+    bSizing.horizontal = {5, 10, 100, ui::SizePolicy::Expanding, 2};
+    fixedSizing.horizontal = {10, 10, 10, ui::SizePolicy::Fixed, 0};
+    fixedSizing.vertical = {4, 4, 4, ui::SizePolicy::Fixed, 0};
+    allocation.setSizing(a, aSizing); allocation.setSizing(b, bSizing); allocation.setSizing(fixed, fixedSizing);
+    const auto simpleMetrics = [](ui::WidgetId) { return ui::Size{10, 4}; };
+    const auto width45 = ui::arrangeLayout(allocation, allocationRow, {0, 0, 45, 12}, simpleMetrics);
+    if (width45.overflow || width45.children[0].rect.width != 15 || width45.children[1].rect.width != 20 ||
+        width45.children[2].rect.width != 10 || width45.children[2].rect.height != 4) return 24;
+    const auto width90 = ui::arrangeLayout(allocation, allocationRow, {0, 0, 90, 12}, simpleMetrics);
+    if (width90.overflow || width90.children[0].rect.width != 20 || width90.children[1].rect.width != 60 ||
+        width90.children[2].rect.width != 10) return 25;
+    const auto width25 = ui::arrangeLayout(allocation, allocationRow, {0, 0, 25, 12}, simpleMetrics);
+    if (width25.overflow || width25.children[0].rect.width != 7.5f || width25.children[1].rect.width != 7.5f ||
+        width25.children[2].rect.width != 10) return 26;
+    const auto width15 = ui::arrangeLayout(allocation, allocationRow, {0, 0, 15, 12}, simpleMetrics);
+    if (!width15.overflow || width15.children[0].rect.width != 5 || width15.children[1].rect.width != 5 ||
+        width15.children[2].rect.width != 5) return 27;
     return 0;
 }

@@ -756,14 +756,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T17c — Allocate constrained sizes and stretch
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T17b
 
 **Goal:** Allocate layout space using policies, bounds and stretch.
 
 **Completion tests:** Assert allocation at two widths, 1:2 stretch, fixed size, max saturation and minimum overflow.
 
-**Completion answer:** PENDING
+**Completion answer:** Updated nested arrangement to use constrained minimum/preferred measurements, shrink proportionally toward minima, distribute remaining space by stretch, cap at maximums and preserve fixed sizes. Tests cover 1:2 stretch at multiple widths, maximum saturation and redistribution, fixed cross-axis extent, shrinking and minimum overflow. Changed `src/layout/Layout.cpp`, `tests/layout_test.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). Preferred children with zero stretch retain preferred size along the main axis; expanding children with zero stretch use weight one. Was the smallest step taken to complete the goal? Yes: allocation uses the existing model and headless tests, without importing new XML properties. Remaining: T17d imports Qt sizing properties.
 
 ---
 
