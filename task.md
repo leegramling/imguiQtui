@@ -1137,6 +1137,21 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ---
 
+## T26a — Style button borders and container backgrounds
+
+**Status:** NOT STARTED
+**Depends on:** T25
+
+**Goal:** Give push buttons a visible one-pixel border in the light theme and let applications assign background colors to individual QWidget containers.
+
+**Notes:** Resolve border color, border width, and optional container fill through the existing theme and widget overrides. Scope the border to the button wrapper. Draw each container fill behind its children, clipped to its assigned rectangle. Keep unstyled containers transparent.
+
+**Completion tests:** Check that button styles are restored after drawing and that borders preserve button size and click behavior. In the uiDesigner sample, give the palette and inspector distinct background colors and verify that fills follow their bounds on resize and leave child controls visible.
+
+**Completion answer:** PENDING
+
+---
+
 ## T27 — Support QSpinBox and QDoubleSpinBox
 
 **Status:** NOT STARTED
