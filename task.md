@@ -665,28 +665,54 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T16 — Honor enabled state through ancestors
+## T16a — Model effective enabled state
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T15d
 
-**Goal:** Honor enabled state through ancestors.
+**Goal:** Store enabled state and resolve it through ancestors.
 
-**Notes:** Disabled controls must not emit user events; scope restoration.
+**Notes:** Model and test propagation; XML import and disabled interaction follow.
 
 **Questions:** How is effective enabled state computed?
 
-**Files:** `src/core/`, `src/importers/qt5/`, `src/backends/imgui/`, `tests/`
+**Files:** `include/ui/Form.hpp`, `src/core/`, `tests/`
 
-**Completion tests:** Test disabled parent and enabled sibling; manual disabled widget cannot be edited/clicked.
+**Completion tests:** Test disabled parent, child and enabled sibling; state restoration and invalid IDs.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added local enabled flags and parent IDs; effective state walks ancestors. Tests cover disabled parents, enabled siblings, restoration, root disabling and invalid IDs.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 5/5 tests passed in each configuration.
+- Actual files changed: `include/ui/Form.hpp`, `src/core/Form.cpp`, `tests/form_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: A widget is effectively enabled only if its local flag and all ancestor flags are true; disabling a parent does not overwrite child flags.
+- Was the smallest step taken to complete the goal? Yes; this implements and tests core state without importing properties or changing interaction.
+- Remaining work: T16b imports enabled state.
+
+---
+
+## T16b — Import enabled state
+
+**Status:** NOT STARTED  
+**Depends on:** T16a
+
+**Goal:** Import supported Qt enabled properties for widgets and containers.
+
+**Completion tests:** Test enabled and disabled widgets and malformed values.
+
+**Completion answer:** PENDING
+
+---
+
+## T16c — Disable interaction through ancestors
+
+**Status:** NOT STARTED  
+**Depends on:** T16b
+
+**Goal:** Apply effective enabled state to rendering and user event queues.
+
+**Completion tests:** Automated event checks and manual disabled widget interaction with an enabled sibling.
+
+**Completion answer:** PENDING
 
 ---
 

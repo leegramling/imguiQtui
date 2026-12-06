@@ -63,6 +63,8 @@ namespace ui
     {
         std::string name;
         std::variant<Container, Label, Button, TextInput, Checkbox, VerticalLayout, HorizontalLayout> value;
+        std::optional<WidgetId> parent;
+        bool enabled = true;
     };
 
     class Form
@@ -73,6 +75,8 @@ namespace ui
         WidgetId root() const noexcept { return 0; }
         const Widget& widget(WidgetId id) const;
         std::optional<WidgetId> find(std::string_view name) const noexcept;
+        void setEnabled(WidgetId id, bool enabled);
+        bool isEnabled(WidgetId id) const;
         WidgetId addContainer(WidgetId parent, std::string name);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
         WidgetId addButton(WidgetId parent, std::string name, std::string text);

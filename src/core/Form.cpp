@@ -31,6 +31,22 @@ namespace ui
         return std::nullopt;
     }
 
+    void Form::setEnabled(WidgetId id, bool enabled)
+    {
+        widgets_.at(id).enabled = enabled;
+    }
+
+    bool Form::isEnabled(WidgetId id) const
+    {
+        const Widget* current = &widgets_.at(id);
+        while (current)
+        {
+            if (!current->enabled) return false;
+            current = current->parent ? &widgets_.at(*current->parent) : nullptr;
+        }
+        return true;
+    }
+
     WidgetId Form::addContainer(WidgetId parent, std::string name)
     {
         return add(parent, {std::move(name), Container{}});
@@ -113,6 +129,7 @@ namespace ui
         if (find(child.name)) throw std::invalid_argument("duplicate widget name: " + child.name);
 
         const WidgetId id = widgets_.size();
+        child.parent = parent;
         widgets_.push_back(std::move(child));
         try
         {

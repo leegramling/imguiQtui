@@ -96,5 +96,20 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.setChecked("first", true); return 25; }
     catch (const std::invalid_argument&) {}
+    if (!form.isEnabled(left) || !form.isEnabled(first)) return 26;
+    form.setEnabled(rowLayout, false);
+    if (form.isEnabled(left) || form.isEnabled(right) || !form.isEnabled(first) ||
+        form.widget(left).enabled != true) return 27;
+    form.setEnabled(layout, false);
+    form.setEnabled(rowLayout, true);
+    if (form.isEnabled(left) || !form.isEnabled(first)) return 28;
+    form.setEnabled(layout, true);
+    if (!form.isEnabled(left) || !form.isEnabled(first)) return 29;
+    form.setEnabled(form.root(), false);
+    if (form.isEnabled(left) || form.isEnabled(first)) return 30;
+    try { form.isEnabled(99999); return 31; }
+    catch (const std::out_of_range&) {}
+    try { form.setEnabled(99999, true); return 32; }
+    catch (const std::out_of_range&) {}
     return 0;
 }
