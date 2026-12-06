@@ -18,6 +18,8 @@ namespace
     void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits, ui::WidgetId id)
     {
         const auto& widget = form.widget(id);
+        if (std::holds_alternative<ui::Checkbox>(widget.value))
+            throw std::runtime_error("Rendering checkboxes is not supported yet (see T15d).");
         if (std::holds_alternative<ui::TextInput>(widget.value))
         {
             const auto name = widget.name;

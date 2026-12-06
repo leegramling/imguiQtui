@@ -89,5 +89,16 @@ int main(int argc, char** argv)
         if (message.find("text_input_invalid.ui") == std::string::npos ||
             message.find("widget input: invalid text property") == std::string::npos) return 20;
     }
+    const auto checks = ui::loadQt5Form(dir + "checkboxes.ui");
+    const auto visible = checks.find("visible"), hidden = checks.find("hidden"), defaultCheck = checks.find("defaultCheck");
+    if (!visible || !hidden || !defaultCheck || !checks.getChecked("visible") || checks.getChecked("hidden") ||
+        checks.getChecked("defaultCheck") || std::get<ui::Checkbox>(checks.widget(*visible).value).text != "Visible") return 21;
+    try { ui::loadQt5Form(dir + "checkbox_invalid.ui"); return 22; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("checkbox_invalid.ui") == std::string::npos ||
+            message.find("widget badCheck: property checked") == std::string::npos) return 23;
+    }
     return 0;
 }

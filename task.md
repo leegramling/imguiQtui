@@ -628,14 +628,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T15b — Import QCheckBox
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T15a
 
 **Goal:** Import checkbox text and initial checked state.
 
 **Completion tests:** Test checked, unchecked and malformed property input.
 
-**Completion answer:** PENDING
+**Completion answer:** Added checkbox text and checked-state import, including unchecked default and malformed value diagnostics. Changed `src/importers/qt5/Import.cpp`, `examples/preview/main.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/checkboxes.ui`, `tests/fixtures/checkbox_invalid.ui`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). `./build/imguiUi --ui tests/fixtures/checkboxes.ui` reports rendering unavailable until T15d. Was the smallest step taken to complete the goal? Yes: import was tested without checkbox events or drawing. Remaining: T15c adds deferred bool callbacks.
 
 ---
 

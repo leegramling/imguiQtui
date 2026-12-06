@@ -1,0 +1,3 @@
+<ui version="4.0"><widget class="QWidget" name="root"><widget class="QCheckBox" name="badCheck">
+ <property name="checked"><bool>maybe</bool></property>
+ </widget></widget></ui>

@@ -4,6 +4,7 @@
 
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 
 namespace
 {
@@ -31,9 +32,37 @@ namespace
     {
         const bool label = is(element.Attribute("class"), "QLabel");
         const bool input = is(element.Attribute("class"), "QLineEdit");
-        if (!is(element.Name(), "widget") || (!label && !input && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
+        const bool checkbox = is(element.Attribute("class"), "QCheckBox");
+        if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
             fail(file, std::string("unsupported or unnamed widget: ") + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
         const char* name = element.Attribute("name");
+        if (checkbox)
+        {
+            std::string text;
+            bool checked = false, seenText = false, seenChecked = false;
+            for (auto* property = element.FirstChildElement(); property; property = property->NextSiblingElement())
+            {
+                const char* propertyName = property->Attribute("name");
+                const auto* value = property->FirstChildElement();
+                const std::string context = std::string("widget ") + name + ": property " + (propertyName ? propertyName : "<unnamed>");
+                if (!is(property->Name(), "property") || !value || value->NextSiblingElement()) fail(file, context + ": invalid value");
+                if (is(propertyName, "text") && !seenText && is(value->Name(), "string"))
+                {
+                    text = value->GetText() ? value->GetText() : "";
+                    seenText = true;
+                }
+                else if (is(propertyName, "checked") && !seenChecked && is(value->Name(), "bool") &&
+                         (is(value->GetText(), "true") || is(value->GetText(), "false")))
+                {
+                    checked = is(value->GetText(), "true");
+                    seenChecked = true;
+                }
+                else fail(file, context + ": unsupported, duplicate or invalid value");
+            }
+            try { form.addCheckbox(parent, name, std::move(text), checked); }
+            catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
+            return;
+        }
         const auto* property = element.FirstChildElement();
         if ((!property && !input) || (property && (!is(property->Name(), "property") || !is(property->Attribute("name"), "text") || property->NextSiblingElement())))
             fail(file, std::string("widget ") + name + ": expected a single text property");
