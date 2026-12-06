@@ -2,12 +2,14 @@
 
 #include <vsgImGui/imgui.h>
 
+#include <tuple>
+
 int main()
 {
     ImGui::CreateContext();
     auto& io = ImGui::GetIO();
     io.IniFilename = nullptr;
-    io.DisplaySize = {500, 300};
+    io.DisplaySize = {500, 500};
     io.DeltaTime = 1.0f / 60.0f;
     unsigned char* pixels = nullptr;
     int width = 0, height = 0;
@@ -23,7 +25,7 @@ int main()
     theme.types[ui::WidgetType::Button].borderWidth = 1;
     theme.types[ui::WidgetType::Button].borderColor = ui::Color{0.9f, 0.8f, 0.1f, 1};
     for (const auto type : {ui::WidgetType::TextInput, ui::WidgetType::ComboBox, ui::WidgetType::SpinBox,
-                            ui::WidgetType::DoubleSpinBox, ui::WidgetType::Checkbox})
+                            ui::WidgetType::DoubleSpinBox, ui::WidgetType::Slider, ui::WidgetType::Checkbox})
     {
         theme.types[type].borderWidth = 1;
         theme.types[type].borderColor = ui::Color{0.9f, 0.8f, 0.1f, 1};
@@ -33,11 +35,14 @@ int main()
     form.addComboBox(form.root(), "mode", {"Automatic", "Manual"});
     form.addSpinBox(form.root(), "count", 3, -10, 10);
     form.addDoubleSpinBox(form.root(), "ratio", 1.25, -10.0, 10.0, 0.25, 2);
+    form.addSlider(form.root(), "progress", 50, 0, 100);
+    form.addSlider(form.root(), "verticalProgress", 25, 0, 100, 5, ui::Orientation::Vertical);
     ui::ClickEvents clicks(form);
     ui::TextEvents edits(form);
     ui::CheckboxEvents toggles(form);
     ui::ComboBoxEvents combos(form);
     ui::SpinBoxEvents spins(form);
+    ui::SliderEvents sliders(form);
     ui::Form nested("nested-root");
     const auto panel = nested.addContainer(nested.root(), "panel");
     ui::StyleOverride panelStyle;
@@ -54,12 +59,13 @@ int main()
     const auto oldBorder = ImGui::GetStyle().FrameBorderSize;
     ImGui::NewFrame();
     ImGui::SetNextWindowPos({0, 0});
-    ImGui::SetNextWindowSize({500, 300});
+    ImGui::SetNextWindowSize({500, 500});
     ImGui::Begin("test");
-    ui::drawForm(form, theme, clicks, edits, toggles, combos, spins);
+    ui::drawForm(form, theme, clicks, edits, toggles, combos, spins, sliders);
     ui::ComboBoxEvents nestedCombos(nested);
     ui::SpinBoxEvents nestedSpins(nested);
-    ui::drawForm(nested, theme, nestedClicks, nestedEdits, nestedToggles, nestedCombos, nestedSpins);
+    ui::SliderEvents nestedSliders(nested);
+    ui::drawForm(nested, theme, nestedClicks, nestedEdits, nestedToggles, nestedCombos, nestedSpins, nestedSliders);
     const auto restored = ImGui::GetStyle().Colors[ImGuiCol_Button];
     const auto padding = ImGui::GetStyle().FramePadding;
     const auto border = ImGui::GetStyle().FrameBorderSize;
@@ -83,6 +89,48 @@ int main()
         }
     const bool restoredStyle = restored.x == oldColor.x && restored.y == oldColor.y && restored.z == oldColor.z &&
                                restored.w == oldColor.w && padding.x == oldPadding.x && padding.y == oldPadding.y && border == oldBorder;
+
+    ui::Form keyboardForm("keyboard-root");
+    const auto otherSlider = keyboardForm.addSlider(keyboardForm.root(), "otherSlider", 10, 0, 100, 10);
+    const auto keyboardSlider = keyboardForm.addSlider(keyboardForm.root(), "keyboardSlider", 40, 0, 100, 5);
+    ui::ClickEvents keyboardClicks(keyboardForm);
+    ui::TextEvents keyboardEdits(keyboardForm);
+    ui::CheckboxEvents keyboardToggles(keyboardForm);
+    ui::ComboBoxEvents keyboardCombos(keyboardForm);
+    ui::SpinBoxEvents keyboardSpins(keyboardForm);
+    ui::SliderEvents keyboardSliders(keyboardForm);
+    const auto drawKeyboardFrame = [&]() {
+        ImGui::NewFrame();
+        ImGui::SetNextWindowPos({0, 0});
+        ImGui::SetNextWindowSize({300, 100});
+        ImGui::Begin("keyboard-test");
+        ui::drawForm(keyboardForm, theme, keyboardClicks, keyboardEdits, keyboardToggles,
+                     keyboardCombos, keyboardSpins, keyboardSliders);
+        const auto minimum = ImGui::GetItemRectMin();
+        const auto maximum = ImGui::GetItemRectMax();
+        ImGui::End();
+        ImGui::Render();
+        return std::pair{minimum, maximum};
+    };
+    auto [sliderMin, sliderMax] = drawKeyboardFrame();
+    io.AddMousePosEvent((sliderMin.x + sliderMax.x) * 0.5f, (sliderMin.y + sliderMax.y) * 0.5f);
+    io.AddMouseButtonEvent(0, true);
+    drawKeyboardFrame();
+    io.AddMouseButtonEvent(0, false);
+    drawKeyboardFrame();
+    const int valueAfterClick = keyboardForm.getSliderValue("keyboardSlider");
+    io.AddKeyEvent(ImGuiKey_RightArrow, true);
+    drawKeyboardFrame();
+    const bool steppedBySingleStep = keyboardForm.getSliderValue("keyboardSlider") == valueAfterClick + 5 &&
+                                     keyboardForm.getSliderValue("otherSlider") == 10;
+    io.AddKeyEvent(ImGuiKey_RightArrow, false);
+    drawKeyboardFrame();
     ImGui::DestroyContext();
-    return foundPrimary && foundNormal && foundButtonBorder && foundContainerFill && restoredStyle ? 0 : 1;
+    if (!foundPrimary) return 1;
+    if (!foundNormal) return 2;
+    if (!foundButtonBorder) return 3;
+    if (!foundContainerFill) return 4;
+    if (!restoredStyle) return 5;
+    if (!steppedBySingleStep) return 6;
+    return 0;
 }

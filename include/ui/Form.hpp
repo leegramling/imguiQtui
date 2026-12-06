@@ -56,6 +56,17 @@ namespace ui
         int decimals = 2;
     };
 
+    enum class Orientation { Horizontal, Vertical };
+
+    struct Slider
+    {
+        int value = 0;
+        int minimum = 0;
+        int maximum = 99;
+        int step = 1;
+        Orientation orientation = Orientation::Horizontal;
+    };
+
     struct Checkbox
     {
         std::string text;
@@ -71,8 +82,6 @@ namespace ui
     };
 
     enum class SizePolicy { Fixed, Preferred, Expanding };
-    enum class Orientation { Horizontal, Vertical };
-
     struct Spacer
     {
         Orientation orientation = Orientation::Horizontal;
@@ -119,7 +128,7 @@ namespace ui
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, Button, TextInput, ComboBox, SpinBox, DoubleSpinBox, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
+        std::variant<Container, Label, Button, TextInput, ComboBox, SpinBox, DoubleSpinBox, Slider, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
         std::optional<WidgetId> parent;
         bool enabled = true;
         WidgetSizing sizing;
@@ -156,6 +165,10 @@ namespace ui
         void setIntValue(std::string_view name, int value);
         double getDoubleValue(std::string_view name) const;
         void setDoubleValue(std::string_view name, double value);
+        WidgetId addSlider(WidgetId parent, std::string name, int value = 0, int minimum = 0, int maximum = 99,
+                           int step = 1, Orientation orientation = Orientation::Horizontal);
+        int getSliderValue(std::string_view name) const;
+        void setSliderValue(std::string_view name, int value);
         int getCurrentIndex(std::string_view name) const;
         void setCurrentIndex(std::string_view name, int currentIndex);
         // References may be invalidated by adding widgets or updating this value.

@@ -111,6 +111,7 @@ namespace ui
         else if (std::holds_alternative<ComboBox>(value)) type = WidgetType::ComboBox;
         else if (std::holds_alternative<SpinBox>(value)) type = WidgetType::SpinBox;
         else if (std::holds_alternative<DoubleSpinBox>(value)) type = WidgetType::DoubleSpinBox;
+        else if (std::holds_alternative<Slider>(value)) type = WidgetType::Slider;
         else if (std::holds_alternative<Checkbox>(value)) type = WidgetType::Checkbox;
         else if (std::holds_alternative<Spacer>(value)) type = WidgetType::Spacer;
         else if (std::holds_alternative<HorizontalLayout>(value)) type = WidgetType::Row;
@@ -200,6 +201,33 @@ namespace ui
         value = std::clamp(value, spin->minimum, spin->maximum);
         value = roundDecimals(value, spin->decimals);
         spin->value = std::clamp(value, spin->minimum, spin->maximum);
+    }
+
+    WidgetId Form::addSlider(WidgetId parent, std::string name, int value, int minimum, int maximum,
+                             int step, Orientation orientation)
+    {
+        if (minimum > maximum || step <= 0) throw std::invalid_argument("slider range must be ordered and step must be positive");
+        if (orientation != Orientation::Horizontal && orientation != Orientation::Vertical)
+            throw std::invalid_argument("invalid slider orientation");
+        return add(parent, {std::move(name), Slider{std::clamp(value, minimum, maximum), minimum, maximum, step, orientation}});
+    }
+
+    int Form::getSliderValue(std::string_view name) const
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        const auto* slider = std::get_if<Slider>(&widgets_[*id].value);
+        if (!slider) throw std::invalid_argument("widget is not a slider: " + std::string(name));
+        return slider->value;
+    }
+
+    void Form::setSliderValue(std::string_view name, int value)
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        auto* slider = std::get_if<Slider>(&widgets_[*id].value);
+        if (!slider) throw std::invalid_argument("widget is not a slider: " + std::string(name));
+        slider->value = std::clamp(value, slider->minimum, slider->maximum);
     }
 
     int Form::getCurrentIndex(std::string_view name) const

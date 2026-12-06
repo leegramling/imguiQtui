@@ -121,6 +121,24 @@ int main(int argc, char** argv)
     const auto unsupportedSpin = ui::importQt5Form(dir + "spinbox_unsupported.ui");
     if (unsupportedSpin.diagnostics.size() != 1 || unsupportedSpin.diagnostics.front().object != "count" ||
         unsupportedSpin.diagnostics.front().property != "wrapping") return 59;
+    const auto sliderImport = ui::importQt5Form(dir + "sliders.ui");
+    const auto& sliders = sliderImport.form;
+    const auto horizontalSlider = sliders.find("horizontal"), verticalSlider = sliders.find("vertical");
+    if (!horizontalSlider || !verticalSlider || !sliderImport.diagnostics.empty() ||
+        sliders.getSliderValue("horizontal") != 15 || sliders.getSliderValue("vertical") != 4) return 60;
+    const auto& horizontalModel = std::get<ui::Slider>(sliders.widget(*horizontalSlider).value);
+    const auto& verticalModel = std::get<ui::Slider>(sliders.widget(*verticalSlider).value);
+    if (horizontalModel.minimum != -20 || horizontalModel.maximum != 80 || horizontalModel.step != 5 ||
+        horizontalModel.orientation != ui::Orientation::Horizontal || verticalModel.minimum != 0 ||
+        verticalModel.maximum != 10 || verticalModel.step != 2 || verticalModel.orientation != ui::Orientation::Vertical) return 61;
+    try { ui::loadQt5Form(dir + "slider_invalid_range.ui"); return 62; }
+    catch (const std::runtime_error& error)
+    {
+        if (std::string(error.what()).find("slider range must be ordered") == std::string::npos) return 63;
+    }
+    const auto unsupportedSlider = ui::importQt5Form(dir + "slider_unsupported.ui");
+    if (unsupportedSlider.diagnostics.size() != 1 || unsupportedSlider.diagnostics.front().object != "slider" ||
+        unsupportedSlider.diagnostics.front().property != "pageStep") return 64;
     const auto checks = ui::loadQt5Form(dir + "checkboxes.ui");
     const auto visible = checks.find("visible"), hidden = checks.find("hidden"), defaultCheck = checks.find("defaultCheck");
     if (!visible || !hidden || !defaultCheck || !checks.getChecked("visible") || checks.getChecked("hidden") ||

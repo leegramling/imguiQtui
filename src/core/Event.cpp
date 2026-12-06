@@ -318,4 +318,63 @@ namespace ui
         }
         dispatching_ = false;
     }
+
+    WidgetId SliderEvents::sliderId(std::string_view name) const
+    {
+        const auto id = form_.find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        if (!std::holds_alternative<Slider>(form_.widget(*id).value))
+            throw std::invalid_argument("widget is not a slider: " + std::string(name));
+        return *id;
+    }
+
+    void SliderEvents::onChanged(std::string_view name, std::function<void(int)> callback)
+    {
+        const auto id = sliderId(name);
+        if (!callback) throw std::invalid_argument("slider callback is empty");
+        callbacks_.insert_or_assign(id, std::move(callback));
+    }
+
+    void SliderEvents::removeChanged(std::string_view name)
+    {
+        callbacks_.erase(sliderId(name));
+    }
+
+    void SliderEvents::userChange(WidgetId id, int value)
+    {
+        const auto& widget = form_.widget(id);
+        const auto* slider = std::get_if<Slider>(&widget.value);
+        if (!slider) throw std::invalid_argument("widget is not a slider");
+        if (!form_.isEnabled(id)) return;
+        const int oldValue = slider->value;
+        form_.setSliderValue(widget.name, value);
+        const int newValue = form_.getSliderValue(widget.name);
+        if (newValue != oldValue) pending_.push_back({id, newValue});
+    }
+
+    void SliderEvents::dispatch()
+    {
+        if (dispatching_) return;
+        dispatching_ = true;
+        std::vector<Change> current;
+        current.swap(pending_);
+        try
+        {
+            for (const auto& change : current)
+            {
+                const auto it = callbacks_.find(change.id);
+                if (it != callbacks_.end())
+                {
+                    auto callback = it->second;
+                    callback(change.value);
+                }
+            }
+        }
+        catch (...)
+        {
+            dispatching_ = false;
+            throw;
+        }
+        dispatching_ = false;
+    }
 }

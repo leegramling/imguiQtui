@@ -187,5 +187,32 @@ int main()
     catch (const std::invalid_argument&) {}
     try { spinEvents.userEditInt(button, 0); return 47; }
     catch (const std::invalid_argument&) {}
+    const auto horizontalSlider = form.addSlider(form.root(), "horizontalSlider", 3, 0, 10, 2);
+    const auto verticalSlider = form.addSlider(form.root(), "verticalSlider", 5, -5, 5, 1, ui::Orientation::Vertical);
+    ui::SliderEvents sliderEvents(form);
+    std::vector<int> sliderChanges;
+    sliderEvents.onChanged("horizontalSlider", [&](int value) {
+        sliderChanges.push_back(value);
+        if (value == 8) { sliderEvents.userChange(verticalSlider, -2); sliderEvents.dispatch(); }
+    });
+    sliderEvents.onChanged("verticalSlider", [&](int value) { sliderChanges.push_back(value); });
+    form.setSliderValue("horizontalSlider", 4);
+    sliderEvents.dispatch();
+    if (!sliderChanges.empty()) return 48;
+    sliderEvents.userChange(horizontalSlider, 99);
+    sliderEvents.userChange(horizontalSlider, 8);
+    if (form.getSliderValue("horizontalSlider") != 8 || !sliderChanges.empty()) return 49;
+    sliderEvents.dispatch();
+    if (sliderChanges != std::vector<int>{10, 8} || form.getSliderValue("verticalSlider") != -2) return 50;
+    sliderEvents.dispatch();
+    if (sliderChanges != std::vector<int>{10, 8, -2}) return 51;
+    sliderEvents.removeChanged("horizontalSlider");
+    sliderEvents.userChange(horizontalSlider, 7);
+    sliderEvents.dispatch();
+    if (sliderChanges.size() != 3) return 52;
+    try { sliderEvents.onChanged("missing", [](int) {}); return 53; }
+    catch (const std::invalid_argument&) {}
+    try { sliderEvents.userChange(button, 1); return 54; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

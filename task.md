@@ -1195,16 +1195,18 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T28 — Support QSlider
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T25
 
 **Goal:** Import and render horizontal and vertical integer sliders with range, value and deferred change callbacks.
 
-**Notes:** Define supported orientation, minimum/maximum, initial value and step semantics; diagnose unsupported slider features.
+**Notes:** Import orientation, minimum/maximum, initial value, singleStep and enabled state; clamp values to the range. Mouse dragging selects integer positions throughout the range, while arrow keys change by singleStep. Diagnose unsupported slider features such as pageStep and tick marks.
 
 **Completion tests:** Headless orientation/range/value/event tests; Designer fixtures and manual drag, keyboard and resize checks.
 
-**Completion answer:** PENDING
+**Progress:** Added QSlider model/import support, horizontal and vertical ImGui rendering, step-aware keyboard changes, deferred callbacks and fixtures. A headless multi-slider interaction test verifies a clicked slider changes by singleStep without changing another slider. Preview CTest passed (10/10), headless CTest passed (8/8), `uic tests/fixtures/sliders.ui` passed, and the user confirmed dragging and arrow-key behavior.
+
+**Completion answer:** Added horizontal and vertical QSlider model, importer, ImGui controls, theme mapping, value accessors and deferred integer callbacks. Mouse dragging selects any integer in range; arrow keys on the clicked slider change by singleStep. Unsupported properties such as pageStep generate diagnostics. Preview CTest passed (10/10), headless CTest passed (8/8), `uic` accepted the fixture, and the user confirmed drag and arrow-key behavior. Remaining: none.
 
 ---
 

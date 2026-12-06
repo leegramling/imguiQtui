@@ -105,4 +105,21 @@ namespace ui
         std::vector<Change> pending_;
         bool dispatching_ = false;
     };
+
+    class SliderEvents
+    {
+    public:
+        explicit SliderEvents(Form& form) : form_(form) {}
+        void onChanged(std::string_view name, std::function<void(int)> callback);
+        void removeChanged(std::string_view name);
+        void userChange(WidgetId id, int value);
+        void dispatch();
+    private:
+        struct Change { WidgetId id; int value; };
+        WidgetId sliderId(std::string_view name) const;
+        Form& form_;
+        std::unordered_map<WidgetId, std::function<void(int)>> callbacks_;
+        std::vector<Change> pending_;
+        bool dispatching_ = false;
+    };
 }

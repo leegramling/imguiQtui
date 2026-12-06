@@ -124,6 +124,17 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.getIntValue("first"); return 56; }
     catch (const std::invalid_argument&) {}
+    const auto horizontalSlider = form.addSlider(rowLayout, "horizontalSlider", 5, -10, 20, 3);
+    const auto verticalSlider = form.addSlider(rowLayout, "verticalSlider", 4, 0, 10, 2, ui::Orientation::Vertical);
+    if (form.getSliderValue("horizontalSlider") != 5 ||
+        std::get<ui::Slider>(form.widget(horizontalSlider).value).step != 3 ||
+        std::get<ui::Slider>(form.widget(verticalSlider).value).orientation != ui::Orientation::Vertical) return 58;
+    form.setSliderValue("horizontalSlider", 99);
+    if (form.getSliderValue("horizontalSlider") != 20) return 59;
+    try { form.addSlider(rowLayout, "badSlider", 0, 10, 0); return 60; }
+    catch (const std::invalid_argument&) {}
+    try { form.addSlider(rowLayout, "badOrientation", 0, 0, 10, 1, static_cast<ui::Orientation>(9)); return 61; }
+    catch (const std::invalid_argument&) {}
     const auto checked = form.addCheckbox(rowLayout, "visible", "Visible", true);
     const auto unchecked = form.addCheckbox(rowLayout, "defaultCheck", "Default");
     if (!form.getChecked("visible") || form.getChecked("defaultCheck") ||

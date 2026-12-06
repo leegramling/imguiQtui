@@ -20,6 +20,7 @@ namespace
 {
     void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits,
                           ui::CheckboxEvents& toggles, ui::ComboBoxEvents& combos, ui::SpinBoxEvents& spins,
+                          ui::SliderEvents& sliders,
                           ui::WidgetId id)
     {
         const auto& widget = form.widget(id);
@@ -48,17 +49,22 @@ namespace
             const auto name = widget.name;
             spins.onDoubleChanged(name, [name](double value) { std::cout << "Changed: " << name << " = " << value << std::endl; });
         }
+        else if (std::holds_alternative<ui::Slider>(widget.value))
+        {
+            const auto name = widget.name;
+            sliders.onChanged(name, [name](int value) { std::cout << "Changed: " << name << " = " << value << std::endl; });
+        }
         else if (std::holds_alternative<ui::Button>(widget.value))
         {
             const auto name = widget.name;
             events.onClick(name, [name] { std::cout << "Clicked: " << name << std::endl; });
         }
         else if (const auto* container = std::get_if<ui::Container>(&widget.value))
-            for (auto child : container->children) registerCallbacks(form, events, edits, toggles, combos, spins, child);
+            for (auto child : container->children) registerCallbacks(form, events, edits, toggles, combos, spins, sliders, child);
         else if (const auto* vertical = std::get_if<ui::VerticalLayout>(&widget.value))
-            for (auto child : vertical->children) registerCallbacks(form, events, edits, toggles, combos, spins, child);
+            for (auto child : vertical->children) registerCallbacks(form, events, edits, toggles, combos, spins, sliders, child);
         else if (const auto* horizontal = std::get_if<ui::HorizontalLayout>(&widget.value))
-            for (auto child : horizontal->children) registerCallbacks(form, events, edits, toggles, combos, spins, child);
+            for (auto child : horizontal->children) registerCallbacks(form, events, edits, toggles, combos, spins, sliders, child);
     }
 }
 
@@ -91,7 +97,8 @@ int main(int argc, char** argv)
             theme.defaults.active = {0.58f, 0.58f, 0.58f, 1};
             for (const auto type : {ui::WidgetType::Button, ui::WidgetType::TextInput,
                                     ui::WidgetType::ComboBox, ui::WidgetType::SpinBox,
-                                    ui::WidgetType::DoubleSpinBox, ui::WidgetType::Checkbox})
+                                    ui::WidgetType::DoubleSpinBox, ui::WidgetType::Slider,
+                                    ui::WidgetType::Checkbox})
             {
                 theme.types[type].borderColor = ui::Color{0.32f, 0.32f, 0.32f, 1};
                 theme.types[type].borderWidth = 1.0f;
@@ -126,7 +133,8 @@ int main(int argc, char** argv)
         ui::CheckboxEvents toggles(form);
         ui::ComboBoxEvents combos(form);
         ui::SpinBoxEvents spins(form);
-        registerCallbacks(form, events, edits, toggles, combos, spins, form.root());
+        ui::SliderEvents sliders(form);
+        registerCallbacks(form, events, edits, toggles, combos, spins, sliders, form.root());
         bindPropertiesCallbacks(form, events, toggles, std::cout);
         std::exception_ptr renderError;
 #ifdef DESIGNERUI_XCB_CLIPBOARD
@@ -149,14 +157,14 @@ int main(int argc, char** argv)
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         clipboard.install();
 #endif
-        renderImGui->add([&form, &theme, &events, &edits, &toggles, &combos, &spins, &renderError]() {
+        renderImGui->add([&form, &theme, &events, &edits, &toggles, &combos, &spins, &sliders, &renderError]() {
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
             try
             {
-                if (!renderError) ui::drawForm(form, theme, events, edits, toggles, combos, spins);
+                if (!renderError) ui::drawForm(form, theme, events, edits, toggles, combos, spins, sliders);
             }
             catch (...) { renderError = std::current_exception(); }
             ImGui::End();
@@ -188,6 +196,7 @@ int main(int argc, char** argv)
             toggles.dispatch();
             combos.dispatch();
             spins.dispatch();
+            sliders.dispatch();
         }
     }
     catch (const vsg::Exception& error)

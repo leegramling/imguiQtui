@@ -19,6 +19,9 @@ classDiagram
         +addComboBox(parent, name, items, currentIndex) WidgetId
         +addSpinBox(parent, name, value, minimum, maximum, step) WidgetId
         +addDoubleSpinBox(parent, name, value, minimum, maximum, step, decimals) WidgetId
+        +addSlider(parent, name, value, minimum, maximum, step, orientation) WidgetId
+        +getSliderValue(name) int
+        +setSliderValue(name, value)
         +getCurrentIndex(name) int
         +setCurrentIndex(name, currentIndex)
         +resolveStyle(id, theme) Style
@@ -43,6 +46,7 @@ classDiagram
         ComboBox
         SpinBox
         DoubleSpinBox
+        Slider
         Checkbox
         Spacer
         VerticalLayout
@@ -77,6 +81,13 @@ classDiagram
         +double maximum
         +double step
         +int decimals
+    }
+    class Slider {
+        +int value
+        +int minimum
+        +int maximum
+        +int step
+        +Orientation orientation
     }
     class Checkbox {
         +string text
@@ -139,6 +150,7 @@ classDiagram
         ComboBox
         SpinBox
         DoubleSpinBox
+        Slider
         Checkbox
         Spacer
         Row
@@ -211,6 +223,13 @@ classDiagram
         +onDoubleChanged(name, callback)
         +userEditInt(id, value)
         +userEditDouble(id, value)
+        +dispatch()
+    }
+    class SliderEvents {
+        -Form reference
+        -callbackMap callbacks
+        +onChanged(name, callback)
+        +userChange(id, value)
         +dispatch()
     }
 
@@ -298,6 +317,7 @@ classDiagram
     CheckboxEvents --> Form : updates
     ComboBoxEvents --> Form : updates
     SpinBoxEvents --> Form : updates
+    SliderEvents --> Form : updates
     ImportResult *-- Form
     ImportResult *-- ImportDiagnostic
     Qt5Import ..> ImportResult : creates

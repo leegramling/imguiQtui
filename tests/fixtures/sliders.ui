@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>Sliders</class><widget class="QWidget" name="Sliders">
+ <layout class="QHBoxLayout" name="row">
+  <item><widget class="QSlider" name="horizontal">
+   <property name="minimum"><number>-20</number></property>
+   <property name="maximum"><number>80</number></property>
+   <property name="singleStep"><number>5</number></property>
+   <property name="value"><number>15</number></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+  </widget></item>
+  <item><widget class="QSlider" name="vertical">
+   <property name="minimum"><number>0</number></property>
+   <property name="maximum"><number>10</number></property>
+   <property name="singleStep"><number>2</number></property>
+   <property name="value"><number>4</number></property>
+   <property name="orientation"><enum>Qt::Vertical</enum></property>
+  </widget></item>
+ </layout>
+</widget><layoutdefault spacing="0" margin="0"/></ui>

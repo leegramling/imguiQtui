@@ -41,7 +41,7 @@ namespace ui
         std::optional<float> rounding;
     };
 
-    enum class WidgetType { Container, Label, Button, TextInput, ComboBox, SpinBox, DoubleSpinBox, Checkbox, Spacer, Row, Column };
+    enum class WidgetType { Container, Label, Button, TextInput, ComboBox, SpinBox, DoubleSpinBox, Slider, Checkbox, Spacer, Row, Column };
 
     struct Theme
     {

@@ -5,6 +5,7 @@
 #include <vsgImGui/imgui_stdlib.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <limits>
 #include <string>
 
@@ -12,6 +13,53 @@ namespace
 {
     ImVec4 color(const ui::Color& value) { return {value.r, value.g, value.b, value.a}; }
     double fastStep(double step) { return step <= std::numeric_limits<double>::max() / 10.0 ? step * 10.0 : step; }
+
+    bool slider(const ui::Slider& model, int& value, bool enabled, ImVec2 size = {})
+    {
+        const int previous = value;
+        const ImGuiID sliderId = ImGui::GetID("##slider");
+        const ImGuiID focusStorageKey = ImGui::GetID("##designerui-focused-slider");
+        ImGuiStorage* storage = ImGui::GetStateStorage();
+        bool changed = false;
+        if (model.orientation == ui::Orientation::Horizontal)
+            changed = ImGui::SliderInt("##slider", &value, model.minimum, model.maximum);
+        else
+            changed = ImGui::VSliderInt("##slider", size.x > 0 && size.y > 0 ? size : ImVec2(ImGui::GetFrameHeight(), 120.0f),
+                                        &value, model.minimum, model.maximum);
+        if (ImGui::IsItemClicked()) storage->SetInt(focusStorageKey, static_cast<int>(sliderId));
+        else if (ImGui::IsMouseClicked(0)) storage->SetInt(focusStorageKey, 0);
+        const bool hasKeyboardFocus = static_cast<ImGuiID>(storage->GetInt(focusStorageKey, 0)) == sliderId;
+        if (hasKeyboardFocus && enabled)
+        {
+            int direction = 0;
+            if (model.orientation == ui::Orientation::Horizontal)
+            {
+                if (ImGui::IsKeyPressed(ImGuiKey_LeftArrow, false)) direction = -1;
+                else if (ImGui::IsKeyPressed(ImGuiKey_RightArrow, false)) direction = 1;
+            }
+            else
+            {
+                if (ImGui::IsKeyPressed(ImGuiKey_DownArrow, false)) direction = -1;
+                else if (ImGui::IsKeyPressed(ImGuiKey_UpArrow, false)) direction = 1;
+            }
+            if (direction && ImGui::IsKeyPressed(model.orientation == ui::Orientation::Horizontal
+                                                     ? (direction < 0 ? ImGuiKey_LeftArrow : ImGuiKey_RightArrow)
+                                                     : (direction < 0 ? ImGuiKey_DownArrow : ImGuiKey_UpArrow), false))
+            {
+                const auto stepped = static_cast<std::int64_t>(previous) + static_cast<std::int64_t>(direction) * model.step;
+                value = static_cast<int>(std::clamp<std::int64_t>(stepped, model.minimum, model.maximum));
+            }
+        }
+        const bool valueChanged = value != previous;
+        if (valueChanged && hasKeyboardFocus)
+        {
+            const auto minimum = ImGui::GetItemRectMin();
+            const auto maximum = ImGui::GetItemRectMax();
+            ImGui::GetWindowDrawList()->AddRect(minimum, maximum, ImGui::GetColorU32(ImGuiCol_NavHighlight),
+                                                ImGui::GetStyle().FrameRounding, 0, 1.0f);
+        }
+        return valueChanged;
+    }
 
     class FrameBorderScope
     {
@@ -68,7 +116,7 @@ namespace
 namespace ui
 {
     void drawForm(const Form& form, const Theme& theme, ClickEvents& clicks, TextEvents& edits,
-                  CheckboxEvents& toggles, ComboBoxEvents& combos, SpinBoxEvents& spins)
+                  CheckboxEvents& toggles, ComboBoxEvents& combos, SpinBoxEvents& spins, SliderEvents& sliders)
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         for (WidgetId id : children)
@@ -178,6 +226,21 @@ namespace ui
                 if (changed) spins.userEditDouble(id, value);
                 continue;
             }
+            if (const auto* sliderModel = std::get_if<Slider>(&form.widget(id).value))
+            {
+                StyleScope style(form.resolveStyle(id, theme));
+                int value = sliderModel->value;
+                const auto stableId = std::to_string(id);
+                ImGui::PushID(stableId.c_str());
+                ImGui::BeginDisabled(!form.isEnabled(id));
+                FrameBorderScope border(form.resolveStyle(id, theme));
+                ImGui::SetNextItemWidth(200.0f);
+                const bool changed = slider(*sliderModel, value, form.isEnabled(id));
+                ImGui::EndDisabled();
+                ImGui::PopID();
+                if (changed) sliders.userChange(id, value);
+                continue;
+            }
 
             const ImVec2 origin = ImGui::GetCursorScreenPos();
             const ImVec2 available = ImGui::GetContentRegionAvail();
@@ -197,6 +260,9 @@ namespace ui
                 if (std::holds_alternative<TextInput>(value)) return {200.0f, ImGui::GetFrameHeight()};
                 if (std::holds_alternative<SpinBox>(value) || std::holds_alternative<DoubleSpinBox>(value))
                     return {200.0f, ImGui::GetFrameHeight()};
+                if (const auto* sliderModel = std::get_if<Slider>(&value))
+                    return sliderModel->orientation == Orientation::Horizontal
+                        ? Size{200.0f, ImGui::GetFrameHeight()} : Size{ImGui::GetFrameHeight(), 120.0f};
                 if (const auto* combo = std::get_if<ComboBox>(&value))
                 {
                     float width = ImGui::GetFrameHeight();
@@ -224,6 +290,7 @@ namespace ui
                 const auto* combo = std::get_if<ComboBox>(&form.widget(positioned.id).value);
                 const auto* spin = std::get_if<SpinBox>(&form.widget(positioned.id).value);
                 const auto* doubleSpin = std::get_if<DoubleSpinBox>(&form.widget(positioned.id).value);
+                const auto* sliderModel = std::get_if<Slider>(&form.widget(positioned.id).value);
                 const auto& rect = positioned.rect;
                 if (std::holds_alternative<Container>(form.widget(positioned.id).value))
                 {
@@ -231,7 +298,7 @@ namespace ui
                     if (style.containerBackground) fillRect(rect, *style.containerBackground);
                     continue;
                 }
-                if ((!label && !button && !input && !checkbox && !combo && !spin && !doubleSpin) || rect.width <= 0 || rect.height <= 0) continue;
+                if ((!label && !button && !input && !checkbox && !combo && !spin && !doubleSpin && !sliderModel) || rect.width <= 0 || rect.height <= 0) continue;
                 StyleScope style(form.resolveStyle(positioned.id, theme));
                 std::string text = input ? input->text : std::string{};
                 bool checked = checkbox && checkbox->checked;
@@ -248,6 +315,7 @@ namespace ui
                 bool spinChanged = false;
                 int intValue = spin ? spin->value : 0;
                 double doubleValue = doubleSpin ? doubleSpin->value : 0.0;
+                int sliderValue = sliderModel ? sliderModel->value : 0;
                 if (label) ImGui::TextUnformatted(label->text.c_str());
                 else if (button) clicked = ::button(button->text.c_str(), {rect.width, rect.height}, form.resolveStyle(positioned.id, theme));
                 else if (checkbox)
@@ -289,6 +357,12 @@ namespace ui
                     spinChanged = ImGui::InputDouble("##doubleSpin", &doubleValue, doubleSpin->step,
                                                      fastStep(doubleSpin->step), format.c_str());
                 }
+                else if (sliderModel)
+                {
+                    FrameBorderScope border(form.resolveStyle(positioned.id, theme));
+                    ImGui::SetNextItemWidth(rect.width);
+                    spinChanged = slider(*sliderModel, sliderValue, form.isEnabled(positioned.id), {rect.width, rect.height});
+                }
                 else
                 {
                     FrameBorderScope border(form.resolveStyle(positioned.id, theme));
@@ -304,6 +378,7 @@ namespace ui
                 if (selectionChanged) combos.userSelect(positioned.id, selected);
                 if (spinChanged && spin) spins.userEditInt(positioned.id, intValue);
                 if (spinChanged && doubleSpin) spins.userEditDouble(positioned.id, doubleValue);
+                if (spinChanged && sliderModel) sliders.userChange(positioned.id, sliderValue);
             }
         }
     }
