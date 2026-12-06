@@ -1,6 +1,6 @@
 # Qt Designer compatibility
 
-The importer supports a root QWidget containing one supported widget or one layout, and nested QWidget containers with at most one child widget or layout. Supported widgets are QLabel, QPushButton, QLineEdit and QCheckBox; supported layouts are QHBoxLayout and QVBoxLayout, with fixed or expanding spacer items. Nested layouts are supported. Nested QWidget containers can be imported but are not yet arranged or rendered (T22d2/T22d3).
+The importer supports a root QWidget containing one supported widget or one layout, and nested QWidget containers with at most one child widget or layout. Supported widgets are QLabel, QPushButton, QLineEdit and QCheckBox; supported layouts are QHBoxLayout and QVBoxLayout, with fixed or expanding spacer items. Nested layouts are supported. Nested QWidget containers can be imported and arranged but are not yet rendered (T22d3).
 
 Supported widget properties include text, enabled state, minimum/maximum size, and the Fixed, Preferred and Expanding size policies. Checkboxes support checked state. Layouts support margins, spacing, `layoutdefault` and layout stretch. The renderer has native ImGui sizing constraints; full Qt geometry and style parity is not implemented.
 

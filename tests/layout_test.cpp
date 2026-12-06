@@ -166,5 +166,33 @@ int main()
     fixedForm.addSpacer(fixedRow, "fixedGap", {ui::Orientation::Horizontal, 7, 1, ui::SizePolicy::Fixed});
     const auto fixedLayout = ui::arrangeLayout(fixedForm, fixedRow, {0, 0, 100, 20}, spacerMetrics);
     if (fixedLayout.overflow || fixedLayout.children[0].rect.width != 7 || fixedLayout.children[0].rect.height != 1) return 30;
+    ui::Form containers("container-root");
+    const auto outer = containers.addVerticalLayout(containers.root(), "outer");
+    const auto panel = containers.addContainer(outer, "panel");
+    const auto inner = containers.addHorizontalLayout(panel, "inner");
+    const auto innerInput = containers.addTextInput(inner, "innerInput");
+    const auto sibling = containers.addTextInput(outer, "sibling");
+    ui::WidgetSizing panelSizing;
+    panelSizing.horizontal.minimum = 30;
+    panelSizing.vertical.minimum = 20;
+    containers.setSizing(panel, panelSizing);
+    const auto containerMetrics = [](ui::WidgetId) { return ui::Size{15, 10}; };
+    const auto containerMeasure = ui::measureConstrainedLayout(containers, outer, containerMetrics);
+    const auto containerLayout = ui::arrangeLayout(containers, outer, {0, 0, 100, 50}, containerMetrics);
+    if (containerMeasure.minimum.width != 30 || containerMeasure.minimum.height != 30 || containerLayout.overflow ||
+        containerLayout.children.size() != 4 || containerLayout.children[0].id != panel ||
+        containerLayout.children[0].rect.width != 100 || containerLayout.children[0].rect.height != 20 ||
+        containerLayout.children[1].id != inner || containerLayout.children[1].rect.width != 100 ||
+        containerLayout.children[2].id != innerInput || containerLayout.children[2].rect.width != 15 ||
+        containerLayout.children[3].id != sibling || containerLayout.children[3].rect.y != 20) return 31;
+    panelSizing.horizontal.maximum = 40;
+    containers.setSizing(panel, panelSizing);
+    const auto cappedPanel = ui::arrangeLayout(containers, outer, {0, 0, 100, 50}, containerMetrics);
+    if (cappedPanel.overflow || cappedPanel.children[0].rect.width != 40 || cappedPanel.children[1].rect.width != 40) return 32;
+    const auto clippedContainer = ui::arrangeLayout(containers, outer, {0, 0, 20, 15}, containerMetrics);
+    if (!clippedContainer.overflow || clippedContainer.children[0].rect.width != 20 ||
+        clippedContainer.children[0].rect.height != 15 || clippedContainer.children[3].rect.height != 0) return 33;
+    const auto resizedContainer = ui::arrangeLayout(containers, outer, {0, 0, 35, 60}, containerMetrics);
+    if (resizedContainer.overflow || resizedContainer.children[0].rect.width != 35 || resizedContainer.children[3].rect.y != 20) return 34;
     return 0;
 }

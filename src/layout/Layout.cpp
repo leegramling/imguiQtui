@@ -40,6 +40,12 @@ namespace ui
                 const Size size{spacer->width, spacer->height};
                 result = {size, size};
             }
+            else if (const auto* container = std::get_if<Container>(&widget.value))
+            {
+                if (container->children.size() > 1)
+                    throw std::invalid_argument("container requires at most one child layout or widget");
+                if (!container->children.empty()) result = measureConstrainedNode(form, container->children.front(), metrics, cache);
+            }
             else if (std::holds_alternative<Label>(widget.value) || std::holds_alternative<Button>(widget.value) ||
                 std::holds_alternative<TextInput>(widget.value) || std::holds_alternative<Checkbox>(widget.value))
             {
@@ -95,6 +101,14 @@ namespace ui
         Size measureNode(const Form& form, WidgetId id, const LeafMetrics& metrics, std::unordered_map<WidgetId, Size>* cache = nullptr)
         {
             const auto& value = form.widget(id).value;
+            if (const auto* container = std::get_if<Container>(&value))
+            {
+                if (container->children.size() > 1)
+                    throw std::invalid_argument("container requires at most one child layout or widget");
+                const Size size = container->children.empty() ? Size{} : measureNode(form, container->children.front(), metrics, cache);
+                if (cache) cache->emplace(id, size);
+                return size;
+            }
             if (const auto* spacer = std::get_if<Spacer>(&value))
             {
                 const Size size{spacer->width, spacer->height};
@@ -140,6 +154,26 @@ namespace ui
                          const std::unordered_map<WidgetId, SizeMeasurement>& sizes, LayoutResult& result)
         {
             const auto& value = form.widget(id).value;
+            if (const auto* container = std::get_if<Container>(&value))
+            {
+                if (container->children.empty()) return;
+                if (container->children.size() > 1)
+                    throw std::invalid_argument("container requires at most one child layout or widget");
+                const auto child = container->children.front();
+                const auto& size = sizes.at(child);
+                const auto& childWidget = form.widget(child);
+                const auto horizontal = effectiveAxis(childWidget, true);
+                const auto verticalAxis = effectiveAxis(childWidget, false);
+                const float widthLimit = horizontal.policy == SizePolicy::Fixed ? size.preferred.width :
+                                         horizontal.maximum.value_or(std::numeric_limits<float>::infinity());
+                const float heightLimit = verticalAxis.policy == SizePolicy::Fixed ? size.preferred.height :
+                                          verticalAxis.maximum.value_or(std::numeric_limits<float>::infinity());
+                const Rect rect{bounds.x, bounds.y, std::min(bounds.width, widthLimit), std::min(bounds.height, heightLimit)};
+                result.children.push_back({child, rect});
+                if (rect.width < size.minimum.width || rect.height < size.minimum.height) result.overflow = true;
+                arrangeNode(form, child, rect, sizes, result);
+                return;
+            }
             const auto* vertical = std::get_if<VerticalLayout>(&value);
             const auto* horizontal = std::get_if<HorizontalLayout>(&value);
             if (!vertical && !horizontal) return;

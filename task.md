@@ -1041,14 +1041,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T22d2 — Arrange nested QWidget containers
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T22d1
 
 **Goal:** Measure and arrange nested QWidget containers using their supported child layout.
 
 **Completion tests:** Headless nested-container geometry, size constraints, clipping and resize tests.
 
-**Completion answer:** PENDING
+**Completion answer:** Added nested container measurement and arrangement with supported child bounds, clipping and overflow. Tests verify nested geometry, maximum size, undersized clipping and resize behavior. Changed `src/layout/Layout.cpp`, `tests/layout_test.cpp`, `docs/compatibility.md`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (10/10 preview and 8/8 headless tests). Containers with multiple direct children remain unsupported; a layout is required. Was the smallest step taken to complete the goal? Yes: geometry is tested headlessly while rendering remains blocked. Remaining: T22d3 renders nested containers.
 
 ---
 
