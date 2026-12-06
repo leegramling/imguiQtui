@@ -28,6 +28,15 @@ namespace
         return value;
     }
 
+    bool booleanProperty(const XMLElement& property, const std::string& file, const std::string& context)
+    {
+        const auto* value = property.FirstChildElement();
+        if (!value || !is(value->Name(), "bool") || value->NextSiblingElement() ||
+            (!is(value->GetText(), "true") && !is(value->GetText(), "false")))
+            fail(file, context + ": expected <bool>true</bool> or <bool>false</bool>");
+        return is(value->GetText(), "true");
+    }
+
     void addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
     {
         const bool label = is(element.Attribute("class"), "QLabel");
@@ -39,14 +48,19 @@ namespace
         if (checkbox)
         {
             std::string text;
-            bool checked = false, seenText = false, seenChecked = false;
+            bool checked = false, enabled = true, seenText = false, seenChecked = false, seenEnabled = false;
             for (auto* property = element.FirstChildElement(); property; property = property->NextSiblingElement())
             {
                 const char* propertyName = property->Attribute("name");
                 const auto* value = property->FirstChildElement();
                 const std::string context = std::string("widget ") + name + ": property " + (propertyName ? propertyName : "<unnamed>");
                 if (!is(property->Name(), "property") || !value || value->NextSiblingElement()) fail(file, context + ": invalid value");
-                if (is(propertyName, "text") && !seenText && is(value->Name(), "string"))
+                if (is(propertyName, "enabled") && !seenEnabled)
+                {
+                    enabled = booleanProperty(*property, file, context);
+                    seenEnabled = true;
+                }
+                else if (is(propertyName, "text") && !seenText && is(value->Name(), "string"))
                 {
                     text = value->GetText() ? value->GetText() : "";
                     seenText = true;
@@ -59,22 +73,40 @@ namespace
                 }
                 else fail(file, context + ": unsupported, duplicate or invalid value");
             }
-            try { form.addCheckbox(parent, name, std::move(text), checked); }
+            try { const auto id = form.addCheckbox(parent, name, std::move(text), checked); form.setEnabled(id, enabled); }
             catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
             return;
         }
-        const auto* property = element.FirstChildElement();
-        if ((!property && !input) || (property && (!is(property->Name(), "property") || !is(property->Attribute("name"), "text") || property->NextSiblingElement())))
-            fail(file, std::string("widget ") + name + ": expected a single text property");
-        const auto* text = property ? property->FirstChildElement() : nullptr;
-        if (property && (!text || !is(text->Name(), "string") || text->NextSiblingElement()))
-            fail(file, std::string("widget ") + name + ": invalid text property");
+        const XMLElement* text = nullptr;
+        bool enabled = true, seenEnabled = false, seenText = false;
+        for (auto* property = element.FirstChildElement(); property; property = property->NextSiblingElement())
+        {
+            const char* propName = property->Attribute("name");
+            const std::string context = std::string("widget ") + name + ": property " + (propName ? propName : "<unnamed>");
+            if (!is(property->Name(), "property")) fail(file, context + ": unsupported element");
+            if (is(propName, "enabled") && !seenEnabled)
+            {
+                enabled = booleanProperty(*property, file, context);
+                seenEnabled = true;
+            }
+            else if (is(propName, "text") && !seenText)
+            {
+                text = property->FirstChildElement();
+                if (!text || !is(text->Name(), "string") || text->NextSiblingElement())
+                    fail(file, std::string("widget ") + name + ": invalid text property");
+                seenText = true;
+            }
+            else fail(file, context + ": unsupported or duplicate property");
+        }
+        if (!seenText && !input) fail(file, std::string("widget ") + name + ": expected a single text property");
         const char* value = text && text->GetText() ? text->GetText() : "";
         try
         {
-            if (label) form.addLabel(parent, name, value);
-            else if (input) form.addTextInput(parent, name, value);
-            else form.addButton(parent, name, value);
+            ui::WidgetId id;
+            if (label) id = form.addLabel(parent, name, value);
+            else if (input) id = form.addTextInput(parent, name, value);
+            else id = form.addButton(parent, name, value);
+            form.setEnabled(id, enabled);
         }
         catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
     }
@@ -160,8 +192,24 @@ namespace ui
         if (!root || !is(root->Attribute("class"), "QWidget") || !root->Attribute("name"))
             fail(filename, "expected named QWidget root");
         Form form(root->Attribute("name"));
-        const auto* child = root->FirstChildElement();
-        if (!child || child->NextSiblingElement()) fail(filename, "root must contain one widget or layout");
+        const XMLElement* child = nullptr;
+        bool seenEnabled = false;
+        for (auto* element = root->FirstChildElement(); element; element = element->NextSiblingElement())
+        {
+            if (is(element->Name(), "property"))
+            {
+                if (!is(element->Attribute("name"), "enabled") || seenEnabled)
+                    fail(filename, std::string("widget ") + root->Attribute("name") + ": unsupported or duplicate property");
+                form.setEnabled(form.root(), booleanProperty(*element, filename, std::string("widget ") + root->Attribute("name") + ": property enabled"));
+                seenEnabled = true;
+            }
+            else
+            {
+                if (child) fail(filename, "root must contain one widget or layout");
+                child = element;
+            }
+        }
+        if (!child) fail(filename, "root must contain one widget or layout");
         if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing);
         else addTextWidget(form, form.root(), *child, filename);
         return form;

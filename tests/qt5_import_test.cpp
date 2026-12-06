@@ -100,5 +100,22 @@ int main(int argc, char** argv)
         if (message.find("checkbox_invalid.ui") == std::string::npos ||
             message.find("widget badCheck: property checked") == std::string::npos) return 23;
     }
+    const auto enabled = ui::loadQt5Form(dir + "enabled.ui");
+    const auto labelId = enabled.find("label"), buttonId = enabled.find("button"), inputId = enabled.find("input");
+    const auto checkId = enabled.find("check"), defaultId = enabled.find("defaultInput");
+    if (!labelId || !buttonId || !inputId || !checkId || !defaultId || enabled.isEnabled(*labelId) ||
+        enabled.isEnabled(*buttonId) || !enabled.isEnabled(*inputId) || enabled.isEnabled(*checkId) ||
+        !enabled.isEnabled(*defaultId) || !enabled.getChecked("check")) return 24;
+    const auto disabledRoot = ui::loadQt5Form(dir + "enabled_root_disabled.ui");
+    const auto childId = disabledRoot.find("child");
+    if (!childId || disabledRoot.isEnabled(disabledRoot.root()) || disabledRoot.isEnabled(*childId) ||
+        !disabledRoot.widget(*childId).enabled) return 25;
+    try { ui::loadQt5Form(dir + "enabled_invalid.ui"); return 26; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("enabled_invalid.ui") == std::string::npos ||
+            message.find("widget input: property enabled") == std::string::npos) return 27;
+    }
     return 0;
 }

@@ -692,14 +692,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T16b — Import enabled state
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T16a
 
 **Goal:** Import supported Qt enabled properties for widgets and containers.
 
 **Completion tests:** Test enabled and disabled widgets and malformed values.
 
-**Completion answer:** PENDING
+**Completion answer:** Imported the `enabled` boolean for the supported root QWidget and QLabel, QPushButton, QLineEdit and QCheckBox widgets. Tests cover explicit true/false, omitted defaults, disabled root propagation and malformed values. Nested QWidget containers remain outside the current importer subset. Changed `src/importers/qt5/Import.cpp`, `examples/preview/main.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/enabled.ui`, `tests/fixtures/enabled_root_disabled.ui`, `tests/fixtures/enabled_invalid.ui`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). `./build/imguiUi --ui tests/fixtures/enabled.ui` reports unsupported disabled rendering until T16c. Was the smallest step taken to complete the goal? Yes: this imports state and avoids silently rendering disabled controls as active, without implementing interaction. Remaining: T16c applies disabled behavior.
 
 ---
 

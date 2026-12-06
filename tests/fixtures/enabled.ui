@@ -1,0 +1,9 @@
+<ui version="4.0"><class>Enabled</class><widget class="QWidget" name="root">
+ <property name="enabled"><bool>true</bool></property>
+ <layout class="QVBoxLayout" name="column">
+  <item><widget class="QLabel" name="label"><property name="enabled"><bool>false</bool></property><property name="text"><string>Label</string></property></widget></item>
+  <item><widget class="QPushButton" name="button"><property name="text"><string>Button</string></property><property name="enabled"><bool>false</bool></property></widget></item>
+  <item><widget class="QLineEdit" name="input"><property name="enabled"><bool>true</bool></property></widget></item>
+  <item><widget class="QCheckBox" name="check"><property name="checked"><bool>true</bool></property><property name="enabled"><bool>false</bool></property></widget></item>
+  <item><widget class="QLineEdit" name="defaultInput"/></item>
+ </layout></widget></ui>
