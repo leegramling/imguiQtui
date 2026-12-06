@@ -26,6 +26,20 @@ Run the small headless example with `./build/form_builder_example`. It links onl
 
 When the VSG preview is enabled, `imguiUiBuilder` uses `makePropertiesBuilderForm()` instead of reading XML. It shares the existing ImGui renderer and application callbacks but does not link the Qt5 importer. Run `./build/imguiUiBuilder` (or add `--light`) to inspect the code-built form.
 
+The separate `designerui_qt5_exporter` target can save supported core forms as Qt Designer XML. It leaves the importer untouched and returns structured diagnostics when a model feature is outside the export subset:
+
+```cpp
+const auto exported = ui::exportQt5Form(form);
+if (!exported.ok()) {
+    for (const auto& diagnostic : exported.diagnostics)
+        std::cerr << diagnostic.object << ": " << diagnostic.message << '\n';
+} else {
+    std::ofstream("form.ui") << exported.xml;
+}
+```
+
+The initial export subset covers the properties form's QWidget/layout hierarchy, labels, buttons without icons, text inputs, checkboxes, spacers, sizing policy/stretch, enabled state, and initial size. It does not export menus, combo/numeric/slider controls, style classes or style overrides, preferred sizes, or button icons.
+
 ## Reusable ImGui backend
 
 When configured with `DESIGNERUI_BUILD_PREVIEW=ON`, CMake provides `designerui_imgui`, which publicly links `designerui_core` and `vsgImGui::vsgImGui`. Consumers include `ui/ImGuiBackend.hpp` and call `ui::drawForm(form, theme, clicks, edits, toggles, combos, spins, sliders)` while their ImGui context and frame are active. The consumer owns the context, window, frame lifecycle, and event queue objects. Dispatch queued events after drawing. The backend neither creates a context nor takes ownership of the queues or form.

@@ -359,6 +359,19 @@ classDiagram
         +importQt5Form(filename) ImportResult
         +loadQt5Form(filename) Form
     }
+    class ExportResult {
+        +string xml
+        +vector~ExportDiagnostic~ diagnostics
+        +ok() bool
+    }
+    class ExportDiagnostic {
+        +string object
+        +string message
+    }
+    class Qt5Export {
+        <<free functions>>
+        +exportQt5Form(form) ExportResult
+    }
 
     class LayoutResult {
         +vector~PositionedWidget~ children
@@ -449,6 +462,9 @@ classDiagram
     ImportResult *-- ImportDiagnostic
     Qt5Import ..> ImportResult : creates
     Qt5Import ..> Form : creates
+    Qt5Export ..> Form : serializes supported subset
+    Qt5Export ..> ExportResult : returns
+    ExportResult *-- ExportDiagnostic
     LayoutFunctions ..> Form : measures and arranges
     LayoutFunctions ..> SizeMeasurement
     LayoutFunctions ..> LayoutResult

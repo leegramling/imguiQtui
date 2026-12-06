@@ -121,6 +121,8 @@ To see a form constructed directly in C++ without loading a `.ui` file or linkin
 
 With the preview enabled, `./build/imguiUiBuilder` renders the C++-built properties form through the same ImGui backend without a `.ui` argument or Qt importer dependency. Pass `--light` to compare its light theme.
 
+The core form can also be exported to Qt Designer XML for the [documented supported subset](docs/integration.md#building-a-form-in-c).
+
 ## Project structure
 
 - `include/ui/` — public form, event, layout, theme and Qt5 import types.

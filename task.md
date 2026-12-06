@@ -1399,14 +1399,31 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T37 — Export supported forms to Qt Designer `.ui`
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T34,T35
 
 **Goal:** Save builder-created `Form` models as valid Qt Designer files for the supported widget and layout subset.
 
-**Notes:** Make export a core-model operation that does not change or replace import. Diagnose model features that cannot be represented. Keep callback lambdas and application logic outside `.ui` files. Defer this until model parity tests provide coverage without requiring serialization.
+**Notes:** Export from the core model through a separate Qt5 exporter target; do not change or replace import. Start with the properties form subset and diagnose unsupported model features. Keep callback lambdas and application logic outside `.ui` files. Model parity tests provide coverage before serialization.
 
 **Completion tests:** Export a builder form, validate it with Qt `uic`, re-import it, and compare the normalized model with the original. Existing `.ui` import workflow and fixtures remain unchanged.
+
+**Progress:** Added a separate exporter target and structured diagnostics for model features outside the initial QWidget/layout/basic-control subset. Added a test that exports the C++ properties form, re-imports it, and compares normalized models; Qt `uic` validates the generated file. All CTest checks pass (22/22); the existing `.ui` import path and importer implementation remain unchanged.
+
+**Completion answer:** Builder-created forms in the supported QWidget/layout/basic-control subset can be exported to Qt Designer XML with `exportQt5Form`. Unsupported model features return structured object-specific diagnostics. The exported properties form passes Qt `uic` and re-imports to an equivalent normalized model. All CTest checks pass (22/22).
+
+---
+
+## T38 — Generate C++ builder code from Qt `.ui`
+
+**Status:** NOT STARTED
+**Depends on:** T34,T35
+
+**Goal:** Generate deterministic C++ construction code from an imported `.ui` form, similar to `uic` generating setup code.
+
+**Notes:** Generate code for the `FormBuilder`-supported subset and return diagnostics for unsupported model features. The generated factory creates the same `ui::Form` using core only; applications register their existing `FormController` lambdas separately and unchanged. This is structural code generation, not translation of arbitrary C++ logic.
+
+**Completion tests:** Generate code for `properties.ui`, compile and run it without the Qt importer linked into the generated-form executable, then compare its normalized model to the imported form. Repeated generation produces identical source.
 
 **Completion answer:** PENDING
 

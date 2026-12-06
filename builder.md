@@ -127,6 +127,7 @@ This separation gives the designer a structural form to edit and serialize while
 3. Add reusable component helpers and a core-only example that binds controls through the unchanged `FormController` API.
 4. Render a code-built form through the existing ImGui backend without requiring a `.ui` file or the Qt importer.
 5. Implement `Form` → `.ui` export for the supported subset after model parity tests are in place. Keep callbacks outside the file format.
-6. Treat `.ui` → generated C++ construction code as a separate follow-up if a concrete use case needs it; keep generated output deterministic and callback registration application-owned. Consider custom widget extension points only after standard composition proves insufficient. Do not add QML or a general-purpose scripting runtime as part of the MVP.
+6. Generate deterministic structural C++ from imported `.ui` files for the builder-supported subset, similar to `uic` setup code. Keep callback registration application-owned and verify the generated form against the imported model.
+7. Consider custom widget extension points only after standard composition proves insufficient. Do not add QML or a general-purpose scripting runtime as part of the MVP.
 
 This path gives applications a code-first option now, creates a meaningful route toward reusable components, and keeps the visual designer and code-built forms on the same model. The first concrete implementation should be a small builder prototype; full bidirectional conversion should remain a separately scoped task.
