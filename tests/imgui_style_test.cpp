@@ -1,0 +1,53 @@
+#include "Draw.hpp"
+
+#include <vsgImGui/imgui.h>
+
+int main()
+{
+    ImGui::CreateContext();
+    auto& io = ImGui::GetIO();
+    io.IniFilename = nullptr;
+    io.DisplaySize = {500, 300};
+    io.DeltaTime = 1.0f / 60.0f;
+    unsigned char* pixels = nullptr;
+    int width = 0, height = 0;
+    io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
+
+    ui::Form form("root");
+    const auto first = form.addButton(form.root(), "first", "First");
+    form.addButton(form.root(), "second", "Second");
+    form.addStyleClass(first, "primary");
+    ui::Theme theme;
+    theme.defaults.background = {0.1f, 0.2f, 0.3f, 1};
+    theme.classes["primary"].background = ui::Color{0.7f, 0.2f, 0.1f, 1};
+    ui::ClickEvents clicks(form);
+    ui::TextEvents edits(form);
+    ui::CheckboxEvents toggles(form);
+
+    const auto oldColor = ImGui::GetStyle().Colors[ImGuiCol_Button];
+    const auto oldPadding = ImGui::GetStyle().FramePadding;
+    ImGui::NewFrame();
+    ImGui::SetNextWindowPos({0, 0});
+    ImGui::SetNextWindowSize({500, 300});
+    ImGui::Begin("test");
+    ui::drawForm(form, theme, clicks, edits, toggles);
+    const auto restored = ImGui::GetStyle().Colors[ImGuiCol_Button];
+    const auto padding = ImGui::GetStyle().FramePadding;
+    ImGui::End();
+    ImGui::Render();
+
+    const ImU32 primary = ImGui::ColorConvertFloat4ToU32({0.7f, 0.2f, 0.1f, 1});
+    const ImU32 normal = ImGui::ColorConvertFloat4ToU32({0.1f, 0.2f, 0.3f, 1});
+    bool foundPrimary = false, foundNormal = false;
+    const auto* data = ImGui::GetDrawData();
+    for (int i = 0; i < data->CmdListsCount; ++i)
+        for (const auto& vertex : data->CmdLists[i]->VtxBuffer)
+        {
+            foundPrimary |= vertex.col == primary;
+            foundNormal |= vertex.col == normal;
+        }
+    const bool restoredStyle = restored.x == oldColor.x && restored.y == oldColor.y && restored.z == oldColor.z &&
+                               restored.w == oldColor.w && padding.x == oldPadding.x && padding.y == oldPadding.y;
+    ImGui::DestroyContext();
+    return foundPrimary && foundNormal && restoredStyle ? 0 : 1;
+}

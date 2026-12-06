@@ -6,15 +6,42 @@
 
 #include <string>
 
+namespace
+{
+    ImVec4 color(const ui::Color& value) { return {value.r, value.g, value.b, value.a}; }
+
+    class StyleScope
+    {
+    public:
+        explicit StyleScope(const ui::Style& style)
+        {
+            ImGui::PushStyleColor(ImGuiCol_Text, color(style.foreground));
+            ImGui::PushStyleColor(ImGuiCol_CheckMark, color(style.foreground));
+            ImGui::PushStyleColor(ImGuiCol_FrameBg, color(style.background));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, color(style.hovered));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, color(style.active));
+            ImGui::PushStyleColor(ImGuiCol_Button, color(style.background));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, color(style.hovered));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, color(style.active));
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(style.framePadding.x, style.framePadding.y));
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, style.rounding);
+        }
+        ~StyleScope() { ImGui::PopStyleVar(2); ImGui::PopStyleColor(8); }
+        StyleScope(const StyleScope&) = delete;
+        StyleScope& operator=(const StyleScope&) = delete;
+    };
+}
+
 namespace ui
 {
-    void drawForm(const Form& form, ClickEvents& clicks, TextEvents& edits, CheckboxEvents& toggles)
+    void drawForm(const Form& form, const Theme& theme, ClickEvents& clicks, TextEvents& edits, CheckboxEvents& toggles)
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         for (WidgetId id : children)
         {
             if (const auto* label = std::get_if<Label>(&form.widget(id).value))
             {
+                StyleScope style(form.resolveStyle(id, theme));
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::BeginDisabled(!form.isEnabled(id));
@@ -25,6 +52,7 @@ namespace ui
             }
             if (const auto* button = std::get_if<Button>(&form.widget(id).value))
             {
+                StyleScope style(form.resolveStyle(id, theme));
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::BeginDisabled(!form.isEnabled(id));
@@ -36,6 +64,7 @@ namespace ui
             }
             if (const auto* input = std::get_if<TextInput>(&form.widget(id).value))
             {
+                StyleScope style(form.resolveStyle(id, theme));
                 auto text = input->text;
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
@@ -48,6 +77,7 @@ namespace ui
             }
             if (const auto* checkbox = std::get_if<Checkbox>(&form.widget(id).value))
             {
+                StyleScope style(form.resolveStyle(id, theme));
                 bool checked = checkbox->checked;
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
@@ -61,7 +91,8 @@ namespace ui
 
             const ImVec2 origin = ImGui::GetCursorScreenPos();
             const ImVec2 available = ImGui::GetContentRegionAvail();
-            const auto metrics = [&form](WidgetId child) -> Size {
+            const auto metrics = [&form, &theme](WidgetId child) -> Size {
+                StyleScope style(form.resolveStyle(child, theme));
                 const auto& value = form.widget(child).value;
                 if (const auto* label = std::get_if<Label>(&value))
                 {
@@ -89,6 +120,7 @@ namespace ui
                 const auto* checkbox = std::get_if<Checkbox>(&form.widget(positioned.id).value);
                 const auto& rect = positioned.rect;
                 if ((!label && !button && !input && !checkbox) || rect.width <= 0 || rect.height <= 0) continue;
+                StyleScope style(form.resolveStyle(positioned.id, theme));
                 std::string text = input ? input->text : std::string{};
                 bool checked = checkbox && checkbox->checked;
                 const auto stableId = std::to_string(positioned.id);

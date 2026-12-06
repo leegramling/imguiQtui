@@ -11,6 +11,7 @@
 #include <iostream>
 #include <exception>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 
 namespace
@@ -44,15 +45,44 @@ namespace
 
 int main(int argc, char** argv)
 {
-    if (argc != 3 || std::string_view(argv[1]) != "--ui")
+    if (argc < 3 || std::string_view(argv[1]) != "--ui")
     {
-        std::cerr << "Usage: imguiUi --ui <path>\n";
+        std::cerr << "Usage: imguiUi --ui <path> [--light] [--primary <widget-name>]\n";
         return 1;
     }
 
     try
     {
+        bool light = false;
+        std::string primary;
+        for (int i = 3; i < argc; ++i)
+        {
+            const std::string_view arg(argv[i]);
+            if (arg == "--light") light = true;
+            else if (arg == "--primary" && i + 1 < argc) primary = argv[++i];
+            else throw std::invalid_argument("Unknown or incomplete preview option: " + std::string(arg));
+        }
         auto form = ui::loadQt5Form(argv[2]);
+        ui::Theme theme;
+        if (light)
+        {
+            theme.defaults.foreground = {0.05f, 0.05f, 0.05f, 1};
+            theme.defaults.background = {0.78f, 0.78f, 0.78f, 1};
+            theme.defaults.hovered = {0.68f, 0.68f, 0.68f, 1};
+            theme.defaults.active = {0.58f, 0.58f, 0.58f, 1};
+        }
+        if (!primary.empty())
+        {
+            const auto id = form.find(primary);
+            if (!id) throw std::invalid_argument("Unknown primary widget: " + primary);
+            ui::StyleOverride style;
+            style.foreground = ui::Color{1, 1, 1, 1};
+            style.background = ui::Color{0.10f, 0.30f, 0.75f, 1};
+            style.hovered = ui::Color{0.15f, 0.42f, 0.90f, 1};
+            style.active = ui::Color{0.08f, 0.22f, 0.60f, 1};
+            theme.classes.emplace("primary", style);
+            form.addStyleClass(*id, "primary");
+        }
         ui::ClickEvents events(form);
         ui::TextEvents edits(form);
         ui::CheckboxEvents toggles(form);
@@ -75,16 +105,17 @@ int main(int argc, char** argv)
         viewer->addWindow(window);
 
         auto renderImGui = vsgImGui::RenderImGui::create(window);
+        if (light) ImGui::StyleColorsLight();
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         clipboard.install();
 #endif
-        renderImGui->add([&form, &events, &edits, &toggles, &renderError]() {
+        renderImGui->add([&form, &theme, &events, &edits, &toggles, &renderError]() {
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
             try
             {
-                if (!renderError) ui::drawForm(form, events, edits, toggles);
+                if (!renderError) ui::drawForm(form, theme, events, edits, toggles);
             }
             catch (...) { renderError = std::current_exception(); }
             ImGui::End();

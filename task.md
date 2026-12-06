@@ -910,7 +910,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T20 — Apply resolved ImGui styles with RAII
 
-**Status:** NOT STARTED  
+**Status:** PASS
 **Depends on:** T19b,T18d
 
 **Goal:** Apply resolved ImGui styles with RAII.
@@ -924,12 +924,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Manual dark/light and primary override; adjacent widget style unaffected; headless ImGui context test if feasible.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Applied resolved colors, padding and rounding using scoped ImGui push/pop in drawing and measurement. Added light-theme and primary-class preview options. A headless ImGui test verifies primary and normal button colors and style restoration; the user confirmed the dark and light previews, primary override, adjacent button style, and hover/press behavior.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; preview configuration passed 7/7 tests and headless configuration 6/6 tests.
+- Actual files changed: `CMakeLists.txt`, `src/backends/imgui/Draw.hpp`, `src/backends/imgui/Draw.cpp`, `examples/preview/main.cpp`, `tests/imgui_style_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: The same resolved style is active for measurement and drawing. Labels use foreground; buttons, inputs and checkboxes use frame/button colors and padding. Checkbox and input heights remain controlled by ImGui's native frame height and clipping.
+- Was the smallest step taken to complete the goal? Yes; style scopes reuse the existing resolver and an isolated ImGui test without adding QSS or new widgets.
+- Remaining work: T21 audits importer diagnostics for unsupported UI features.
 
 ---
 
