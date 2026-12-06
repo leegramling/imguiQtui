@@ -1172,7 +1172,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Check that widget styles are restored after drawing and that borders preserve control size and interaction. In the uiDesigner sample, give the palette and inspector distinct background colors and verify that fills follow their bounds on resize and leave child controls visible.
 
-**Completion answer:** PENDING
+**Progress:** Added semantic palette roles and built-in light/dark themes, selected and disabled styles, menu/status bar theme mappings, and scoped backend colors. Updated the preview theme selection, README usage and precedence notes, class diagram, and theme role assertions. The full project builds successfully. Manual light/dark comparison remains pending.
+
+**Completion answer:** PENDING — needs visual confirmation of light and dark states in text, buttons, inputs, checkboxes and sliders.
 
 ---
 
@@ -1295,16 +1297,31 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ---
 
-## T32 — Expand reusable themes and styling
+## T32a — Add semantic palettes and complete widget states
 
-**Status:** NOT STARTED
+**Status:** IN PROGRESS
 **Depends on:** T25
 
-**Goal:** Extend the current theme system into a documented, application-configurable styling system suitable for a designer and real applications.
+**Goal:** Add named light and dark palettes with semantic color roles, checked/selected and disabled appearances, and documented theme precedence.
 
-**Notes:** Compare palette-based Qt themes such as [Catppuccin for qt5ct](https://github.com/catppuccin/qt5ct) with the semantic UI color roles and variants in [Tokyo Night for VS Code](https://github.com/tokyo-night/tokyo-night-vscode-theme). Evaluate loading a constrained CSS theme file, including Bootstrap-style CSS custom properties and light/dark selectors, so applications can reuse familiar theme tokens. Define the supported CSS subset and map it to our role palette and supported widget types; do not promise a browser CSS engine or full QSS compatibility. Use window and surface backgrounds, text, muted text, borders, accent, selection, hover, active and disabled states. Include at least one light and one dark palette and consider multiple named variants. Define named themes and palettes, widget-type and ordered class styles, per-widget overrides, interaction and disabled states, fonts, spacing and scaling. Provide validated theme loading/saving or an explicit documented configuration format; keep resolution independent of ImGui and preserve scoped state and measurement consistency. Check readable contrast and provide diagnostics for malformed or unsupported CSS and Qt styles. Retain required attribution and license notices if palette data or assets are copied.
+**Notes:** Define roles for window/surface backgrounds, text/muted text, border, accent, selection, hover, active, checked and disabled states. Provide built-in light and dark palettes without copying upstream palette assets. Preserve precedence: palette defaults, widget type, ordered classes, per-widget override. Keep resolution independent of ImGui; apply disabled and checked states through scoped backend styling. Verify readable contrast.
 
-**Completion tests:** Headless precedence, CSS subset parsing and diagnostics, validation, theme round-trip and state tests; backend tests for scoped restoration and matching metrics; manual light/dark theme switching and comparison on multiple control types.
+**Completion tests:** Headless semantic role, palette, precedence and state tests; backend scoped-style restoration tests; manual light/dark comparison across text, buttons, inputs, checkboxes and sliders.
+
+**Completion answer:** PENDING
+
+---
+
+## T32b — Load and save constrained CSS themes
+
+**Status:** NOT STARTED
+**Depends on:** T32a
+
+**Goal:** Let applications load and save reusable themes using a documented CSS-like subset with Bootstrap-style custom properties.
+
+**Notes:** Support CSS custom properties, light/dark variant selectors, supported widget-type selectors, and ordered `.class` selectors. Map supported declarations to the semantic roles and style properties from T32a. Validate colors, spacing and rounding; return structured diagnostics for malformed, unsupported and unknown declarations. Do not provide a browser CSS engine or full Qt QSS compatibility.
+
+**Completion tests:** Headless parser, diagnostics, validation, precedence and serialization round-trip tests for multiple variants; preview-selectable variants and manual visual checks.
 
 **Completion answer:** PENDING
 

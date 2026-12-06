@@ -118,22 +118,7 @@ int main(int argc, char** argv)
         imageOptions->add(vsgXchange::all::create());
 #endif
         auto imageTextures = ui::ImageTextures::create(form, imageOptions);
-        ui::Theme theme;
-        if (light)
-        {
-            theme.defaults.foreground = {0.05f, 0.05f, 0.05f, 1};
-            theme.defaults.background = {0.78f, 0.78f, 0.78f, 1};
-            theme.defaults.hovered = {0.68f, 0.68f, 0.68f, 1};
-            theme.defaults.active = {0.58f, 0.58f, 0.58f, 1};
-            for (const auto type : {ui::WidgetType::Button, ui::WidgetType::TextInput,
-                                    ui::WidgetType::ComboBox, ui::WidgetType::SpinBox,
-                                    ui::WidgetType::DoubleSpinBox, ui::WidgetType::Slider,
-                                    ui::WidgetType::Checkbox})
-            {
-                theme.types[type].borderColor = ui::Color{0.32f, 0.32f, 0.32f, 1};
-                theme.types[type].borderWidth = 1.0f;
-            }
-        }
+        ui::Theme theme = light ? ui::Theme::light() : ui::Theme::dark();
         if (const auto palette = form.find("widgetPalette"))
         {
             ui::StyleOverride style;
@@ -196,6 +181,7 @@ int main(int argc, char** argv)
         auto renderImGui = vsgImGui::RenderImGui::create(window);
         renderImGui->add(imageTextures);
         if (light) ImGui::StyleColorsLight();
+        else ImGui::StyleColorsDark();
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         clipboard.install();
 #endif
@@ -203,6 +189,10 @@ int main(int argc, char** argv)
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+            ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(theme.palette.windowBackground.r,
+                                                            theme.palette.windowBackground.g,
+                                                            theme.palette.windowBackground.b,
+                                                            theme.palette.windowBackground.a));
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                                                        ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_MenuBar);
             try
@@ -213,6 +203,7 @@ int main(int argc, char** argv)
             }
             catch (...) { renderError = std::current_exception(); }
             ImGui::End();
+            ImGui::PopStyleColor();
             ImGui::PopStyleVar();
             return true;
         });

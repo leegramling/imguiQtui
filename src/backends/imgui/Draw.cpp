@@ -97,14 +97,14 @@ namespace
         return {contentWidth + 2.0f * padding.x, std::max(contentHeight + 2.0f * padding.y, ImGui::GetFrameHeight())};
     }
 
-    bool button(const ui::Button& model, ImVec2 size, const ui::Style& style, ImTextureID texture)
+    bool button(const ui::Button& model, ImVec2 size, const ui::Style& style, ImTextureID texture, bool enabled)
     {
-        const bool selected = model.checkable && model.checked;
+        const bool selected = enabled && model.checkable && model.checked;
         if (selected)
         {
-            ImGui::PushStyleColor(ImGuiCol_Button, color(style.active));
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, color(style.active));
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, color(style.active));
+            ImGui::PushStyleColor(ImGuiCol_Button, color(style.selected));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, color(style.selected));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, color(style.selected));
         }
         if (!texture || model.content == ui::ButtonContent::TextOnly)
         {
@@ -165,20 +165,32 @@ namespace
     class StyleScope
     {
     public:
-        explicit StyleScope(const ui::Style& style)
+        explicit StyleScope(const ui::Style& style, bool enabled = true)
         {
-            ImGui::PushStyleColor(ImGuiCol_Text, color(style.foreground));
-            ImGui::PushStyleColor(ImGuiCol_CheckMark, color(style.foreground));
-            ImGui::PushStyleColor(ImGuiCol_FrameBg, color(style.background));
-            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, color(style.hovered));
-            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, color(style.active));
-            ImGui::PushStyleColor(ImGuiCol_Button, color(style.background));
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, color(style.hovered));
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, color(style.active));
+            const auto foreground = enabled ? style.foreground : style.disabledForeground;
+            const auto background = enabled ? style.background : style.disabledBackground;
+            const auto hovered = enabled ? style.hovered : style.disabledBackground;
+            const auto active = enabled ? style.active : style.disabledBackground;
+            ImGui::PushStyleColor(ImGuiCol_Text, color(foreground));
+            ImGui::PushStyleColor(ImGuiCol_TextDisabled, color(style.disabledForeground));
+            ImGui::PushStyleColor(ImGuiCol_CheckMark, color(foreground));
+            ImGui::PushStyleColor(ImGuiCol_FrameBg, color(background));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, color(hovered));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, color(active));
+            ImGui::PushStyleColor(ImGuiCol_Button, color(background));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, color(hovered));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, color(active));
+            ImGui::PushStyleColor(ImGuiCol_Header, color(background));
+            ImGui::PushStyleColor(ImGuiCol_HeaderHovered, color(hovered));
+            ImGui::PushStyleColor(ImGuiCol_HeaderActive, color(active));
+            ImGui::PushStyleColor(ImGuiCol_MenuBarBg, color(background));
+            ImGui::PushStyleColor(ImGuiCol_PopupBg, color(background));
+            ImGui::PushStyleColor(ImGuiCol_ChildBg, color(background));
+            ImGui::PushStyleColor(ImGuiCol_Border, color(style.borderColor));
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(style.framePadding.x, style.framePadding.y));
             ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, style.rounding);
         }
-        ~StyleScope() { ImGui::PopStyleVar(2); ImGui::PopStyleColor(8); }
+        ~StyleScope() { ImGui::PopStyleVar(2); ImGui::PopStyleColor(16); }
         StyleScope(const StyleScope&) = delete;
         StyleScope& operator=(const StyleScope&) = delete;
     };
@@ -198,22 +210,34 @@ namespace ui
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         const StatusBar* statusBar = nullptr;
+        std::optional<WidgetId> statusBarId;
         for (const auto id : children)
-            if (const auto* candidate = std::get_if<StatusBar>(&form.widget(id).value)) statusBar = candidate;
+            if (const auto* candidate = std::get_if<StatusBar>(&form.widget(id).value))
+            {
+                statusBar = candidate;
+                statusBarId = id;
+            }
         for (WidgetId id : children)
         {
             const auto* bar = std::get_if<MenuBar>(&form.widget(id).value);
-            if (!bar || !ImGui::BeginMenuBar()) continue;
+            if (!bar) continue;
+            StyleScope menuBarStyle(form.resolveStyle(id, theme), form.isEnabled(id));
+            if (!ImGui::BeginMenuBar()) continue;
             for (const auto menuId : bar->menus)
             {
                 const auto& menu = std::get<Menu>(form.widget(menuId).value);
+                StyleScope menuStyle(form.resolveStyle(menuId, theme), form.isEnabled(menuId));
                 if (!ImGui::BeginMenu(menu.text.c_str(), form.isEnabled(menuId))) continue;
                 for (const auto actionId : menu.actions)
                 {
                     const auto& action = std::get<MenuAction>(form.widget(actionId).value);
                     if (action.separator) ImGui::Separator();
-                    else if (ImGui::MenuItem(action.text.c_str(), nullptr, false, form.isEnabled(actionId)))
-                        clicks.queueClick(actionId);
+                    else
+                    {
+                        StyleScope actionStyle(form.resolveStyle(actionId, theme), form.isEnabled(actionId));
+                        if (ImGui::MenuItem(action.text.c_str(), nullptr, false, form.isEnabled(actionId)))
+                            clicks.queueClick(actionId);
+                    }
                 }
                 ImGui::EndMenu();
             }
@@ -232,7 +256,7 @@ namespace ui
                 std::holds_alternative<StatusBar>(form.widget(id).value)) continue;
             if (const auto* label = std::get_if<Label>(&form.widget(id).value))
             {
-                StyleScope style(form.resolveStyle(id, theme));
+                StyleScope style(form.resolveStyle(id, theme), form.isEnabled(id));
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::BeginDisabled(!form.isEnabled(id));
@@ -244,12 +268,12 @@ namespace ui
             if (const auto* button = std::get_if<Button>(&form.widget(id).value))
             {
                 const auto buttonStyle = form.resolveStyle(id, theme);
-                StyleScope style(buttonStyle);
+                StyleScope style(buttonStyle, form.isEnabled(id));
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::BeginDisabled(!form.isEnabled(id));
                 const auto texture = images ? images->id(button->iconPath) : ImTextureID{};
-                const bool clicked = ::button(*button, {}, buttonStyle, texture);
+                const bool clicked = ::button(*button, {}, buttonStyle, texture, form.isEnabled(id));
                 ImGui::EndDisabled();
                 ImGui::PopID();
                 if (clicked)
@@ -261,7 +285,7 @@ namespace ui
             }
             if (const auto* input = std::get_if<TextInput>(&form.widget(id).value))
             {
-                StyleScope style(form.resolveStyle(id, theme));
+                StyleScope style(form.resolveStyle(id, theme), form.isEnabled(id));
                 auto text = input->text;
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
@@ -275,7 +299,7 @@ namespace ui
             }
             if (const auto* checkbox = std::get_if<Checkbox>(&form.widget(id).value))
             {
-                StyleScope style(form.resolveStyle(id, theme));
+                StyleScope style(form.resolveStyle(id, theme), form.isEnabled(id));
                 bool checked = checkbox->checked;
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
@@ -289,7 +313,7 @@ namespace ui
             }
             if (const auto* combo = std::get_if<ComboBox>(&form.widget(id).value))
             {
-                StyleScope style(form.resolveStyle(id, theme));
+                StyleScope style(form.resolveStyle(id, theme), form.isEnabled(id));
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
                 FrameBorderScope border(form.resolveStyle(id, theme));
@@ -313,7 +337,7 @@ namespace ui
             }
             if (const auto* spin = std::get_if<SpinBox>(&form.widget(id).value))
             {
-                StyleScope style(form.resolveStyle(id, theme));
+                StyleScope style(form.resolveStyle(id, theme), form.isEnabled(id));
                 int value = spin->value;
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
@@ -327,7 +351,7 @@ namespace ui
             }
             if (const auto* spin = std::get_if<DoubleSpinBox>(&form.widget(id).value))
             {
-                StyleScope style(form.resolveStyle(id, theme));
+                StyleScope style(form.resolveStyle(id, theme), form.isEnabled(id));
                 double value = spin->value;
                 const auto stableId = std::to_string(id);
                 const auto format = "%0." + std::to_string(spin->decimals) + "f";
@@ -342,7 +366,7 @@ namespace ui
             }
             if (const auto* sliderModel = std::get_if<Slider>(&form.widget(id).value))
             {
-                StyleScope style(form.resolveStyle(id, theme));
+                StyleScope style(form.resolveStyle(id, theme), form.isEnabled(id));
                 int value = sliderModel->value;
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
@@ -364,7 +388,7 @@ namespace ui
                 if (style.containerBackground) fillRect({origin.x, origin.y, available.x, available.y}, *style.containerBackground);
             }
             const auto metrics = [&form, &theme](WidgetId child) -> Size {
-                StyleScope style(form.resolveStyle(child, theme));
+                StyleScope style(form.resolveStyle(child, theme), form.isEnabled(child));
                 const auto& value = form.widget(child).value;
                 if (const auto* label = std::get_if<Label>(&value))
                 {
@@ -411,7 +435,7 @@ namespace ui
                     continue;
                 }
                 if ((!label && !button && !input && !checkbox && !combo && !spin && !doubleSpin && !sliderModel) || rect.width <= 0 || rect.height <= 0) continue;
-                StyleScope style(form.resolveStyle(positioned.id, theme));
+                StyleScope style(form.resolveStyle(positioned.id, theme), form.isEnabled(positioned.id));
                 std::string text = input ? input->text : std::string{};
                 bool checked = checkbox && checkbox->checked;
                 int selected = combo ? combo->currentIndex : -1;
@@ -432,7 +456,8 @@ namespace ui
                 else if (button)
                 {
                     const auto texture = images ? images->id(button->iconPath) : ImTextureID{};
-                    clicked = ::button(*button, {rect.width, rect.height}, form.resolveStyle(positioned.id, theme), texture);
+                    clicked = ::button(*button, {rect.width, rect.height}, form.resolveStyle(positioned.id, theme), texture,
+                                       form.isEnabled(positioned.id));
                 }
                 else if (checkbox)
                 {
@@ -509,12 +534,11 @@ namespace ui
             const float width = std::max(0.0f, ImGui::GetWindowWidth() - 2.0f * windowPadding.x);
             const float y = windowPosition.y + ImGui::GetWindowHeight() - windowPadding.y - statusHeight;
             ImGui::SetCursorScreenPos({windowPosition.x + windowPadding.x, y});
-            ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetStyleColorVec4(ImGuiCol_MenuBarBg));
+            StyleScope statusStyle(form.resolveStyle(*statusBarId, theme), form.isEnabled(*statusBarId));
             ImGui::BeginChild("##designerui-statusbar", {width, statusHeight}, true,
                               ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
             ImGui::TextUnformatted(statusBar->message.c_str());
             ImGui::EndChild();
-            ImGui::PopStyleColor();
         }
     }
 }

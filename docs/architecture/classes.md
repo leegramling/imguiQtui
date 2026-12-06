@@ -197,9 +197,13 @@ classDiagram
     }
 
     class Theme {
+        +string name
+        +ThemePalette palette
         +Style defaults
         +map~WidgetType, StyleOverride~ types
         +map~string, StyleOverride~ classes
+        +static light() Theme
+        +static dark() Theme
         +resolve(type, classes, override) Style
     }
     class Style {
@@ -207,8 +211,24 @@ classDiagram
         +Color background
         +Color hovered
         +Color active
+        +Color selected
+        +Color disabledForeground
+        +Color disabledBackground
         +Padding framePadding
         +float rounding
+    }
+    class ThemePalette {
+        +Color windowBackground
+        +Color surfaceBackground
+        +Color text
+        +Color mutedText
+        +Color border
+        +Color accent
+        +Color selection
+        +Color hover
+        +Color active
+        +Color disabledText
+        +Color disabledSurface
     }
     class StyleOverride {
         +optional~Color~ foreground
@@ -375,6 +395,7 @@ classDiagram
     Spacer ..> Orientation
     Spacer ..> SizePolicy
     Theme *-- Style
+    Theme *-- ThemePalette
     Theme o-- StyleOverride
     Theme ..> WidgetType
     Style *-- Color

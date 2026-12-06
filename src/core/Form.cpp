@@ -104,9 +104,12 @@ namespace ui
         const auto& target = widgets_.at(id);
         const auto& value = target.value;
         WidgetType type;
-        if (std::holds_alternative<Container>(value) || std::holds_alternative<StatusBar>(value)) type = WidgetType::Container;
+        if (std::holds_alternative<Container>(value)) type = WidgetType::Container;
+        else if (std::holds_alternative<StatusBar>(value)) type = WidgetType::StatusBar;
         else if (std::holds_alternative<Label>(value)) type = WidgetType::Label;
         else if (std::holds_alternative<Button>(value)) type = WidgetType::Button;
+        else if (std::holds_alternative<MenuBar>(value)) type = WidgetType::MenuBar;
+        else if (std::holds_alternative<Menu>(value) || std::holds_alternative<MenuAction>(value)) type = WidgetType::Menu;
         else if (std::holds_alternative<TextInput>(value)) type = WidgetType::TextInput;
         else if (std::holds_alternative<ComboBox>(value)) type = WidgetType::ComboBox;
         else if (std::holds_alternative<SpinBox>(value)) type = WidgetType::SpinBox;
