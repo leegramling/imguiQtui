@@ -32,6 +32,11 @@ namespace form_test
             else if constexpr (std::is_same_v<T, ui::TextInput>) return left.text == right->text;
             else if constexpr (std::is_same_v<T, ui::Checkbox>) return left.text == right->text && left.checked == right->checked;
             else if constexpr (std::is_same_v<T, ui::ComboBox>) return left.items == right->items && left.currentIndex == right->currentIndex;
+            else if constexpr (std::is_same_v<T, ui::SpinBox>)
+                return left.value == right->value && left.minimum == right->minimum && left.maximum == right->maximum && left.step == right->step;
+            else if constexpr (std::is_same_v<T, ui::DoubleSpinBox>)
+                return left.value == right->value && left.minimum == right->minimum && left.maximum == right->maximum &&
+                       left.step == right->step && left.decimals == right->decimals;
             else if constexpr (std::is_same_v<T, ui::Button>)
                 return left.text == right->text && left.iconPath == right->iconPath && left.iconWidth == right->iconWidth &&
                        left.iconHeight == right->iconHeight && left.content == right->content &&

@@ -15,6 +15,9 @@ namespace ui
         WidgetId textInput(std::string name, std::string text = {});
         WidgetId comboBox(std::string name, std::vector<std::string> items,
                           std::optional<int> currentIndex = std::nullopt);
+        WidgetId spinBox(std::string name, int value = 0, int minimum = 0, int maximum = 99, int step = 1);
+        WidgetId doubleSpinBox(std::string name, double value = 0, double minimum = 0,
+                               double maximum = 99, double step = 1, int decimals = 2);
         WidgetId checkbox(std::string name, std::string text, bool checked = false);
         WidgetId spacer(std::string name, Spacer spacer = {});
         WidgetId container(std::string name, const std::function<void(LayoutBuilder&)>& content);

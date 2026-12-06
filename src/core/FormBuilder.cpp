@@ -26,6 +26,17 @@ namespace ui
         return form_.addComboBox(parent_, std::move(name), std::move(items), currentIndex);
     }
 
+    WidgetId LayoutBuilder::spinBox(std::string name, int value, int minimum, int maximum, int step)
+    {
+        return form_.addSpinBox(parent_, std::move(name), value, minimum, maximum, step);
+    }
+
+    WidgetId LayoutBuilder::doubleSpinBox(std::string name, double value, double minimum,
+                                          double maximum, double step, int decimals)
+    {
+        return form_.addDoubleSpinBox(parent_, std::move(name), value, minimum, maximum, step, decimals);
+    }
+
     WidgetId LayoutBuilder::checkbox(std::string name, std::string text, bool checked)
     {
         return form_.addCheckbox(parent_, std::move(name), std::move(text), checked);

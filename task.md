@@ -1482,7 +1482,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 ## T42 — Add spin boxes to the builder
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T39
 
 **Goal:** Build integer and floating-point spin boxes with range, initial value, step, and decimal precision.
@@ -1491,7 +1491,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 **Completion tests:** Build the spin-box fixture in C++, compare both control types with importer output, and verify existing typed callbacks.
 
-**Completion answer:** PENDING
+**Completion answer:** `LayoutBuilder` now constructs integer and double spin boxes through the existing Form APIs. The fixture parity test checks default and custom values, ranges, steps, decimals, and disabled state. Typed controller tests remain green. All 29 CTest tests pass.
 
 ---
 
