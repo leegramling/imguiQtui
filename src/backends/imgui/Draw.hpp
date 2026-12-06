@@ -1,8 +1,8 @@
 #pragma once
 
-#include <ui/Form.hpp>
+#include <ui/Event.hpp>
 
 namespace ui
 {
-    void drawForm(const Form& form);
+    void drawForm(const Form& form, ClickEvents& events);
 }

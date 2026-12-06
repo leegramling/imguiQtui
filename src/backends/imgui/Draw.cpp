@@ -7,7 +7,7 @@
 
 namespace ui
 {
-    void drawForm(const Form& form)
+    void drawForm(const Form& form, ClickEvents& events)
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         for (WidgetId id : children)
@@ -24,8 +24,9 @@ namespace ui
             {
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
-                ImGui::Button(button->text.c_str());
+                const bool clicked = ImGui::Button(button->text.c_str());
                 ImGui::PopID();
+                if (clicked) events.queueClick(id);
                 continue;
             }
 
@@ -54,10 +55,12 @@ namespace ui
                 ImGui::PushID(stableId.c_str());
                 ImGui::PushClipRect({rect.x, rect.y}, {rect.x + rect.width, rect.y + rect.height}, true);
                 ImGui::SetCursorScreenPos({rect.x, rect.y});
+                bool clicked = false;
                 if (label) ImGui::TextUnformatted(label->text.c_str());
-                else ImGui::Button(button->text.c_str(), {rect.width, rect.height});
+                else clicked = ImGui::Button(button->text.c_str(), {rect.width, rect.height});
                 ImGui::PopClipRect();
                 ImGui::PopID();
+                if (clicked) events.queueClick(positioned.id);
             }
         }
     }

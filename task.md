@@ -508,7 +508,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T13b — Connect button clicks to deferred callbacks
 
-**Status:** NOT STARTED  
+**Status:** PARTIAL  
 **Depends on:** T13a,T12c
 
 **Goal:** Queue ImGui button clicks and dispatch callbacks after traversal.
@@ -522,12 +522,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Automated queue/dispatch checks and manual click produces one callback after traversal.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: ImGui button presses enqueue stable IDs; the application dispatches after VSG record/submit and presentation. The demo registers callbacks that print the clicked object name. Manual click verification is pending.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 5/5 tests passed in each configuration. After a renderer-only edit, the preview build and its 5/5 tests passed again.
+- Actual files changed: `src/backends/imgui/Draw.hpp`, `src/backends/imgui/Draw.cpp`, `examples/preview/main.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Rendering queues events only; callbacks dispatch after traversal. Render exceptions are captured in the render callback and rethrown after presentation; callback exceptions are caught by the application loop's outer handler. The form and captured callback values must outlive dispatch.
+- Was the smallest step taken to complete the goal? Yes; integration reuses the tested queue and demonstrates one callback per button without adding other event types.
+- Remaining work: Run `./build/imguiUi --ui tests/fixtures/buttons.ui`, click each Apply button once and confirm exactly one corresponding object-name message per click.
 
 ---
 

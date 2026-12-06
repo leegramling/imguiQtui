@@ -6,8 +6,28 @@
 #include "Draw.hpp"
 
 #include <iostream>
+#include <exception>
 #include <stdexcept>
 #include <string_view>
+
+namespace
+{
+    void registerButtons(const ui::Form& form, ui::ClickEvents& events, ui::WidgetId id)
+    {
+        const auto& widget = form.widget(id);
+        if (std::holds_alternative<ui::Button>(widget.value))
+        {
+            const auto name = widget.name;
+            events.onClick(name, [name] { std::cout << "Clicked: " << name << std::endl; });
+        }
+        else if (const auto* container = std::get_if<ui::Container>(&widget.value))
+            for (auto child : container->children) registerButtons(form, events, child);
+        else if (const auto* vertical = std::get_if<ui::VerticalLayout>(&widget.value))
+            for (auto child : vertical->children) registerButtons(form, events, child);
+        else if (const auto* horizontal = std::get_if<ui::HorizontalLayout>(&widget.value))
+            for (auto child : horizontal->children) registerButtons(form, events, child);
+    }
+}
 
 int main(int argc, char** argv)
 {
@@ -20,6 +40,9 @@ int main(int argc, char** argv)
     try
     {
         auto form = ui::loadQt5Form(argv[2]);
+        ui::ClickEvents events(form);
+        registerButtons(form, events, form.root());
+        std::exception_ptr renderError;
         auto traits = vsg::WindowTraits::create();
         traits->windowTitle = "imguiUi";
 
@@ -34,11 +57,15 @@ int main(int argc, char** argv)
         viewer->addWindow(window);
 
         auto renderImGui = vsgImGui::RenderImGui::create(window);
-        renderImGui->add([&form]() {
+        renderImGui->add([&form, &events, &renderError]() {
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
-            ui::drawForm(form);
+            try
+            {
+                if (!renderError) ui::drawForm(form, events);
+            }
+            catch (...) { renderError = std::current_exception(); }
             ImGui::End();
             return true;
         });
@@ -58,6 +85,8 @@ int main(int argc, char** argv)
             viewer->update();
             viewer->recordAndSubmit();
             viewer->present();
+            if (renderError) std::rethrow_exception(renderError);
+            events.dispatch();
         }
     }
     catch (const vsg::Exception& error)
@@ -68,6 +97,11 @@ int main(int argc, char** argv)
     catch (const std::exception& error)
     {
         std::cerr << error.what() << '\n';
+        return 1;
+    }
+    catch (...)
+    {
+        std::cerr << "Unexpected error in preview or callback.\n";
         return 1;
     }
 
