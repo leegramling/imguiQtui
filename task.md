@@ -1554,3 +1554,99 @@ The core `Form` model and Qt importer support more controls than the first `Form
 **Completion answer:** The exporter now round-trips nested containers, combo boxes, integer/double spin boxes, sliders, icon/checkable buttons, menus, and status bars. Unrepresentable style classes and overrides produce explicit diagnostics. `uiToBuilder` now generates the same widget set plus enabled state, sizing, style modifiers, menus, and status bars. Generated code for controls, button modes, and a main window compiles against `designerui_core` only and matches imported models by object name. `uic` accepts the extended widget and main-window exports. All 35 CTest tests pass; `git diff --check` is clean.
 
 ---
+
+# Post-MVP common widget additions
+
+Keep each widget addition small and layered: core model, import, rendering, builder, then export and code generation. Do not change the existing `.ui` import workflow or callback conventions. These tasks start with read-only progress display and non-checkable titled containers; data views and exclusive radio groups remain larger follow-ups.
+
+## T47 — Add a core QProgressBar model
+
+**Status:** NOT STARTED
+**Depends on:** T46
+
+**Goal:** Store progress value, minimum, maximum, orientation, and enabled state with validated accessors.
+
+**Completion tests:** Headless model tests cover default and custom ranges, clamping or rejected values, orientation, and invalid bounds.
+
+## T48 — Import basic QProgressBar properties
+
+**Status:** NOT STARTED
+**Depends on:** T47
+
+**Goal:** Import value, minimum, maximum, orientation, and enabled state; diagnose unsupported progress-bar properties.
+
+**Completion tests:** Fixtures cover defaults, custom horizontal/vertical ranges, disabled state, and malformed bounds.
+
+## T49 — Render QProgressBar with theme styling
+
+**Status:** NOT STARTED
+**Depends on:** T48
+
+**Goal:** Draw the progress fraction and track through the existing ImGui backend and theme.
+
+**Completion tests:** Headless tests cover fraction, orientation, disabled styling, and style restoration; manually compare a preview fixture.
+
+## T50 — Add QProgressBar to the C++ builder
+
+**Status:** NOT STARTED
+**Depends on:** T49
+
+**Goal:** Add a builder method that constructs the existing progress model without adding another style or event system.
+
+**Completion tests:** Build a progress fixture in C++, compare it with `.ui` import, and verify its resolved theme style.
+
+## T51 — Export and generate QProgressBar forms
+
+**Status:** NOT STARTED
+**Depends on:** T50
+
+**Goal:** Add progress bars to Qt `.ui` export and deterministic builder code generation.
+
+**Completion tests:** Round-trip with `uic`, re-import and compare models, and compile generated code against `designerui_core` only.
+
+## T52 — Add a titled container model for QGroupBox
+
+**Status:** NOT STARTED
+**Depends on:** T46
+
+**Goal:** Represent a non-checkable group box title and ordered child widgets using the existing form tree.
+
+**Completion tests:** Headless model tests cover title, parent/child order, enabled inheritance, and invalid IDs.
+
+## T53 — Import non-checkable QGroupBox containers
+
+**Status:** NOT STARTED
+**Depends on:** T52
+
+**Goal:** Import QGroupBox title, enabled state, sizing, and nested layout while diagnosing checkable group boxes and unsupported properties.
+
+**Completion tests:** Qt Designer fixtures cover title, nested controls, disabled state, and unsupported checkable mode.
+
+## T54 — Render QGroupBox with theme styling
+
+**Status:** NOT STARTED
+**Depends on:** T53
+
+**Goal:** Draw a titled, bordered group container around its children using existing theme colors and layout behavior.
+
+**Completion tests:** Headless tests cover child layout, border and title styling, clipping, and style restoration; manually compare a preview fixture.
+
+## T55 — Add QGroupBox to the C++ builder
+
+**Status:** NOT STARTED
+**Depends on:** T54
+
+**Goal:** Add a nested group-box builder method that preserves object names and supports the existing configuration modifiers.
+
+**Completion tests:** Build the group-box fixture in C++, compare it with `.ui` import, and check theme resolution.
+
+## T56 — Export and generate QGroupBox forms
+
+**Status:** NOT STARTED
+**Depends on:** T55
+
+**Goal:** Add non-checkable group boxes to Qt `.ui` export and deterministic builder code generation.
+
+**Completion tests:** Round-trip with `uic`, re-import and compare models, and compile generated code against `designerui_core` only.
+
+---
