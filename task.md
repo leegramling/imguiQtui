@@ -1197,6 +1197,36 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ---
 
+## T29a — Support a QMainWindow menu bar
+
+**Status:** NOT STARTED
+**Depends on:** T25,T29
+
+**Goal:** Load a Qt Designer QMainWindow with a central QWidget and a QMenuBar. Render its menus above the central content and let applications bind named actions to C++ callbacks.
+
+**Notes:** Resolve QMenu and QAction references by object name and preserve the order specified by Qt Designer's addaction elements. Support text, separators and disabled actions. Report unresolved references and unsupported menu features.
+
+**Completion tests:** Open the same fixture in Qt Designer and imguiUi. Verify menu order, ensure a selected action dispatches its callback once and a disabled action dispatches none, and check that the menu bar reserves space when resizing.
+
+**Completion answer:** PENDING
+
+---
+
+## T29b — Support a QMainWindow status bar
+
+**Status:** NOT STARTED
+**Depends on:** T29a
+
+**Goal:** Import an optional QStatusBar and display an application-controlled message along the bottom of the window.
+
+**Notes:** Reuse the QMainWindow support from T29a. Let application code set, replace and clear the message by status bar object name. Reserve space below the central widget while the window resizes.
+
+**Completion tests:** Compare status bar placement in Qt Designer and imguiUi. In the sample, have a menu action update the status message. Verify replacement, clearing, resize behavior and a form with the status bar omitted.
+
+**Completion answer:** PENDING
+
+---
+
 ## T30 — Support images and icons on buttons
 
 **Status:** NOT STARTED
