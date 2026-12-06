@@ -230,6 +230,15 @@ classDiagram
         +Color disabledText
         +Color disabledSurface
     }
+    class ThemeCssResult {
+        +map~string, Theme~ variants
+        +vector~ThemeDiagnostic~ diagnostics
+        +ok() bool
+    }
+    class ThemeDiagnostic {
+        +size_t line
+        +string message
+    }
     class StyleOverride {
         +optional~Color~ foreground
         +optional~Color~ background
@@ -396,6 +405,8 @@ classDiagram
     Spacer ..> SizePolicy
     Theme *-- Style
     Theme *-- ThemePalette
+    ThemeCssResult o-- Theme
+    ThemeCssResult *-- ThemeDiagnostic
     Theme o-- StyleOverride
     Theme ..> WidgetType
     Style *-- Color

@@ -4,6 +4,7 @@
 #include <ui/ImageTextures.hpp>
 #include <ui/Qt5Import.hpp>
 #include <ui/FormController.hpp>
+#include <ui/ThemeCss.hpp>
 
 #include "PropertiesCallbacks.hpp"
 #include "WindowTraits.hpp"
@@ -17,6 +18,7 @@
 
 #include <iostream>
 #include <exception>
+#include <fstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -97,7 +99,7 @@ int main(int argc, char** argv)
 {
     if (argc < 3 || std::string_view(argv[1]) != "--ui")
     {
-        std::cerr << "Usage: imguiUi --ui <path> [--light] [--primary <widget-name>]\n";
+        std::cerr << "Usage: imguiUi --ui <path> [--light] [--theme <file> --variant light|dark] [--primary <widget-name>]\n";
         return 1;
     }
 
@@ -105,13 +107,20 @@ int main(int argc, char** argv)
     {
         bool light = DESIGNERUI_DEFAULT_LIGHT;
         std::string primary;
+        std::string themePath;
+        std::string variant;
         for (int i = 3; i < argc; ++i)
         {
             const std::string_view arg(argv[i]);
             if (arg == "--light") light = true;
             else if (arg == "--primary" && i + 1 < argc) primary = argv[++i];
+            else if (arg == "--theme" && i + 1 < argc) themePath = argv[++i];
+            else if (arg == "--variant" && i + 1 < argc) variant = argv[++i];
             else throw std::invalid_argument("Unknown or incomplete preview option: " + std::string(arg));
         }
+        if (!variant.empty() && variant != "light" && variant != "dark")
+            throw std::invalid_argument("Theme variant must be 'light' or 'dark'");
+        if (!variant.empty()) light = variant == "light";
         auto form = ui::loadQt5Form(argv[2]);
         auto imageOptions = vsg::Options::create();
 #ifdef DESIGNERUI_HAS_VSGXCHANGE
@@ -119,6 +128,20 @@ int main(int argc, char** argv)
 #endif
         auto imageTextures = ui::ImageTextures::create(form, imageOptions);
         ui::Theme theme = light ? ui::Theme::light() : ui::Theme::dark();
+        if (!themePath.empty())
+        {
+            std::ifstream input(themePath);
+            if (!input) throw std::runtime_error("Could not open theme file: " + themePath);
+            const std::string css((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+            const auto parsed = ui::parseThemeCss(css);
+            for (const auto& diagnostic : parsed.diagnostics)
+                std::cerr << themePath << ':' << diagnostic.line << ": " << diagnostic.message << '\n';
+            if (!parsed.ok()) throw std::runtime_error("Theme file contains errors: " + themePath);
+            const auto selectedVariant = variant.empty() ? (light ? "light" : "dark") : variant;
+            const auto selected = parsed.variants.find(selectedVariant);
+            if (selected == parsed.variants.end()) throw std::runtime_error("Theme does not define variant: " + selectedVariant);
+            theme = selected->second;
+        }
         if (const auto palette = form.find("widgetPalette"))
         {
             ui::StyleOverride style;

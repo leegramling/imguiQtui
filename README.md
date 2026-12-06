@@ -99,6 +99,16 @@ Optional preview flags select a light theme or style a named widget as the prima
 
 Applications can also start from `ui::Theme::light()` or `ui::Theme::dark()`. Each built-in theme exposes semantic palette roles for window and surface backgrounds, text, muted text, borders, accent, selection, hover, active, and disabled states. Widget styles resolve in this order: theme defaults, widget type, style classes in the order attached, then the individual widget override. Unknown classes have no effect. Checked buttons use the selected role, while disabled widgets use their disabled foreground and surface colors.
 
+Theme files use a constrained CSS-like syntax, not browser CSS or Qt QSS. The core API is `ui::parseThemeCss(source)` and `ui::serializeThemeCss(variants)`. The preview can load a theme file and select its light or dark variant:
+
+```sh
+./build/imguiUi --ui assets/forms/properties.ui --theme themes/example.css --variant dark
+```
+
+Theme files support `:root` and `:root[theme="light|dark"]` semantic color variables, widget type selectors such as `button` and `text-input`, and `.class` selectors. Supported style declarations are `color`, `background-color`, `border-color`, `border-width`, `border-radius`, `padding`, and `--selected`; colors use `#RRGGBB` and measurements use nonnegative pixel values up to 128. Unknown selectors, declarations, and invalid values produce line-numbered diagnostics.
+
+See the [theme format guide](docs/themes.md) for supported roles, selectors, declarations, C++ usage, and serialization behavior.
+
 The preview registers example callbacks: button clicks print a `Clicked:` line, text edits print `Changed:`, checkbox changes are reported, and the properties form's Apply and Reset buttons demonstrate application-side behavior. Applications can use the `designerui_core`, `designerui_qt5_importer`, and `designerui_imgui` CMake targets in a parent CMake build. Load forms through `ui::loadQt5Form` or `ui::importQt5Form`, then use `ui::FormController` to bind named widgets to capturing C++ lambdas and dispatch callbacks deterministically. See [the application binding guide](docs/integration.md#application-bindings) and run `./build/form_binding_example assets/forms/properties.ui` for a headless example.
 
 To preview the QMainWindow menu and status bar sample, run `./build/imguiUi --ui assets/forms/main_window.ui`. Menu actions print their QAction object names to the terminal; Open and About replace the status message, Exit clears it, and disabled actions do not dispatch.

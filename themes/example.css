@@ -1,0 +1,37 @@
+:root[theme="light"] {
+  --window-background: #f5f7fb;
+  --surface-background: #ffffff;
+  --text: #192238;
+  --muted-text: #596579;
+  --border: #8f9bad;
+  --accent: #285cba;
+  --selection: #d6e3fb;
+  --hover: #e9eef7;
+  --active: #c4d5f1;
+  --disabled-text: #7d8796;
+  --disabled-surface: #e6e9ee;
+}
+
+:root[theme="dark"] {
+  --window-background: #101319;
+  --surface-background: #171c26;
+  --text: #e6eaf2;
+  --muted-text: #9ea9bb;
+  --border: #3d485a;
+  --accent: #5789e6;
+  --selection: #2e4771;
+  --hover: #292f3c;
+  --active: #384a68;
+  --disabled-text: #6d7685;
+  --disabled-surface: #1c222d;
+}
+
+button {
+  border-width: 1px;
+  border-radius: 4px;
+}
+
+.primary {
+  background-color: #285cba;
+  color: #ffffff;
+}

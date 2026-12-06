@@ -1299,7 +1299,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T32a — Add semantic palettes and complete widget states
 
-**Status:** IN PROGRESS
+**Status:** PASS
 **Depends on:** T25
 
 **Goal:** Add named light and dark palettes with semantic color roles, checked/selected and disabled appearances, and documented theme precedence.
@@ -1308,13 +1308,13 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Headless semantic role, palette, precedence and state tests; backend scoped-style restoration tests; manual light/dark comparison across text, buttons, inputs, checkboxes and sliders.
 
-**Completion answer:** PENDING
+**Completion answer:** Built-in light and dark palettes now provide semantic roles for surfaces, text, borders, selection, hover, active, and disabled states. Widget styles preserve palette → type → ordered classes → widget override precedence. The user confirmed both themes work and verified the improved light border contrast.
 
 ---
 
 ## T32b — Load and save constrained CSS themes
 
-**Status:** NOT STARTED
+**Status:** IN PROGRESS
 **Depends on:** T32a
 
 **Goal:** Let applications load and save reusable themes using a documented CSS-like subset with Bootstrap-style custom properties.
@@ -1323,6 +1323,8 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Headless parser, diagnostics, validation, precedence and serialization round-trip tests for multiple variants; preview-selectable variants and manual visual checks.
 
-**Completion answer:** PENDING
+**Progress:** Added the constrained parser/serializer API with built-in light/dark variants, semantic root variables, widget-type and class selectors, supported visual declarations, range/color validation, and line-numbered diagnostics. The preview accepts `--theme` and `--variant`; added an example theme, usage documentation, a class diagram update, and parser round-trip/diagnostic tests. The project builds and the focused theme tests pass (2/2). Manual preview verification remains pending.
+
+**Completion answer:** PENDING — needs a manual run using `themes/example.css` in both variants and confirmation that `.primary` styling and built-in widgets render as expected.
 
 ---
