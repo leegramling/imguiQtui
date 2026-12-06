@@ -238,5 +238,22 @@ int main(int argc, char** argv)
         const std::string message = error.what();
         if (message.find("root_geometry_invalid.ui") == std::string::npos || message.find("widget root: property geometry") == std::string::npos) return 53;
     }
+    const auto nestedContainer = ui::importQt5Form(dir + "nested_container.ui");
+    const auto& nestedForm = nestedContainer.form;
+    const auto outer = nestedForm.find("outer"), panel = nestedForm.find("panel"), inner = nestedForm.find("inner");
+    const auto disabledInput = nestedForm.find("disabledInput"), enabledInput = nestedForm.find("enabledInput");
+    if (!nestedContainer.diagnostics.empty() || !outer || !panel || !inner || !disabledInput || !enabledInput) return 54;
+    if (std::get<ui::VerticalLayout>(nestedForm.widget(*outer).value).children != std::vector<ui::WidgetId>{*panel, *enabledInput} ||
+        std::get<ui::Container>(nestedForm.widget(*panel).value).children != std::vector<ui::WidgetId>{*inner} ||
+        std::get<ui::HorizontalLayout>(nestedForm.widget(*inner).value).children != std::vector<ui::WidgetId>{*disabledInput} ||
+        nestedForm.isEnabled(*disabledInput) || !nestedForm.isEnabled(*enabledInput) ||
+        nestedForm.widget(*panel).sizing.horizontal.minimum != 30) return 55;
+    try { ui::loadQt5Form(dir + "nested_container_invalid.ui"); return 56; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("nested_container_invalid.ui") == std::string::npos ||
+            message.find("widget panel: expected at most one child") == std::string::npos) return 57;
+    }
     return 0;
 }

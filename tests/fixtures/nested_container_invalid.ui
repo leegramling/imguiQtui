@@ -1,0 +1,3 @@
+<ui version="4.0"><widget class="QWidget" name="root"><widget class="QWidget" name="panel">
+ <widget class="QLineEdit" name="a"/><widget class="QLineEdit" name="b"/>
+ </widget></widget></ui>

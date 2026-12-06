@@ -1024,16 +1024,42 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T22d — Support nested QWidget containers
+## T22d1 — Import nested QWidget containers
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T22c
 
-**Goal:** Import, arrange and render supported nested QWidget containers, including inherited enabled state.
+**Goal:** Import supported nested QWidget containers and their child layout or widget.
 
-**Notes:** This closes an existing PLAN.md MVP requirement; split into independently testable model/import, layout and rendering steps before implementation. Preserve structural diagnostics for unsupported containers and properties.
+**Notes:** Reuse the existing container model and enabled-state propagation. Layout and rendering are separate steps; preserve structural diagnostics.
 
-**Completion tests:** Headless tests for nested containers, layout order and disabled-parent propagation; manual preview comparison with a nested container.
+**Completion tests:** Headless tests for nested containers, layout order, disabled-parent propagation and malformed/unsupported content.
+
+**Completion answer:** Imported nested QWidget containers with one optional child widget or layout, enabled state, size bounds and size policies; unknown semantic properties produce warnings. Tests verify child order, disabled-parent propagation, sizing and malformed multiple children. Changed `src/importers/qt5/Import.cpp`, `examples/preview/main.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/nested_container.ui`, `tests/fixtures/nested_container_invalid.ui`, `docs/compatibility.md`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (10/10 preview and 8/8 headless tests). The preview rejects nested containers with a clear message until T22d3. Was the smallest step taken to complete the goal? Yes: import is isolated from layout and rendering. Remaining: T22d2 arranges nested containers.
+
+---
+
+## T22d2 — Arrange nested QWidget containers
+
+**Status:** NOT STARTED
+**Depends on:** T22d1
+
+**Goal:** Measure and arrange nested QWidget containers using their supported child layout.
+
+**Completion tests:** Headless nested-container geometry, size constraints, clipping and resize tests.
+
+**Completion answer:** PENDING
+
+---
+
+## T22d3 — Render nested QWidget containers
+
+**Status:** NOT STARTED
+**Depends on:** T22d2
+
+**Goal:** Draw nested QWidget containers with inherited enabled state.
+
+**Completion tests:** Manual Qt Designer comparison and disabled-parent interaction check.
 
 **Completion answer:** PENDING
 
@@ -1042,7 +1068,7 @@ If a task contains more than one independently testable change, split it before 
 ## T23 — Compare Qt5 Designer and VSG/ImGui previews
 
 **Status:** PARTIAL
-**Depends on:** T22c,T22d
+**Depends on:** T22c,T22d3
 
 **Goal:** Compare Qt5 Designer and VSG/ImGui previews.
 
@@ -1060,7 +1086,7 @@ If a task contains more than one independently testable change, split it before 
 - Actual files changed: `docs/comparison/README.md`, `assets/forms/properties.ui`, `examples/preview/main.cpp`, `tests/properties_form_test.cpp`, `task.md`; the user-supplied screenshots remain in the repository root.
 - Questions resolved / decisions / blockers: The original Qt form expanded the title item; the user preferred compact placement. The spacer expresses that preference in the shared UI. Actual content bounds, DPI/scaling, Qt desktop style, updated screenshots and a second-size comparison remain unknown. A prior display capture failed with X get_image error 8.
 - Was the smallest step taken to complete the goal? Yes; the fixture and preview padding changes directly address the observed discrepancies without changing the general layout solver.
-- Remaining work: Capture the revised form at a second requested size, record actual content dimensions and environment, measure margins/gaps, compare the checklist, and repeat interactions. Complete T22d first; unresolved required deviations block PASS.
+- Remaining work: Capture the revised form at a second requested size, record actual content dimensions and environment, measure margins/gaps, compare the checklist, and repeat interactions. Complete T22d3 first; unresolved required deviations block PASS.
 
 ---
 

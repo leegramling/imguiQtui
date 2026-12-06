@@ -243,6 +243,58 @@ namespace
     }
 
     ui::WidgetId addLayout(ui::Form& form, ui::WidgetId parent, const XMLElement& layout, const std::string& file, int defaultMargin, int defaultSpacing,
+                           std::vector<ui::ImportDiagnostic>& diagnostics);
+
+    ui::WidgetId addContainerWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file,
+                                    int defaultMargin, int defaultSpacing, std::vector<ui::ImportDiagnostic>& diagnostics)
+    {
+        const char* name = element.Attribute("name");
+        if (!name || !*name) fail(file, "unnamed QWidget container");
+        ui::WidgetSizing sizing;
+        bool enabled = true, seenEnabled = false, seenMin = false, seenMax = false, seenPolicy = false;
+        const XMLElement* child = nullptr;
+        for (auto* entry = element.FirstChildElement(); entry; entry = entry->NextSiblingElement())
+        {
+            if (is(entry->Name(), "property"))
+            {
+                const char* property = entry->Attribute("name");
+                const std::string context = std::string("widget ") + name + ": property " + (property ? property : "<unnamed>");
+                if (sizeBoundProperty(*entry, sizing, seenMin, seenMax, file, context)) continue;
+                if (sizePolicyProperty(*entry, sizing, seenPolicy, file, context)) continue;
+                if (is(property, "enabled"))
+                {
+                    if (seenEnabled) fail(file, context + ": duplicate property");
+                    enabled = booleanProperty(*entry, file, context);
+                    seenEnabled = true;
+                }
+                else if (property) warn(diagnostics, file, name, property);
+                else fail(file, context + ": missing name");
+            }
+            else
+            {
+                if (child) fail(file, std::string("widget ") + name + ": expected at most one child widget or layout");
+                child = entry;
+            }
+        }
+        ui::WidgetId id;
+        try
+        {
+            id = form.addContainer(parent, name);
+            form.setEnabled(id, enabled);
+            form.setSizing(id, sizing);
+        }
+        catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
+        if (child)
+        {
+            if (is(child->Name(), "layout")) addLayout(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics);
+            else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QWidget"))
+                addContainerWidget(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics);
+            else addTextWidget(form, id, *child, file, diagnostics);
+        }
+        return id;
+    }
+
+    ui::WidgetId addLayout(ui::Form& form, ui::WidgetId parent, const XMLElement& layout, const std::string& file, int defaultMargin, int defaultSpacing,
                            std::vector<ui::ImportDiagnostic>& diagnostics)
     {
         const bool vertical = is(layout.Attribute("class"), "QVBoxLayout");
@@ -288,6 +340,8 @@ namespace
                 fail(file, context + ": unsupported item attribute " + attr->Name());
             if (is(child->Name(), "layout")) items.push_back(addLayout(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics));
             else if (is(child->Name(), "spacer")) items.push_back(addSpacer(form, id, *child, file, diagnostics));
+            else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QWidget"))
+                items.push_back(addContainerWidget(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics));
             else items.push_back(addTextWidget(form, id, *child, file, diagnostics));
         }
         if (const char* stretch = layout.Attribute("stretch"))
@@ -415,6 +469,8 @@ namespace ui
         catch (const std::invalid_argument& error) { fail(filename, std::string("widget ") + root->Attribute("name") + ": " + error.what()); }
         if (!child) fail(filename, "root must contain one widget or layout");
         if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
+        else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QWidget"))
+            addContainerWidget(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
         else addTextWidget(form, form.root(), *child, filename, diagnostics);
         return {std::move(form), std::move(diagnostics)};
     }

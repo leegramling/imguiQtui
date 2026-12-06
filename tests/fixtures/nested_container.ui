@@ -1,0 +1,11 @@
+<ui version="4.0"><class>NestedContainer</class><widget class="QWidget" name="root">
+ <layout class="QVBoxLayout" name="outer">
+  <item><widget class="QWidget" name="panel">
+   <property name="enabled"><bool>false</bool></property>
+   <property name="minimumSize"><size><width>30</width><height>20</height></size></property>
+   <layout class="QHBoxLayout" name="inner">
+    <item><widget class="QLineEdit" name="disabledInput"><property name="text"><string>Disabled</string></property></widget></item>
+   </layout>
+  </widget></item>
+  <item><widget class="QLineEdit" name="enabledInput"><property name="text"><string>Enabled</string></property></widget></item>
+ </layout></widget></ui>

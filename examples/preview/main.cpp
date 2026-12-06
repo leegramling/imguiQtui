@@ -21,6 +21,8 @@ namespace
     void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits, ui::CheckboxEvents& toggles, ui::WidgetId id)
     {
         const auto& widget = form.widget(id);
+        if (id != form.root() && std::holds_alternative<ui::Container>(widget.value))
+            throw std::runtime_error("Rendering nested QWidget containers is not supported yet (see T22d3).");
         if (std::holds_alternative<ui::Checkbox>(widget.value))
         {
             const auto name = widget.name;
