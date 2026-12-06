@@ -26,4 +26,24 @@ namespace ui
         std::vector<WidgetId> pending_;
         bool dispatching_ = false;
     };
+
+    // User edits update the form immediately; notifications are deferred.
+    // The form and callback captures must outlive this queue and any dispatch.
+    class TextEvents
+    {
+    public:
+        explicit TextEvents(Form& form) : form_(form) {}
+        void onChanged(std::string_view name, std::function<void(const std::string&)> callback);
+        void removeChanged(std::string_view name);
+        void userEdit(WidgetId id, std::string value);
+        void dispatch();
+
+    private:
+        struct Change { WidgetId id; std::string value; };
+        WidgetId inputId(std::string_view name) const;
+        Form& form_;
+        std::unordered_map<WidgetId, std::function<void(const std::string&)>> callbacks_;
+        std::vector<Change> pending_;
+        bool dispatching_ = false;
+    };
 }

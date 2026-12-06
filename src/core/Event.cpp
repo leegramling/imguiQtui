@@ -58,4 +58,61 @@ namespace ui
         }
         dispatching_ = false;
     }
+
+    WidgetId TextEvents::inputId(std::string_view name) const
+    {
+        const auto id = form_.find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        if (!std::holds_alternative<TextInput>(form_.widget(*id).value))
+            throw std::invalid_argument("widget is not a text input: " + std::string(name));
+        return *id;
+    }
+
+    void TextEvents::onChanged(std::string_view name, std::function<void(const std::string&)> callback)
+    {
+        const auto id = inputId(name);
+        if (!callback) throw std::invalid_argument("text callback is empty");
+        callbacks_.insert_or_assign(id, std::move(callback));
+    }
+
+    void TextEvents::removeChanged(std::string_view name)
+    {
+        callbacks_.erase(inputId(name));
+    }
+
+    void TextEvents::userEdit(WidgetId id, std::string value)
+    {
+        const auto& widget = form_.widget(id);
+        const auto* input = std::get_if<TextInput>(&widget.value);
+        if (!input) throw std::invalid_argument("widget is not a text input");
+        if (input->text == value) return;
+        pending_.push_back({id, value});
+        form_.setText(widget.name, std::move(value));
+    }
+
+    void TextEvents::dispatch()
+    {
+        if (dispatching_) return;
+        dispatching_ = true;
+        std::vector<Change> current;
+        current.swap(pending_);
+        try
+        {
+            for (const auto& change : current)
+            {
+                const auto it = callbacks_.find(change.id);
+                if (it != callbacks_.end())
+                {
+                    auto callback = it->second;
+                    callback(change.value);
+                }
+            }
+        }
+        catch (...)
+        {
+            dispatching_ = false;
+            throw;
+        }
+        dispatching_ = false;
+    }
 }

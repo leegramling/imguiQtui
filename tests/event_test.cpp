@@ -36,5 +36,32 @@ int main()
     events.queueClick(button);
     events.dispatch();
     if (calls != 3) return 9;
+    const auto input = form.addTextInput(form.root(), "name", "initial");
+    ui::TextEvents textEvents(form);
+    std::vector<std::string> changes;
+    textEvents.onChanged("name", [&](const std::string& value) {
+        changes.push_back(value);
+        if (value == "first") { textEvents.userEdit(input, "second"); textEvents.dispatch(); }
+    });
+    form.setText("name", "programmatic");
+    textEvents.dispatch();
+    if (!changes.empty()) return 10;
+    textEvents.userEdit(input, "programmatic");
+    textEvents.userEdit(input, "first");
+    if (!changes.empty() || form.getText("name") != "first") return 11;
+    textEvents.dispatch();
+    if (changes != std::vector<std::string>{"first"} || form.getText("name") != "second") return 12;
+    textEvents.dispatch();
+    if (changes != std::vector<std::string>{"first", "second"}) return 13;
+    textEvents.userEdit(input, "third");
+    textEvents.removeChanged("name");
+    textEvents.dispatch();
+    if (changes.size() != 2) return 14;
+    try { textEvents.onChanged("missing", [](const std::string&) {}); return 15; }
+    catch (const std::invalid_argument&) {}
+    try { textEvents.onChanged("apply", [](const std::string&) {}); return 16; }
+    catch (const std::invalid_argument&) {}
+    try { textEvents.userEdit(button, "bad"); return 17; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

@@ -573,7 +573,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T14c — Add deferred text-change callbacks
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T14a
 
 **Goal:** Queue typed text change events and dispatch them after traversal.
@@ -582,7 +582,7 @@ If a task contains more than one independently testable change, split it before 
 
 **Completion tests:** Test changed and unchanged values, registration type checks, deferred dispatch and unregister.
 
-**Completion answer:** PENDING
+**Completion answer:** Added typed deferred text-change notifications, including unchanged-value suppression, name/type checks, unregister and callback-induced event deferral. Programmatic `setText` remains silent. Changed `include/ui/Event.hpp`, `src/core/Event.cpp`, `tests/event_test.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). Was the smallest step taken to complete the goal? Yes: the queue is tested headlessly without rendering. Remaining: T14d connects ImGui editing.
 
 ---
 
