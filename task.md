@@ -1430,3 +1430,127 @@ These tasks extend the project after the existing MVP comparison and clean-build
 **Completion answer:** `uiToBuilder` generates deterministic C++ construction code for the supported `FormBuilder` subset. The generated properties form compiles and runs without linking the Qt importer and matches the imported form's normalized model. Unsupported features return diagnostics; application callbacks remain registered separately through the existing `FormController` API. All CTest checks pass (25/25).
 
 ---
+
+# Builder parity expansion
+
+The core `Form` model and Qt importer support more controls than the first `FormBuilder` MVP. Extend the fluent API a small widget family at a time, compare each code-built fixture with its imported `.ui` counterpart, and keep the importer and callback APIs unchanged.
+
+## T39 — Add common builder configuration and style modifiers
+
+**Status:** NOT STARTED
+**Depends on:** T35
+
+**Goal:** Configure enabled state, sizing constraints, style classes, and per-widget overrides while building forms.
+
+**Notes:** Keep styles in the existing `Form` model and resolve them through the existing `Theme`; do not add a second style system. Preserve min/max sizes, size policies, stretch, and palette → type → ordered class → widget override precedence.
+
+**Completion tests:** Headless tests build and configure a widget, check resolved style and sizing, and compare the configuration with an equivalent imported fixture.
+
+**Completion answer:** PENDING
+
+---
+
+## T40 — Add nested QWidget containers to the builder
+
+**Status:** NOT STARTED
+**Depends on:** T39
+
+**Goal:** Compose nested containers with child layouts and widgets using the builder.
+
+**Notes:** Create the existing `Container` model nodes; keep object names and parent relationships stable. Do not change the importer.
+
+**Completion tests:** Build the nested-container fixture in C++, compare normalized forms with `.ui` import, and run existing container importer tests.
+
+**Completion answer:** PENDING
+
+---
+
+## T41 — Add QComboBox construction to the builder
+
+**Status:** NOT STARTED
+**Depends on:** T39
+
+**Goal:** Build combo boxes with ordered items, current index, and enabled/sizing configuration.
+
+**Notes:** Match the existing model and importer behavior, including the empty-items case and valid selected-index rules.
+
+**Completion tests:** Build the combo-box fixture in C++, compare it with its imported model, and verify existing typed change callbacks work unchanged.
+
+**Completion answer:** PENDING
+
+---
+
+## T42 — Add spin boxes to the builder
+
+**Status:** NOT STARTED
+**Depends on:** T39
+
+**Goal:** Build integer and floating-point spin boxes with range, initial value, step, and decimal precision.
+
+**Notes:** Preserve current validation, clamping, and separate typed accessors/callbacks. Keep the API on the existing `Form` model.
+
+**Completion tests:** Build the spin-box fixture in C++, compare both control types with importer output, and verify existing typed callbacks.
+
+**Completion answer:** PENDING
+
+---
+
+## T43 — Add sliders to the builder
+
+**Status:** NOT STARTED
+**Depends on:** T39
+
+**Goal:** Build horizontal and vertical sliders with range, value, step, and sizing configuration.
+
+**Notes:** Preserve the existing `Slider` model and event behavior.
+
+**Completion tests:** Build the slider fixture in C++, compare orientation/range/value with `.ui` import, and verify the existing typed change callback.
+
+**Completion answer:** PENDING
+
+---
+
+## T44 — Add icon and checkable button options to the builder
+
+**Status:** NOT STARTED
+**Depends on:** T39
+
+**Goal:** Construct buttons with local icons, content placement, and persistent checked state.
+
+**Notes:** Support the existing QPushButton/QToolButton model fields and image-path ownership. Keep programmatic setters silent and preserve current click/toggle callback signatures.
+
+**Completion tests:** Build the button icon and button mode fixtures in C++, compare imported model values, and verify existing icon rendering and toggle behavior tests.
+
+**Completion answer:** PENDING
+
+---
+
+## T45 — Add menus and status bars to the builder
+
+**Status:** NOT STARTED
+**Depends on:** T39
+
+**Goal:** Build menu bars, ordered menus/actions/separators, and optional status bars for the existing form model.
+
+**Notes:** Preserve object-name bindings, disabled actions, status-message APIs, and the current FormController lambda pattern.
+
+**Completion tests:** Build the main-window fixture in C++, compare normalized structure with `.ui` import, and verify named menu callbacks and status updates.
+
+**Completion answer:** PENDING
+
+---
+
+## T46 — Extend `.ui` export and C++ generation to builder parity
+
+**Status:** NOT STARTED
+**Depends on:** T40,T41,T42,T43,T44,T45
+
+**Goal:** Export and generate builder code for the widget families added in T39–T45.
+
+**Notes:** Keep import unchanged. Unsupported Qt features outside the core model continue to produce explicit diagnostics. Generated application callbacks remain separate.
+
+**Completion tests:** Round-trip representative forms with `uic`, re-import and compare normalized models, compile generated C++ against `designerui_core` only, and run the existing importer/rendering regression suite.
+
+**Completion answer:** PENDING
+
+---

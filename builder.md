@@ -36,6 +36,8 @@ Add a small typed C++ builder that produces an ordinary `ui::Form`. It should be
 
 The project constraint is that this is an additional construction path over the existing core. The Qt `.ui` importer continues to construct the same model and stays optional; builder work must not change its API or behavior. C++ callbacks also keep using the current `FormController` registration and lambda signatures.
 
+Because the builder returns the ordinary `ui::Form`, the same `Theme` is applied by the renderer. Current per-widget style classes and overrides can be assigned after `build()` through `Form`; fluent style modifiers are a planned builder enhancement.
+
 A possible shape is:
 
 ```cpp
