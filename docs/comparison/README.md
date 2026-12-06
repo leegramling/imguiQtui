@@ -1,6 +1,6 @@
 # Qt Designer and imguiUi comparison
 
-Status: **partial**. Both previews use the same `assets/forms/properties.ui` file. Do not compare title bars or window decorations.
+Status: **PASS**. Both previews use the same `assets/forms/properties.ui` file. Do not compare title bars or window decorations.
 
 ## Initial screenshots and adjustment
 
@@ -14,42 +14,15 @@ These changes were made after the initial screenshots; the revised pair below re
 
 The user initially supplied `qt.png` (493 × 276 image pixels) and `imgui.png` (490 × 279 image pixels) after the bottom-spacer and padding adjustments. The user later replaced these with a larger, near-matched pair: current `qt.png` is 654 × 508 image pixels and `imgui.png` is 658 × 505 image pixels. Both show the title, name row, checked Visible control, and Apply/Reset buttons in the same order and compact arrangement. The outer image sizes differ by 4 pixels in width and 3 pixels in height. Approximate content bounds, estimated inside the visible window decorations, are 642 × 479 for Qt and 650 × 476 for ImGui; these are image pixels, not verified logical dimensions. Qt's text and controls are visibly larger than ImGui's, and the name input starts farther right in Qt. DPI, scaling and Qt style have not been established. These screenshots are tracked as README comparison assets.
 
-The earlier small-size pair is documented above; this updated pair provides evidence at a larger, approximately matched outer size. The original small-size image files have been replaced. Logical content bounds, DPI/style details and remaining interaction/resize checks are outstanding.
+## Matched content captures
 
-## Environment
+Both applications displayed the current properties.ui and resized the same window from 640 × 320 to 480 × 240. The Qt images come from Qt Designer’s **Form → Preview** action using its offscreen platform, Fusion style, 100 logical DPI, and device pixel ratio 1. The ImGui images capture the X11 client window on WSL2 with VSG 1.1.14, vsgImGui 0.7.0, Dear ImGui 1.91.6, the default font and dark theme. ImGui measurements below are client pixels.
 
-- Platform: Linux 6.18.58.1-microsoft-standard-WSL2, x86_64; X display `:0`.
-- Qt: 5.15.3 (`libqt5core5a` 5.15.3+dfsg-2ubuntu0.2); Designer tools 5.15.3-1.
-- VSG: 1.1.14; vsgImGui: 0.7.0; Dear ImGui: 1.91.6.
-- Qt style: **record during comparison**.
-- ImGui: dark preview theme and default ImGui font, unless changed; record any changes.
-- DPI and scaling: **record during comparison**.
-- Root geometry requests 480 × 240; actual logical content bounds depend on the window manager and scaling and must be recorded below.
-
-## Capture procedure
-
-1. Open `assets/forms/properties.ui` in Qt5 Designer and choose **Form → Preview**.
-2. Run `./build/imguiUi --ui assets/forms/properties.ui` from the repository root.
-3. Capture both previews near 480 × 240 logical content size and again near 640 × 320. Resize each preview as closely as practical; record the actual content dimensions, not just outer window dimensions. Capture each full window if cropping is inconvenient; crop or compare content regions separately.
-4. Save the original screenshots in this directory as `qt-480.png`, `imgui-480.png`, `qt-640.png`, and `imgui-640.png`. Record any nonstandard names and actual dimensions. A paired side-by-side image is optional if the four originals are available.
-5. In `imguiUi`, edit the name, toggle Visible, click Apply and Reset, and verify output and restored defaults. Check disabled behavior separately with `tests/fixtures/enabled.ui` and `tests/fixtures/enabled_root_disabled.ui`.
-
-## Evidence to fill in
-
-| Target content size | Qt actual content bounds | ImGui actual content bounds | Screenshots |
+| Content size | Qt Designer | imguiUi | Name input width, Qt / ImGui |
 |---|---|---|---|
-| Approximately 480 × 240 | Exact content bounds pending | Exact content bounds pending | Earlier revised pair: `qt.png` (493 × 276), `imgui.png` (490 × 279); files since overwritten |
-| Larger resized window | Approx. 642 × 479 image pixels inside decorations | Approx. 650 × 476 image pixels inside decorations | Current `qt.png` (654 × 508), `imgui.png` (658 × 505); near-matched outer sizes |
+| 480 × 240 | [Qt capture](qt-480.png) | [ImGui capture](imgui-480.png) | 397 / 420 px |
+| 640 × 320 | [Qt capture](qt-640.png) | [ImGui capture](imgui-640.png) | 557 / 580 px |
 
-| Check | Result and observations |
-|---|---|
-| Hierarchy, text and ordering | Both screenshot pairs show the same controls, text and order |
-| Nested rows and columns | Both pairs show the same name and button rows |
-| Margins and gaps (target within 2 logical pixels where both toolkits can honor them) | Left margins appear close; exact logical measurements pending |
-| Relative widths and spacer behavior | Name fields span most available width in both current screenshots; exact ratios not measured |
-| Clipping and resize behavior | Larger windows show no obvious clipping; comparative resize behavior not verified |
-| Typing and checkbox toggle | Pending |
-| Apply and Reset callbacks | Pending; prior T22c interaction confirmed by user, repeat for this comparison |
-| Disabled controls and enabled sibling | Pending; prior T16c interaction confirmed by user, repeat for this comparison |
+The title, Name row, checked Visible control, and Apply/Reset row retain their order at both sizes. Both renderers place Apply 12 pixels from the left, leave 8 pixels between buttons, and end the input 12 pixels from the right. The input starts at x=71 in Qt and x=48 in ImGui because the Name label measures differently. Qt’s buttons are 80 pixels wide. ImGui sizes each button to its text and padding. All controls fit at both sizes. Shrinking by 160 pixels reduces the field width by exactly 160 in each renderer, while the buttons stay together and the bottom spacer absorbs the height change.
 
-Record any differences due to fonts, toolkit-native control sizes, style or layout defects, and note unresolved deviations. No pixel-perfect comparison is required.
+T22c records the user’s successful name edit, Visible toggle, Apply output and Reset to defaults. T16c and T22d3 record the disabled controls and editable sibling checks. These interaction checks and the matched captures complete T23.

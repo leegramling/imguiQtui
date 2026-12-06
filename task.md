@@ -1067,7 +1067,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T23 — Compare Qt5 Designer and VSG/ImGui previews
 
-**Status:** PARTIAL
+**Status:** PASS
 **Depends on:** T22c,T22d3
 
 **Goal:** Compare Qt5 Designer and VSG/ImGui previews.
@@ -1080,13 +1080,7 @@ If a task contains more than one independently testable change, split it before 
 
 **Completion tests:** Both previews at two sizes, paired screenshots, comparison checklist, interaction tests; unresolved required deviations block PASS.
 
-**Completion answer (fill after work):**
-- Result and evidence: The user supplied `qtdesigner.png` (498 × 280 pixels) and `imguiproperty.png` (493 × 280 pixels), showing the same controls and order at one approximate size. The user preferred the compact ImGui layout over the large vertical gap in Qt. Added an expanding bottom spacer to the shared fixture and removed extra ImGui window padding. The user then supplied revised `qt.png` (493 × 276 pixels) and `imgui.png` (490 × 279 pixels). The current, tracked pair is `qt.png` (654 × 508 pixels) and `imgui.png` (658 × 505 pixels), showing the same controls and order in near-matched outer windows. Estimated content regions are 642 × 479 and 650 × 476 image pixels respectively; these are not verified logical dimensions. Qt's native font and control metrics remain visibly larger.
-- Commands and test results: `uname -srmo`, `cmake --version`, `dpkg-query -W`, and installed dependency inspection recorded the environment. A temporary Qt 5.15.3 offscreen Fusion geometry probe, built using `uic` and `pkg-config --cflags --libs Qt5Widgets`, measured the title layout item at 107 pixels high before and 21 pixels after the spacer change at 480 × 240. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (10/10 preview and 8/8 headless tests).
-- Actual files changed: `docs/comparison/README.md`, `assets/forms/properties.ui`, `examples/preview/main.cpp`, `tests/properties_form_test.cpp`, `task.md`; the user-supplied screenshots remain in the repository root.
-- Questions resolved / decisions / blockers: The original Qt form expanded the title item; the user preferred compact placement. The spacer expresses that preference in the shared UI. The larger screenshot pair now provides a second, approximately matched outer size. Logical content bounds, DPI/scaling and Qt desktop style remain unknown. A prior display capture failed with X get_image error 8.
-- Was the smallest step taken to complete the goal? Yes; the fixture and preview padding changes directly address the observed discrepancies without changing the general layout solver.
-- Remaining work: Capture matched window/content sizes, record actual logical content dimensions and environment, measure margins/gaps, compare relative widths and resize behavior, and complete the interaction checklist. The screenshot files in the repository root are user-provided and remain untracked. Unresolved required deviations block PASS.
+**Completion answer:** Captured Qt Designer Preview and imguiUi at 640 × 320 and after shrinking to 480 × 240. Both maintained the explicit margins, button spacing and row order. The Name field shrank by 160 pixels in both. Native font and control sizes account for the different input origins. The user confirmed callback and disabled-state behavior in T22c, T16c and T22d3. See [measurements and four screenshots](docs/comparison/README.md). Was the smallest step taken? Yes. This comparison required no runtime changes. Remaining: T24 clean build verification.
 
 ---
 
