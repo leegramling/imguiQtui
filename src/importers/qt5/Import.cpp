@@ -106,15 +106,92 @@ namespace
         return true;
     }
 
+    ui::WidgetId addComboBox(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file,
+                             std::vector<ui::ImportDiagnostic>& diagnostics)
+    {
+        const char* name = element.Attribute("name");
+        if (!name || !*name) fail(file, "unnamed QComboBox");
+        std::vector<std::string> items;
+        ui::WidgetSizing sizing;
+        std::optional<int> currentIndex;
+        bool enabled = true, seenEnabled = false, seenIndex = false;
+        bool seenMin = false, seenMax = false, seenPolicy = false;
+        for (auto* child = element.FirstChildElement(); child; child = child->NextSiblingElement())
+        {
+            if (is(child->Name(), "item"))
+            {
+                if (child->FirstAttribute()) fail(file, std::string("combo box ") + name + ": unsupported item attribute");
+                bool seenText = false;
+                std::string text;
+                for (auto* property = child->FirstChildElement(); property; property = property->NextSiblingElement())
+                {
+                    const char* propName = property->Attribute("name");
+                    if (!is(property->Name(), "property") || !propName)
+                        fail(file, std::string("combo box ") + name + ": expected item property");
+                    if (!is(propName, "text"))
+                    {
+                        warn(diagnostics, file, name, propName);
+                        continue;
+                    }
+                    const auto* value = property->FirstChildElement();
+                    if (seenText || !value || !is(value->Name(), "string") || value->NextSiblingElement())
+                        fail(file, std::string("combo box ") + name + ": invalid or duplicate item text");
+                    text = value->GetText() ? value->GetText() : "";
+                    seenText = true;
+                }
+                if (!seenText) fail(file, std::string("combo box ") + name + ": expected item text");
+                items.push_back(std::move(text));
+                continue;
+            }
+
+            const char* propName = child->Attribute("name");
+            const std::string context = std::string("combo box ") + name + ": property " + (propName ? propName : "<unnamed>");
+            if (!is(child->Name(), "property")) fail(file, context + ": unsupported element");
+            if (propName && !is(propName, "enabled") && !is(propName, "currentIndex") &&
+                !is(propName, "minimumSize") && !is(propName, "maximumSize") && !is(propName, "sizePolicy"))
+            {
+                warn(diagnostics, file, name, propName);
+                continue;
+            }
+            const auto* value = child->FirstChildElement();
+            if (!value || value->NextSiblingElement()) fail(file, context + ": invalid value");
+            if (sizeBoundProperty(*child, sizing, seenMin, seenMax, file, context)) {}
+            else if (sizePolicyProperty(*child, sizing, seenPolicy, file, context)) {}
+            else if (is(propName, "enabled") && !seenEnabled)
+            {
+                enabled = booleanProperty(*child, file, context);
+                seenEnabled = true;
+            }
+            else if (is(propName, "currentIndex") && !seenIndex && is(value->Name(), "number"))
+            {
+                int index = 0;
+                if (value->QueryIntText(&index) != tinyxml2::XML_SUCCESS) fail(file, context + ": expected an integer");
+                currentIndex = index;
+                seenIndex = true;
+            }
+            else fail(file, context + ": unsupported, duplicate or invalid value");
+        }
+        try
+        {
+            const auto id = form.addComboBox(parent, name, std::move(items), currentIndex);
+            form.setEnabled(id, enabled);
+            form.setSizing(id, sizing);
+            return id;
+        }
+        catch (const std::exception& error) { fail(file, std::string("combo box ") + name + ": " + error.what()); }
+    }
+
     ui::WidgetId addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file,
                                std::vector<ui::ImportDiagnostic>& diagnostics)
     {
         const bool label = is(element.Attribute("class"), "QLabel");
         const bool input = is(element.Attribute("class"), "QLineEdit");
         const bool checkbox = is(element.Attribute("class"), "QCheckBox");
-        if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
+        const bool comboBox = is(element.Attribute("class"), "QComboBox");
+        if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !comboBox && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
             fail(file, std::string("unsupported or unnamed widget ") + (element.Attribute("name") ? element.Attribute("name") : "<missing name>") +
                        ": class " + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
+        if (comboBox) return addComboBox(form, parent, element, file, diagnostics);
         const char* name = element.Attribute("name");
         ui::WidgetSizing sizing;
         bool seenMin = false, seenMax = false, seenPolicy = false;

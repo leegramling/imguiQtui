@@ -1145,11 +1145,11 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ### T26.2 — Import QComboBox items and currentIndex
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T26.1
 **Goal:** Import ordered item text and the selected index, diagnosing unsupported item properties and invalid indices.
 **Completion tests:** Qt Designer fixtures and importer tests for ordering, default selection, currentIndex and diagnostics.
-**Completion answer:** PENDING
+**Completion answer:** Imported ordered QComboBox item text, optional currentIndex and enabled/sizing properties. Missing currentIndex selects item 0, while an empty list uses -1. Unsupported item properties produce structured warnings; malformed items and invalid indices produce errors. Added fixtures for explicit/default/empty selections and invalid indices. `cmake --build build --parallel 4` and `ctest --test-dir build --output-on-failure` passed (10/10). Was the smallest step taken? Yes, this step only handles XML import and diagnostics. Remaining: T26.3 rendering and selection events.
 
 ### T26.3 — Render combo box and dispatch selection events
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>ComboForm</class><widget class="QWidget" name="ComboForm">
+ <layout class="QVBoxLayout" name="column">
+  <item><widget class="QComboBox" name="mode">
+   <item><property name="text"><string>Automatic</string></property></item>
+   <item><property name="text"><string>Manual</string></property></item>
+   <item><property name="text"><string>Custom</string></property></item>
+   <property name="currentIndex"><number>2</number></property>
+  </widget></item>
+  <item><widget class="QComboBox" name="defaultMode">
+   <item><property name="text"><string>First</string></property></item>
+   <item><property name="text"><string>Second</string></property></item>
+  </widget></item>
+  <item><widget class="QComboBox" name="emptyMode"/></item>
+ </layout>
+</widget><layoutdefault spacing="0" margin="0"/></ui>

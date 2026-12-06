@@ -90,6 +90,16 @@ int main(int argc, char** argv)
         if (message.find("text_input_invalid.ui") == std::string::npos ||
             message.find("widget input: invalid text property") == std::string::npos) return 20;
     }
+    const auto combos = ui::loadQt5Form(dir + "comboboxes.ui");
+    const auto mode = combos.find("mode"), defaultMode = combos.find("defaultMode"), emptyMode = combos.find("emptyMode");
+    if (!mode || !defaultMode || !emptyMode || combos.getCurrentIndex("mode") != 2 ||
+        combos.getCurrentIndex("defaultMode") != 0 || combos.getCurrentIndex("emptyMode") != -1 ||
+        std::get<ui::ComboBox>(combos.widget(*mode).value).items != std::vector<std::string>{"Automatic", "Manual", "Custom"}) return 51;
+    try { ui::loadQt5Form(dir + "combobox_invalid.ui"); return 52; }
+    catch (const std::runtime_error& error)
+    {
+        if (std::string(error.what()).find("current index is outside its item list") == std::string::npos) return 53;
+    }
     const auto checks = ui::loadQt5Form(dir + "checkboxes.ui");
     const auto visible = checks.find("visible"), hidden = checks.find("hidden"), defaultCheck = checks.find("defaultCheck");
     if (!visible || !hidden || !defaultCheck || !checks.getChecked("visible") || checks.getChecked("hidden") ||

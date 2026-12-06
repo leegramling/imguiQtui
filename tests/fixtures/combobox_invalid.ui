@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>ComboInvalid</class><widget class="QWidget" name="ComboInvalid">
+ <layout class="QVBoxLayout" name="column"><item><widget class="QComboBox" name="mode">
+  <item><property name="text"><string>Only</string></property></item>
+  <property name="currentIndex"><number>1</number></property>
+ </widget></item></layout>
+</widget></ui>
