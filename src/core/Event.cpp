@@ -28,6 +28,23 @@ namespace ui
         callbacks_.erase(buttonId(name));
     }
 
+    void ClickEvents::onToggled(std::string_view name, std::function<void(bool)> callback)
+    {
+        const auto id = buttonId(name);
+        const auto* button = std::get_if<Button>(&form_.widget(id).value);
+        if (!button || !button->checkable) throw std::invalid_argument("widget is not a checkable button: " + std::string(name));
+        if (!callback) throw std::invalid_argument("button toggle callback is empty");
+        toggleCallbacks_.insert_or_assign(id, std::move(callback));
+    }
+
+    void ClickEvents::removeToggled(std::string_view name)
+    {
+        const auto id = buttonId(name);
+        const auto* button = std::get_if<Button>(&form_.widget(id).value);
+        if (!button || !button->checkable) throw std::invalid_argument("widget is not a checkable button: " + std::string(name));
+        toggleCallbacks_.erase(id);
+    }
+
     void ClickEvents::queueClick(WidgetId id)
     {
         const auto& value = form_.widget(id).value;
@@ -38,18 +55,30 @@ namespace ui
         pending_.push_back(id);
     }
 
+    void ClickEvents::userToggleButton(WidgetId id, bool checked)
+    {
+        const auto& widget = form_.widget(id);
+        const auto* button = std::get_if<Button>(&widget.value);
+        if (!button || !button->checkable) throw std::invalid_argument("widget is not a checkable button");
+        if (!form_.isEnabled(id) || button->checked == checked) return;
+        form_.setButtonChecked(widget.name, checked);
+        pendingToggles_.push_back({id, checked});
+    }
+
     void ClickEvents::dispatch()
     {
         if (dispatching_) return;
         dispatching_ = true;
         std::vector<WidgetId> current;
         current.swap(pending_);
-        try { dispatchBatch(current); }
+        std::vector<Toggle> toggles;
+        toggles.swap(pendingToggles_);
+        try { dispatchBatch(current, toggles); }
         catch (...) { dispatching_ = false; throw; }
         dispatching_ = false;
     }
 
-    void ClickEvents::dispatchBatch(const std::vector<WidgetId>& current)
+    void ClickEvents::dispatchBatch(const std::vector<WidgetId>& current, const std::vector<Toggle>& toggles)
     {
         for (const auto id : current)
         {
@@ -58,6 +87,15 @@ namespace ui
             {
                 auto callback = it->second;
                 callback();
+            }
+        }
+        for (const auto& change : toggles)
+        {
+            const auto it = toggleCallbacks_.find(change.id);
+            if (it != toggleCallbacks_.end())
+            {
+                auto callback = it->second;
+                callback(change.checked);
             }
         }
     }

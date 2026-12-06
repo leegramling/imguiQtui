@@ -15,20 +15,26 @@ namespace ui
     class ClickEvents
     {
     public:
-        explicit ClickEvents(const Form& form) : form_(form) {}
+        explicit ClickEvents(Form& form) : form_(form) {}
         void onClick(std::string_view name, std::function<void()> callback);
         void removeClick(std::string_view name);
+        void onToggled(std::string_view name, std::function<void(bool)> callback);
+        void removeToggled(std::string_view name);
         void queueClick(WidgetId id);
+        void userToggleButton(WidgetId id, bool checked);
         // Events queued by callbacks wait for the next dispatch; recursive dispatch is ignored.
         void dispatch();
 
     private:
         friend class FormController;
-        void dispatchBatch(const std::vector<WidgetId>& current);
+        struct Toggle { WidgetId id; bool checked; };
+        void dispatchBatch(const std::vector<WidgetId>& current, const std::vector<Toggle>& toggles);
         WidgetId buttonId(std::string_view name) const;
-        const Form& form_;
+        Form& form_;
         std::unordered_map<WidgetId, std::function<void()>> callbacks_;
+        std::unordered_map<WidgetId, std::function<void(bool)>> toggleCallbacks_;
         std::vector<WidgetId> pending_;
+        std::vector<Toggle> pendingToggles_;
         bool dispatching_ = false;
     };
 

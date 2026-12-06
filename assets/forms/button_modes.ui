@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ButtonModes</class>
+ <widget class="QWidget" name="buttonModes">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>480</width><height>120</height></rect></property>
+  <layout class="QHBoxLayout" name="buttonLayout">
+   <property name="spacing"><number>12</number></property>
+   <item><widget class="QToolButton" name="toggleToolButton">
+    <property name="text"><string>Pin</string></property>
+    <property name="icon"><iconset><normaloff>../icons/save.ppm</normaloff></iconset></property>
+    <property name="iconSize"><size><width>28</width><height>28</height></size></property>
+    <property name="toolButtonStyle"><enum>Qt::ToolButtonTextBesideIcon</enum></property>
+    <property name="checkable"><bool>true</bool></property>
+    <property name="checked"><bool>false</bool></property>
+   </widget></item>
+   <item><widget class="QToolButton" name="initiallyCheckedToolButton">
+    <property name="text"><string>Locked</string></property>
+    <property name="icon"><iconset><normaloff>../icons/save.ppm</normaloff></iconset></property>
+    <property name="checkable"><bool>true</bool></property>
+    <property name="checked"><bool>true</bool></property>
+   </widget></item>
+   <item><widget class="QPushButton" name="momentaryButton">
+    <property name="text"><string>Run once</string></property>
+   </widget></item>
+   <item><widget class="QToolButton" name="disabledToggle">
+    <property name="text"><string>Disabled</string></property>
+    <property name="checkable"><bool>true</bool></property>
+    <property name="enabled"><bool>false</bool></property>
+   </widget></item>
+  </layout>
+ </widget>
+ <buttongroups>
+  <buttongroup name="unsupportedExclusiveGroup"/>
+ </buttongroups>
+ <resources/>
+ <connections/>
+</ui>

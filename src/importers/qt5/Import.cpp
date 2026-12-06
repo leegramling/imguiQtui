@@ -588,6 +588,7 @@ namespace
         }
         const XMLElement* text = nullptr;
         bool enabled = true, seenEnabled = false, seenText = false, seenIcon = false, seenIconSize = false, seenToolButtonStyle = false;
+        bool checkable = false, checked = false, seenCheckable = false, seenChecked = false;
         std::string iconPath;
         int iconWidth = 16, iconHeight = 16;
         ui::ButtonContent content = pushButton ? ui::ButtonContent::TextAndIcon : ui::ButtonContent::IconOnly;
@@ -600,7 +601,13 @@ namespace
             { warn(diagnostics, file, name, propName); continue; }
             if (is(propName, "toolButtonStyle") && !toolButton)
             { warn(diagnostics, file, name, propName); continue; }
-            if (propName && !is(propName, "enabled") && !is(propName, "text") && !is(propName, "icon") &&
+            if (is(propName, "autoExclusive"))
+            {
+                if (booleanProperty(*property, file, context)) warn(diagnostics, file, name, "exclusive button groups");
+                continue;
+            }
+            if (propName && !is(propName, "enabled") && !is(propName, "text") && !is(propName, "checkable") &&
+                !is(propName, "checked") && !is(propName, "icon") &&
                 !is(propName, "iconSize") && !is(propName, "toolButtonStyle") && !is(propName, "minimumSize") &&
                 !is(propName, "maximumSize") && !is(propName, "sizePolicy"))
             { warn(diagnostics, file, name, propName); continue; }
@@ -634,6 +641,16 @@ namespace
                 else fail(file, context + ": unsupported tool button style");
                 seenToolButtonStyle = true;
             }
+            else if (is(propName, "checkable") && !seenCheckable)
+            {
+                checkable = booleanProperty(*property, file, context);
+                seenCheckable = true;
+            }
+            else if (is(propName, "checked") && !seenChecked)
+            {
+                checked = booleanProperty(*property, file, context);
+                seenChecked = true;
+            }
             else if (is(propName, "enabled") && !seenEnabled)
             {
                 enabled = booleanProperty(*property, file, context);
@@ -656,7 +673,7 @@ namespace
             ui::WidgetId id;
             if (label) id = form.addLabel(parent, name, value);
             else if (input) id = form.addTextInput(parent, name, value);
-            else id = form.addButton(parent, name, value, std::move(iconPath), iconWidth, iconHeight, content);
+            else id = form.addButton(parent, name, value, std::move(iconPath), iconWidth, iconHeight, content, checkable, checked);
             form.setEnabled(id, enabled);
             form.setSizing(id, sizing);
             return id;
@@ -723,6 +740,11 @@ namespace
         const XMLElement* child = nullptr;
         for (auto* entry = element.FirstChildElement(); entry; entry = entry->NextSiblingElement())
         {
+            if (is(entry->Name(), "buttongroup"))
+            {
+                warn(diagnostics, file, entry->Attribute("name") ? entry->Attribute("name") : name, "exclusive button groups");
+                continue;
+            }
             if (is(entry->Name(), "property"))
             {
                 const char* property = entry->Attribute("name");
@@ -884,6 +906,14 @@ namespace ui
                     warn(diagnostics, filename, include->Attribute("location") ? include->Attribute("location") : "resources", "Qt resource collection");
                 }
             }
+            else if (is(element->Name(), "buttongroups"))
+            {
+                for (auto* group = element->FirstChildElement(); group; group = group->NextSiblingElement())
+                {
+                    if (!is(group->Name(), "buttongroup")) fail(filename, std::string("unsupported button groups element: ") + group->Name());
+                    warn(diagnostics, filename, group->Attribute("name") ? group->Attribute("name") : "<unnamed>", "exclusive button groups");
+                }
+            }
             else if (is(element->Name(), "connections") && !element->FirstChildElement()) {}
             else if (is(element->Name(), "connections"))
             {
@@ -941,6 +971,11 @@ namespace ui
             }
             else
             {
+                if (is(element->Name(), "buttongroup"))
+                {
+                    warn(diagnostics, filename, element->Attribute("name") ? element->Attribute("name") : root->Attribute("name"), "exclusive button groups");
+                    continue;
+                }
                 if (!mainWindow)
                 {
                     if (child) fail(filename, "root must contain one widget or layout");

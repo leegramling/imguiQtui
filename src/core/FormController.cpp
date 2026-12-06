@@ -17,6 +17,7 @@ namespace ui
 
         dispatching_ = true;
         auto clickBatch = std::exchange(clicks_.pending_, {});
+        auto buttonToggleBatch = std::exchange(clicks_.pendingToggles_, {});
         auto textBatch = std::exchange(textEdits_.pending_, {});
         auto checkboxBatch = std::exchange(checkboxes_.pending_, {});
         auto comboBatch = std::exchange(comboBoxes_.pending_, {});
@@ -26,7 +27,7 @@ namespace ui
         comboBoxes_.dispatching_ = spinBoxes_.dispatching_ = sliders_.dispatching_ = true;
         try
         {
-            clicks_.dispatchBatch(clickBatch);
+            clicks_.dispatchBatch(clickBatch, buttonToggleBatch);
             textEdits_.dispatchBatch(textBatch);
             checkboxes_.dispatchBatch(checkboxBatch);
             comboBoxes_.dispatchBatch(comboBatch);

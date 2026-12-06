@@ -63,6 +63,10 @@ namespace
         {
             const auto name = widget.name;
             events.onClick(name, [name] { std::cout << "Clicked: " << name << std::endl; });
+            if (std::get<ui::Button>(widget.value).checkable)
+                events.onToggled(name, [name](bool checked) {
+                    std::cout << "Toggled: " << name << " = " << (checked ? "true" : "false") << std::endl;
+                });
         }
         else if (const auto* menuBar = std::get_if<ui::MenuBar>(&widget.value))
         {

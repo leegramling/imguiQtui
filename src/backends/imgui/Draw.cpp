@@ -99,8 +99,19 @@ namespace
 
     bool button(const ui::Button& model, ImVec2 size, const ui::Style& style, ImTextureID texture)
     {
+        const bool selected = model.checkable && model.checked;
+        if (selected)
+        {
+            ImGui::PushStyleColor(ImGuiCol_Button, color(style.active));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, color(style.active));
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, color(style.active));
+        }
         if (!texture || model.content == ui::ButtonContent::TextOnly)
-            return button(model.text.c_str(), size, style);
+        {
+            const bool clicked = button(model.text.c_str(), size, style);
+            if (selected) ImGui::PopStyleColor(3);
+            return clicked;
+        }
         FrameBorderScope border(style);
         const auto naturalSize = buttonSize(model);
         if (size.x <= 0.0f) size.x = naturalSize.width;
@@ -137,6 +148,7 @@ namespace
         if (showText)
             ImGui::GetWindowDrawList()->AddText({textX, textY}, ImGui::GetColorU32(ImGuiCol_Text), model.text.c_str());
         (void)maximum;
+        if (selected) ImGui::PopStyleColor(3);
         return clicked;
     }
 
@@ -240,7 +252,11 @@ namespace ui
                 const bool clicked = ::button(*button, {}, buttonStyle, texture);
                 ImGui::EndDisabled();
                 ImGui::PopID();
-                if (clicked) clicks.queueClick(id);
+                if (clicked)
+                {
+                    if (button->checkable) clicks.userToggleButton(id, !button->checked);
+                    clicks.queueClick(id);
+                }
                 continue;
             }
             if (const auto* input = std::get_if<TextInput>(&form.widget(id).value))
@@ -472,7 +488,11 @@ namespace ui
                 ImGui::EndDisabled();
                 ImGui::PopClipRect();
                 ImGui::PopID();
-                if (clicked) clicks.queueClick(positioned.id);
+                if (clicked)
+                {
+                    if (button->checkable) clicks.userToggleButton(positioned.id, !button->checked);
+                    clicks.queueClick(positioned.id);
+                }
                 if (changed) edits.userEdit(positioned.id, std::move(text));
                 if (toggled) toggles.userToggle(positioned.id, checked);
                 if (selectionChanged) combos.userSelect(positioned.id, selected);

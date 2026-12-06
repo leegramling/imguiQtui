@@ -32,6 +32,8 @@ namespace ui
         int iconWidth = 16;
         int iconHeight = 16;
         ButtonContent content = ButtonContent::TextAndIcon;
+        bool checkable = false;
+        bool checked = false;
     };
 
     struct MenuBar
@@ -184,7 +186,10 @@ namespace ui
         WidgetId addContainer(WidgetId parent, std::string name);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
         WidgetId addButton(WidgetId parent, std::string name, std::string text, std::string iconPath = {},
-                           int iconWidth = 16, int iconHeight = 16, ButtonContent content = ButtonContent::TextAndIcon);
+                           int iconWidth = 16, int iconHeight = 16, ButtonContent content = ButtonContent::TextAndIcon,
+                           bool checkable = false, bool checked = false);
+        bool getButtonChecked(std::string_view name) const;
+        void setButtonChecked(std::string_view name, bool checked);
         WidgetId addMenuBar(std::string name);
         WidgetId addMenu(WidgetId menuBar, std::string name, std::string text);
         WidgetId addMenuAction(WidgetId menu, std::string name, std::string text, bool enabled = true);

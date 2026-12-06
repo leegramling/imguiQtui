@@ -130,13 +130,31 @@ namespace ui
     }
 
     WidgetId Form::addButton(WidgetId parent, std::string name, std::string text, std::string iconPath,
-                             int iconWidth, int iconHeight, ButtonContent content)
+                             int iconWidth, int iconHeight, ButtonContent content, bool checkable, bool checked)
     {
         if ((!iconPath.empty() && (iconWidth <= 0 || iconHeight <= 0)) ||
             (content != ButtonContent::TextAndIcon && content != ButtonContent::IconOnly &&
-             content != ButtonContent::TextOnly && content != ButtonContent::TextUnderIcon))
-            throw std::invalid_argument("button icon size and content layout are invalid");
-        return add(parent, {std::move(name), Button{std::move(text), std::move(iconPath), iconWidth, iconHeight, content}});
+             content != ButtonContent::TextOnly && content != ButtonContent::TextUnderIcon) || (checked && !checkable))
+            throw std::invalid_argument("button icon, content layout, or checked state is invalid");
+        return add(parent, {std::move(name), Button{std::move(text), std::move(iconPath), iconWidth, iconHeight, content, checkable, checked}});
+    }
+
+    bool Form::getButtonChecked(std::string_view name) const
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        const auto* button = std::get_if<Button>(&widgets_[*id].value);
+        if (!button || !button->checkable) throw std::invalid_argument("widget is not a checkable button: " + std::string(name));
+        return button->checked;
+    }
+
+    void Form::setButtonChecked(std::string_view name, bool checked)
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        auto* button = std::get_if<Button>(&widgets_[*id].value);
+        if (!button || !button->checkable) throw std::invalid_argument("widget is not a checkable button: " + std::string(name));
+        button->checked = checked;
     }
 
     WidgetId Form::addMenuBar(std::string name)

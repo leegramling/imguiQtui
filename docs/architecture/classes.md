@@ -14,6 +14,8 @@ classDiagram
         +widget(id) Widget
         +setText(name, text)
         +setChecked(name, checked)
+        +getButtonChecked(name) bool
+        +setButtonChecked(name, checked)
         +setIntValue(name, value)
         +setDoubleValue(name, value)
         +addComboBox(parent, name, items, currentIndex) WidgetId
@@ -48,6 +50,10 @@ classDiagram
         Container
         Label
         Button
+        MenuBar
+        Menu
+        MenuAction
+        StatusBar
         TextInput
         ComboBox
         SpinBox
@@ -71,6 +77,8 @@ classDiagram
         +int iconWidth
         +int iconHeight
         +ButtonContent content
+        +bool checkable
+        +bool checked
     }
     class ButtonContent {
         <<enumeration>>
@@ -223,6 +231,8 @@ classDiagram
         -Form reference
         -callbackMap callbacks
         +onClick(name, callback)
+        +onToggled(name, callback)
+        +userToggleButton(id, checked)
         +queueClick(id)
         +dispatch()
     }

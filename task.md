@@ -1280,7 +1280,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T31 — Support checkable and persistent button modes
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T29
 
 **Goal:** Support momentary buttons and checkable buttons that stay up or down, including imported initial state and typed toggle callbacks.
@@ -1289,7 +1289,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Headless import/state/event tests plus manual checks that a checkable toolbar-style button stays down after release, toggles once per click and remains independent of momentary buttons.
 
-**Completion answer:** PENDING
+**Progress:** Added `checkable`/`checked` import and model state for QPushButton/QToolButton, silent programmatic setters, typed `onToggled` callbacks, deferred toggle notifications, and persistent checked styling. QButtonGroup and `autoExclusive` generate warnings. The project builds; button state/event tests pass (1/1), all CTest checks pass (16/16), and Qt `uic` accepts the fixture. The user confirmed toggling, persistent checked appearance, callback output, and momentary button independence.
+
+**Completion answer:** QPushButton and QToolButton now support momentary and persistent checkable modes. Initial checked state imports from Qt Designer; programmatic setters remain silent; user toggles emit typed deferred callbacks. Disabled controls do not toggle, checked styling persists after release, and unsupported exclusive groups produce warnings. The user confirmed toggle and momentary behavior.
 
 ---
 
