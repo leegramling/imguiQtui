@@ -7,6 +7,32 @@
 
 namespace ui
 {
+    class MenuBuilder
+    {
+    public:
+        WidgetId action(std::string name, std::string text, bool enabled = true);
+        WidgetId separator(std::string name);
+
+    private:
+        friend class MenuBarBuilder;
+        MenuBuilder(Form& form, WidgetId menu) : form_(form), menu_(menu) {}
+        Form& form_;
+        WidgetId menu_;
+    };
+
+    class MenuBarBuilder
+    {
+    public:
+        WidgetId menu(std::string name, std::string title,
+                      const std::function<void(MenuBuilder&)>& content);
+
+    private:
+        friend class FormBuilder;
+        MenuBarBuilder(Form& form, WidgetId menuBar) : form_(form), menuBar_(menuBar) {}
+        Form& form_;
+        WidgetId menuBar_;
+    };
+
     class LayoutBuilder
     {
     public:
@@ -51,6 +77,8 @@ namespace ui
         FormBuilder& operator=(const FormBuilder&) = delete;
 
         void initialSize(ContentSize size);
+        WidgetId menuBar(std::string name, const std::function<void(MenuBarBuilder&)>& content);
+        WidgetId statusBar(std::string name);
         FormBuilder& setRootEnabled(bool enabled);
         FormBuilder& setRootSizing(WidgetSizing sizing);
         FormBuilder& addRootStyleClass(std::string name);

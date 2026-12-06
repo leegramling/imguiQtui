@@ -5,6 +5,25 @@
 
 namespace ui
 {
+    WidgetId MenuBuilder::action(std::string name, std::string text, bool enabled)
+    {
+        return form_.addMenuAction(menu_, std::move(name), std::move(text), enabled);
+    }
+
+    WidgetId MenuBuilder::separator(std::string name)
+    {
+        return form_.addMenuSeparator(menu_, std::move(name));
+    }
+
+    WidgetId MenuBarBuilder::menu(std::string name, std::string title,
+                                  const std::function<void(MenuBuilder&)>& content)
+    {
+        const auto id = form_.addMenu(menuBar_, std::move(name), std::move(title));
+        MenuBuilder child(form_, id);
+        if (content) content(child);
+        return id;
+    }
+
     WidgetId LayoutBuilder::label(std::string name, std::string text)
     {
         return form_.addLabel(parent_, std::move(name), std::move(text));
@@ -138,6 +157,19 @@ namespace ui
     void FormBuilder::initialSize(ContentSize size)
     {
         form_.setInitialSize(size);
+    }
+
+    WidgetId FormBuilder::menuBar(std::string name, const std::function<void(MenuBarBuilder&)>& content)
+    {
+        const auto id = form_.addMenuBar(std::move(name));
+        MenuBarBuilder builder(form_, id);
+        if (content) content(builder);
+        return id;
+    }
+
+    WidgetId FormBuilder::statusBar(std::string name)
+    {
+        return form_.addStatusBar(std::move(name));
     }
 
     FormBuilder& FormBuilder::setRootEnabled(bool enabled)

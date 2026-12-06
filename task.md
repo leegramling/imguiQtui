@@ -1527,7 +1527,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 ## T45 — Add menus and status bars to the builder
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T39
 
 **Goal:** Build menu bars, ordered menus/actions/separators, and optional status bars for the existing form model.
@@ -1536,7 +1536,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 **Completion tests:** Build the main-window fixture in C++, compare normalized structure with `.ui` import, and verify named menu callbacks and status updates.
 
-**Completion answer:** PENDING
+**Completion answer:** Builder APIs now create ordered menu bars, menus, actions, separators, and status bars using existing Form methods. A name-normalized parity test handles importer menu IDs and verifies disabled actions, callback binding, and status message updates. All 32 CTest tests pass.
 
 ---
 
