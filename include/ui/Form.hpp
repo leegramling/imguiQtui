@@ -31,6 +31,12 @@ namespace ui
         std::string text;
     };
 
+    struct Checkbox
+    {
+        std::string text;
+        bool checked = false;
+    };
+
     struct Margins
     {
         int left = 0;
@@ -56,7 +62,7 @@ namespace ui
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, Button, TextInput, VerticalLayout, HorizontalLayout> value;
+        std::variant<Container, Label, Button, TextInput, Checkbox, VerticalLayout, HorizontalLayout> value;
     };
 
     class Form
@@ -74,6 +80,9 @@ namespace ui
         // References may be invalidated by adding widgets or updating this value.
         const std::string& getText(std::string_view name) const;
         void setText(std::string_view name, std::string text);
+        WidgetId addCheckbox(WidgetId parent, std::string name, std::string text, bool checked = false);
+        bool getChecked(std::string_view name) const;
+        void setChecked(std::string_view name, bool checked);
         WidgetId addVerticalLayout(WidgetId parent, std::string name, Margins margins = {}, int spacing = 0);
         WidgetId addHorizontalLayout(WidgetId parent, std::string name, Margins margins = {}, int spacing = 0);
 

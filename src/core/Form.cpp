@@ -69,6 +69,29 @@ namespace ui
         input->text = std::move(text);
     }
 
+    WidgetId Form::addCheckbox(WidgetId parent, std::string name, std::string text, bool checked)
+    {
+        return add(parent, {std::move(name), Checkbox{std::move(text), checked}});
+    }
+
+    bool Form::getChecked(std::string_view name) const
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        const auto* checkbox = std::get_if<Checkbox>(&widgets_[*id].value);
+        if (!checkbox) throw std::invalid_argument("widget is not a checkbox: " + std::string(name));
+        return checkbox->checked;
+    }
+
+    void Form::setChecked(std::string_view name, bool checked)
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        auto* checkbox = std::get_if<Checkbox>(&widgets_[*id].value);
+        if (!checkbox) throw std::invalid_argument("widget is not a checkbox: " + std::string(name));
+        checkbox->checked = checked;
+    }
+
     WidgetId Form::addVerticalLayout(WidgetId parent, std::string name, Margins margins, int spacing)
     {
         validateLayout(margins, spacing);

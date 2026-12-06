@@ -84,5 +84,17 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.setText("first", "bad"); return 21; }
     catch (const std::invalid_argument&) {}
+    const auto checked = form.addCheckbox(rowLayout, "visible", "Visible", true);
+    const auto unchecked = form.addCheckbox(rowLayout, "defaultCheck", "Default");
+    if (!form.getChecked("visible") || form.getChecked("defaultCheck") ||
+        std::get<ui::Checkbox>(form.widget(checked).value).text != "Visible" ||
+        form.find("defaultCheck") != unchecked) return 22;
+    form.setChecked("visible", false);
+    form.setChecked("defaultCheck", true);
+    if (form.getChecked("visible") || !form.getChecked("defaultCheck")) return 23;
+    try { form.getChecked("missing"); return 24; }
+    catch (const std::invalid_argument&) {}
+    try { form.setChecked("first", true); return 25; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

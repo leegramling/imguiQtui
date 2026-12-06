@@ -601,35 +601,74 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T15 — Add QCheckBox and bool callbacks
+## T15a — Add checkbox values
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T14d
 
-**Goal:** Add QCheckBox and bool callbacks.
+**Goal:** Add checkbox text and checked values with typed accessors.
 
-**Notes:** Initial checked state; typed value.
+**Notes:** Core model only; import, events and rendering follow.
 
 **Questions:** What happens on unchanged value?
 
-**Files:** `src/core/`, `src/importers/qt5/`, `src/backends/imgui/`, `tests/`
+**Files:** `include/ui/Form.hpp`, `src/core/`, `tests/`
 
-**Completion tests:** Test checked import, typed setter and change event; manual toggle once per click.
+**Completion tests:** Test initial checked state, typed setter, missing names and type errors.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added checkbox text and checked values with typed getters and setters; tests cover initial true/false values, updates, missing names and wrong types.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 5/5 tests passed in each configuration.
+- Actual files changed: `include/ui/Form.hpp`, `src/core/Form.cpp`, `tests/form_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Checkboxes default unchecked; programmatic setters update state silently, matching text setter semantics.
+- Was the smallest step taken to complete the goal? Yes; no checkbox parsing, events or rendering was added.
+- Remaining work: T15b imports QCheckBox.
+
+---
+
+## T15b — Import QCheckBox
+
+**Status:** NOT STARTED  
+**Depends on:** T15a
+
+**Goal:** Import checkbox text and initial checked state.
+
+**Completion tests:** Test checked, unchecked and malformed property input.
+
+**Completion answer:** PENDING
+
+---
+
+## T15c — Add deferred checkbox changes
+
+**Status:** NOT STARTED  
+**Depends on:** T15a
+
+**Goal:** Add typed deferred bool callbacks for user toggles.
+
+**Completion tests:** Test changed/unchanged values, type checks, unregister and deferred dispatch.
+
+**Completion answer:** PENDING
+
+---
+
+## T15d — Render and toggle QCheckBox
+
+**Status:** NOT STARTED  
+**Depends on:** T15b,T15c
+
+**Goal:** Draw imported checkboxes and dispatch user changes after traversal.
+
+**Completion tests:** Manual toggle once per click and verify callback output.
+
+**Completion answer:** PENDING
 
 ---
 
 ## T16 — Honor enabled state through ancestors
 
 **Status:** NOT STARTED  
-**Depends on:** T15
+**Depends on:** T15d
 
 **Goal:** Honor enabled state through ancestors.
 
@@ -654,7 +693,7 @@ If a task contains more than one independently testable change, split it before 
 ## T17 — Support size constraints and stretch
 
 **Status:** NOT STARTED  
-**Depends on:** T10b,T15
+**Depends on:** T10b,T15d
 
 **Goal:** Support size constraints and stretch.
 
@@ -704,7 +743,7 @@ If a task contains more than one independently testable change, split it before 
 ## T19 — Implement theme resolution
 
 **Status:** NOT STARTED  
-**Depends on:** T15
+**Depends on:** T15d
 
 **Goal:** Implement theme resolution.
 
