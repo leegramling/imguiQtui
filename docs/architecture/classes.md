@@ -176,6 +176,13 @@ classDiagram
         +userToggle(id, value)
         +dispatch()
     }
+    class ComboBoxEvents {
+        -Form reference
+        -callbackMap callbacks
+        +onChanged(name, callback)
+        +userSelect(id, index)
+        +dispatch()
+    }
 
     class ImportResult {
         +Form form
@@ -259,6 +266,7 @@ classDiagram
     ClickEvents --> Form : references
     TextEvents --> Form : updates
     CheckboxEvents --> Form : updates
+    ComboBoxEvents --> Form : updates
     ImportResult *-- Form
     ImportResult *-- ImportDiagnostic
     Qt5Import ..> ImportResult : creates

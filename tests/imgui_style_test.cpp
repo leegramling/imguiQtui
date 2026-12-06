@@ -23,6 +23,7 @@ int main()
     ui::ClickEvents clicks(form);
     ui::TextEvents edits(form);
     ui::CheckboxEvents toggles(form);
+    ui::ComboBoxEvents combos(form);
     ui::Form nested("nested-root");
     const auto panel = nested.addContainer(nested.root(), "panel");
     const auto row = nested.addHorizontalLayout(panel, "row");
@@ -37,8 +38,9 @@ int main()
     ImGui::SetNextWindowPos({0, 0});
     ImGui::SetNextWindowSize({500, 300});
     ImGui::Begin("test");
-    ui::drawForm(form, theme, clicks, edits, toggles);
-    ui::drawForm(nested, theme, nestedClicks, nestedEdits, nestedToggles);
+    ui::drawForm(form, theme, clicks, edits, toggles, combos);
+    ui::ComboBoxEvents nestedCombos(nested);
+    ui::drawForm(nested, theme, nestedClicks, nestedEdits, nestedToggles, nestedCombos);
     const auto restored = ImGui::GetStyle().Colors[ImGuiCol_Button];
     const auto padding = ImGui::GetStyle().FramePadding;
     ImGui::End();

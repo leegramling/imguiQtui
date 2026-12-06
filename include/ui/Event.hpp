@@ -65,4 +65,23 @@ namespace ui
         std::vector<Change> pending_;
         bool dispatching_ = false;
     };
+
+    // The form and callback captures must outlive this queue and any dispatch.
+    class ComboBoxEvents
+    {
+    public:
+        explicit ComboBoxEvents(Form& form) : form_(form) {}
+        void onChanged(std::string_view name, std::function<void(int)> callback);
+        void removeChanged(std::string_view name);
+        void userSelect(WidgetId id, int index);
+        void dispatch();
+
+    private:
+        struct Change { WidgetId id; int index; };
+        WidgetId comboBoxId(std::string_view name) const;
+        Form& form_;
+        std::unordered_map<WidgetId, std::function<void(int)>> callbacks_;
+        std::vector<Change> pending_;
+        bool dispatching_ = false;
+    };
 }

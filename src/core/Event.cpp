@@ -175,4 +175,61 @@ namespace ui
         }
         dispatching_ = false;
     }
+
+    WidgetId ComboBoxEvents::comboBoxId(std::string_view name) const
+    {
+        const auto id = form_.find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        if (!std::holds_alternative<ComboBox>(form_.widget(*id).value))
+            throw std::invalid_argument("widget is not a combo box: " + std::string(name));
+        return *id;
+    }
+
+    void ComboBoxEvents::onChanged(std::string_view name, std::function<void(int)> callback)
+    {
+        const auto id = comboBoxId(name);
+        if (!callback) throw std::invalid_argument("combo box callback is empty");
+        callbacks_.insert_or_assign(id, std::move(callback));
+    }
+
+    void ComboBoxEvents::removeChanged(std::string_view name)
+    {
+        callbacks_.erase(comboBoxId(name));
+    }
+
+    void ComboBoxEvents::userSelect(WidgetId id, int index)
+    {
+        const auto& widget = form_.widget(id);
+        const auto* comboBox = std::get_if<ComboBox>(&widget.value);
+        if (!comboBox) throw std::invalid_argument("widget is not a combo box");
+        if (!form_.isEnabled(id) || comboBox->currentIndex == index) return;
+        form_.setCurrentIndex(widget.name, index);
+        pending_.push_back({id, index});
+    }
+
+    void ComboBoxEvents::dispatch()
+    {
+        if (dispatching_) return;
+        dispatching_ = true;
+        std::vector<Change> current;
+        current.swap(pending_);
+        try
+        {
+            for (const auto& change : current)
+            {
+                const auto it = callbacks_.find(change.id);
+                if (it != callbacks_.end())
+                {
+                    auto callback = it->second;
+                    callback(change.index);
+                }
+            }
+        }
+        catch (...)
+        {
+            dispatching_ = false;
+            throw;
+        }
+        dispatching_ = false;
+    }
 }

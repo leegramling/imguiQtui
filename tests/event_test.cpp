@@ -91,6 +91,41 @@ int main()
     catch (const std::invalid_argument&) {}
     try { checkEvents.userToggle(button, true); return 25; }
     catch (const std::invalid_argument&) {}
+    const auto combo = form.addComboBox(form.root(), "mode", {"Automatic", "Manual", "Custom"});
+    ui::ComboBoxEvents comboEvents(form);
+    std::vector<int> selections;
+    comboEvents.onChanged("mode", [&](int index) {
+        selections.push_back(index);
+        if (index == 1) { comboEvents.userSelect(combo, 2); comboEvents.dispatch(); }
+    });
+    form.setCurrentIndex("mode", 2);
+    comboEvents.dispatch();
+    if (!selections.empty()) return 29;
+    comboEvents.userSelect(combo, 1);
+    comboEvents.userSelect(combo, 1);
+    if (!selections.empty() || form.getCurrentIndex("mode") != 1) return 30;
+    comboEvents.dispatch();
+    if (selections != std::vector<int>{1} || form.getCurrentIndex("mode") != 2) return 31;
+    comboEvents.dispatch();
+    if (selections != std::vector<int>{1, 2}) return 32;
+    comboEvents.userSelect(combo, 1);
+    comboEvents.removeChanged("mode");
+    comboEvents.dispatch();
+    if (selections.size() != 2) return 33;
+    try { comboEvents.onChanged("missing", [](int) {}); return 34; }
+    catch (const std::invalid_argument&) {}
+    try { comboEvents.onChanged("apply", [](int) {}); return 35; }
+    catch (const std::invalid_argument&) {}
+    try { comboEvents.userSelect(button, 1); return 36; }
+    catch (const std::invalid_argument&) {}
+    const auto disabledComboParent = form.addContainer(form.root(), "disabledComboParent");
+    const auto disabledCombo = form.addComboBox(disabledComboParent, "disabledMode", {"A", "B"});
+    int disabledSelections = 0;
+    comboEvents.onChanged("disabledMode", [&](int) { ++disabledSelections; });
+    form.setEnabled(disabledComboParent, false);
+    comboEvents.userSelect(disabledCombo, 1);
+    comboEvents.dispatch();
+    if (disabledSelections != 0 || form.getCurrentIndex("disabledMode") != 0) return 37;
     const auto disabledParent = form.addContainer(form.root(), "disabledParent");
     const auto disabledButton = form.addButton(disabledParent, "disabledButton", "Button");
     const auto disabledInput = form.addTextInput(disabledParent, "disabledInput", "original");

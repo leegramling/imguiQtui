@@ -1133,7 +1133,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Headless model/import/event tests plus a Qt Designer fixture and manual selection/resize comparison.
 
-**Completion answer:** PENDING
+**Completion answer:** QComboBox model, importer and ImGui rendering are complete. Ordered items, default and explicit currentIndex, empty lists, enabled state, sizing and invalid index handling are covered. The user manually confirmed that selecting an item works, the disabled combo remains unchanged, and resizing works. All 10 preview tests and all 8 headless tests pass. See T26.1–T26.3 for step evidence. Remaining: none.
 
 ### T26.1 — Add combo box model and value accessors
 
@@ -1153,11 +1153,11 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ### T26.3 — Render combo box and dispatch selection events
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T26.2
 **Goal:** Draw a combo box through the reusable ImGui backend and provide deferred typed selection change callbacks.
 **Completion tests:** Headless rendering/event tests and manual Qt Designer comparison for selection, disabled state and resizing.
-**Completion answer:** PENDING
+**Completion answer:** Added a combo selection event queue that updates model state immediately, dispatches typed selected-index callbacks after drawing, ignores unchanged and disabled selections, and defers callback-triggered changes to the next dispatch. Added direct and nested-layout ImGui rendering, selection logging in the preview, and `assets/forms/combobox.ui` with enabled and disabled examples. Preview build and CTest passed (10/10); headless build and CTest passed (8/8); `uic assets/forms/combobox.ui` passed. The user confirmed that selection, disabled behavior, and resizing work. Was the smallest step taken? Yes, it reuses the existing retained form and deferred event design. Remaining: none.
 
 ---
 

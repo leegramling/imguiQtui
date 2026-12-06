@@ -18,13 +18,19 @@
 
 namespace
 {
-    void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits, ui::CheckboxEvents& toggles, ui::WidgetId id)
+    void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits,
+                          ui::CheckboxEvents& toggles, ui::ComboBoxEvents& combos, ui::WidgetId id)
     {
         const auto& widget = form.widget(id);
         if (std::holds_alternative<ui::Checkbox>(widget.value))
         {
             const auto name = widget.name;
             toggles.onChanged(name, [name](bool value) { std::cout << "Changed: " << name << " = " << (value ? "true" : "false") << std::endl; });
+        }
+        else if (std::holds_alternative<ui::ComboBox>(widget.value))
+        {
+            const auto name = widget.name;
+            combos.onChanged(name, [name](int index) { std::cout << "Changed: " << name << " = " << index << std::endl; });
         }
         else if (std::holds_alternative<ui::TextInput>(widget.value))
         {
@@ -37,11 +43,11 @@ namespace
             events.onClick(name, [name] { std::cout << "Clicked: " << name << std::endl; });
         }
         else if (const auto* container = std::get_if<ui::Container>(&widget.value))
-            for (auto child : container->children) registerCallbacks(form, events, edits, toggles, child);
+            for (auto child : container->children) registerCallbacks(form, events, edits, toggles, combos, child);
         else if (const auto* vertical = std::get_if<ui::VerticalLayout>(&widget.value))
-            for (auto child : vertical->children) registerCallbacks(form, events, edits, toggles, child);
+            for (auto child : vertical->children) registerCallbacks(form, events, edits, toggles, combos, child);
         else if (const auto* horizontal = std::get_if<ui::HorizontalLayout>(&widget.value))
-            for (auto child : horizontal->children) registerCallbacks(form, events, edits, toggles, child);
+            for (auto child : horizontal->children) registerCallbacks(form, events, edits, toggles, combos, child);
     }
 }
 
@@ -88,7 +94,8 @@ int main(int argc, char** argv)
         ui::ClickEvents events(form);
         ui::TextEvents edits(form);
         ui::CheckboxEvents toggles(form);
-        registerCallbacks(form, events, edits, toggles, form.root());
+        ui::ComboBoxEvents combos(form);
+        registerCallbacks(form, events, edits, toggles, combos, form.root());
         bindPropertiesCallbacks(form, events, toggles, std::cout);
         std::exception_ptr renderError;
 #ifdef DESIGNERUI_XCB_CLIPBOARD
@@ -111,14 +118,14 @@ int main(int argc, char** argv)
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         clipboard.install();
 #endif
-        renderImGui->add([&form, &theme, &events, &edits, &toggles, &renderError]() {
+        renderImGui->add([&form, &theme, &events, &edits, &toggles, &combos, &renderError]() {
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
             try
             {
-                if (!renderError) ui::drawForm(form, theme, events, edits, toggles);
+                if (!renderError) ui::drawForm(form, theme, events, edits, toggles, combos);
             }
             catch (...) { renderError = std::current_exception(); }
             ImGui::End();
@@ -148,6 +155,7 @@ int main(int argc, char** argv)
             events.dispatch();
             edits.dispatch();
             toggles.dispatch();
+            combos.dispatch();
         }
     }
     catch (const vsg::Exception& error)

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ComboBoxForm</class>
+ <widget class="QWidget" name="ComboBoxForm">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>480</width><height>240</height></rect></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="leftMargin"><number>12</number></property>
+   <property name="topMargin"><number>12</number></property>
+   <property name="rightMargin"><number>12</number></property>
+   <property name="bottomMargin"><number>12</number></property>
+   <property name="spacing"><number>8</number></property>
+   <item><widget class="QLabel" name="titleLabel"><property name="text"><string>Combo Box Preview</string></property></widget></item>
+   <item><layout class="QHBoxLayout" name="modeRow" stretch="0,1">
+    <property name="spacing"><number>8</number></property>
+    <item><widget class="QLabel" name="modeLabel"><property name="text"><string>Mode</string></property></widget></item>
+    <item><widget class="QComboBox" name="mode">
+     <item><property name="text"><string>Automatic</string></property></item>
+     <item><property name="text"><string>Manual</string></property></item>
+     <item><property name="text"><string>Custom</string></property></item>
+     <property name="currentIndex"><number>0</number></property>
+    </widget></item>
+   </layout></item>
+   <item><layout class="QHBoxLayout" name="disabledRow" stretch="0,1">
+    <property name="spacing"><number>8</number></property>
+    <item><widget class="QLabel" name="disabledLabel"><property name="text"><string>Disabled</string></property></widget></item>
+    <item><widget class="QComboBox" name="disabledMode">
+     <property name="enabled"><bool>false</bool></property>
+     <item><property name="text"><string>Unavailable</string></property></item>
+     <item><property name="text"><string>Locked</string></property></item>
+    </widget></item>
+   </layout></item>
+   <item><spacer name="bottomSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+  </layout>
+ </widget>
+ <layoutdefault spacing="0" margin="0"/>
+ <resources/>
+ <connections/>
+</ui>

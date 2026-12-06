@@ -4,6 +4,7 @@
 #include <vsgImGui/imgui.h>
 #include <vsgImGui/imgui_stdlib.h>
 
+#include <algorithm>
 #include <string>
 
 namespace
@@ -34,7 +35,8 @@ namespace
 
 namespace ui
 {
-    void drawForm(const Form& form, const Theme& theme, ClickEvents& clicks, TextEvents& edits, CheckboxEvents& toggles)
+    void drawForm(const Form& form, const Theme& theme, ClickEvents& clicks, TextEvents& edits,
+                  CheckboxEvents& toggles, ComboBoxEvents& combos)
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         for (WidgetId id : children)
@@ -88,6 +90,29 @@ namespace ui
                 if (changed) toggles.userToggle(id, checked);
                 continue;
             }
+            if (const auto* combo = std::get_if<ComboBox>(&form.widget(id).value))
+            {
+                StyleScope style(form.resolveStyle(id, theme));
+                const auto stableId = std::to_string(id);
+                ImGui::PushID(stableId.c_str());
+                const char* preview = combo->currentIndex >= 0 ? combo->items[combo->currentIndex].c_str() : "";
+                ImGui::BeginDisabled(!form.isEnabled(id));
+                int selected = combo->currentIndex;
+                if (ImGui::BeginCombo("##combo", preview))
+                {
+                    for (int index = 0; index < static_cast<int>(combo->items.size()); ++index)
+                    {
+                        const bool isSelected = index == selected;
+                        if (ImGui::Selectable(combo->items[index].c_str(), isSelected)) selected = index;
+                        if (isSelected) ImGui::SetItemDefaultFocus();
+                    }
+                    ImGui::EndCombo();
+                }
+                ImGui::EndDisabled();
+                ImGui::PopID();
+                if (selected != combo->currentIndex) combos.userSelect(id, selected);
+                continue;
+            }
 
             const ImVec2 origin = ImGui::GetCursorScreenPos();
             const ImVec2 available = ImGui::GetContentRegionAvail();
@@ -100,6 +125,12 @@ namespace ui
                     return {size.x, size.y};
                 }
                 if (std::holds_alternative<TextInput>(value)) return {200.0f, ImGui::GetFrameHeight()};
+                if (const auto* combo = std::get_if<ComboBox>(&value))
+                {
+                    float width = ImGui::GetFrameHeight();
+                    for (const auto& item : combo->items) width = std::max(width, ImGui::CalcTextSize(item.c_str()).x);
+                    return {width + 2 * ImGui::GetStyle().FramePadding.x, ImGui::GetFrameHeight()};
+                }
                 if (const auto* checkbox = std::get_if<Checkbox>(&value))
                 {
                     const auto text = ImGui::CalcTextSize(checkbox->text.c_str(), nullptr, true);
@@ -118,11 +149,13 @@ namespace ui
                 const auto* button = std::get_if<Button>(&form.widget(positioned.id).value);
                 const auto* input = std::get_if<TextInput>(&form.widget(positioned.id).value);
                 const auto* checkbox = std::get_if<Checkbox>(&form.widget(positioned.id).value);
+                const auto* combo = std::get_if<ComboBox>(&form.widget(positioned.id).value);
                 const auto& rect = positioned.rect;
-                if ((!label && !button && !input && !checkbox) || rect.width <= 0 || rect.height <= 0) continue;
+                if ((!label && !button && !input && !checkbox && !combo) || rect.width <= 0 || rect.height <= 0) continue;
                 StyleScope style(form.resolveStyle(positioned.id, theme));
                 std::string text = input ? input->text : std::string{};
                 bool checked = checkbox && checkbox->checked;
+                int selected = combo ? combo->currentIndex : -1;
                 const auto stableId = std::to_string(positioned.id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::PushClipRect({rect.x, rect.y}, {rect.x + rect.width, rect.y + rect.height}, true);
@@ -131,9 +164,29 @@ namespace ui
                 bool clicked = false;
                 bool changed = false;
                 bool toggled = false;
+                bool selectionChanged = false;
                 if (label) ImGui::TextUnformatted(label->text.c_str());
                 else if (button) clicked = ImGui::Button(button->text.c_str(), {rect.width, rect.height});
                 else if (checkbox) toggled = ImGui::Checkbox(checkbox->text.c_str(), &checked);
+                else if (combo)
+                {
+                    const char* preview = selected >= 0 ? combo->items[selected].c_str() : "";
+                    ImGui::SetNextItemWidth(rect.width);
+                    if (ImGui::BeginCombo("##combo", preview))
+                    {
+                        for (int index = 0; index < static_cast<int>(combo->items.size()); ++index)
+                        {
+                            const bool isSelected = index == selected;
+                            if (ImGui::Selectable(combo->items[index].c_str(), isSelected))
+                            {
+                                selected = index;
+                                selectionChanged = true;
+                            }
+                            if (isSelected) ImGui::SetItemDefaultFocus();
+                        }
+                        ImGui::EndCombo();
+                    }
+                }
                 else
                 {
                     ImGui::SetNextItemWidth(rect.width);
@@ -145,6 +198,7 @@ namespace ui
                 if (clicked) clicks.queueClick(positioned.id);
                 if (changed) edits.userEdit(positioned.id, std::move(text));
                 if (toggled) toggles.userToggle(positioned.id, checked);
+                if (selectionChanged) combos.userSelect(positioned.id, selected);
             }
         }
     }

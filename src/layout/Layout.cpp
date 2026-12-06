@@ -47,7 +47,8 @@ namespace ui
                 if (!container->children.empty()) result = measureConstrainedNode(form, container->children.front(), metrics, cache);
             }
             else if (std::holds_alternative<Label>(widget.value) || std::holds_alternative<Button>(widget.value) ||
-                std::holds_alternative<TextInput>(widget.value) || std::holds_alternative<Checkbox>(widget.value))
+                std::holds_alternative<TextInput>(widget.value) || std::holds_alternative<ComboBox>(widget.value) ||
+                std::holds_alternative<Checkbox>(widget.value))
             {
                 const Size size = metrics(id);
                 if (!std::isfinite(size.width) || !std::isfinite(size.height) || size.width < 0 || size.height < 0)
@@ -116,7 +117,8 @@ namespace ui
                 return size;
             }
             if (std::holds_alternative<Label>(value) || std::holds_alternative<Button>(value) ||
-                std::holds_alternative<TextInput>(value) || std::holds_alternative<Checkbox>(value))
+                std::holds_alternative<TextInput>(value) || std::holds_alternative<ComboBox>(value) ||
+                std::holds_alternative<Checkbox>(value))
             {
                 const Size size = metrics(id);
                 if (!std::isfinite(size.width) || !std::isfinite(size.height) || size.width < 0 || size.height < 0)
