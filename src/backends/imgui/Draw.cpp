@@ -17,7 +17,9 @@ namespace ui
             {
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
+                ImGui::BeginDisabled(!form.isEnabled(id));
                 ImGui::TextUnformatted(label->text.c_str());
+                ImGui::EndDisabled();
                 ImGui::PopID();
                 continue;
             }
@@ -25,7 +27,9 @@ namespace ui
             {
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
+                ImGui::BeginDisabled(!form.isEnabled(id));
                 const bool clicked = ImGui::Button(button->text.c_str());
+                ImGui::EndDisabled();
                 ImGui::PopID();
                 if (clicked) clicks.queueClick(id);
                 continue;
@@ -35,7 +39,9 @@ namespace ui
                 auto text = input->text;
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
+                ImGui::BeginDisabled(!form.isEnabled(id));
                 const bool changed = ImGui::InputText("##input", &text);
+                ImGui::EndDisabled();
                 ImGui::PopID();
                 if (changed) edits.userEdit(id, std::move(text));
                 continue;
@@ -45,7 +51,9 @@ namespace ui
                 bool checked = checkbox->checked;
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
+                ImGui::BeginDisabled(!form.isEnabled(id));
                 const bool changed = ImGui::Checkbox(checkbox->text.c_str(), &checked);
+                ImGui::EndDisabled();
                 ImGui::PopID();
                 if (changed) toggles.userToggle(id, checked);
                 continue;
@@ -87,6 +95,7 @@ namespace ui
                 ImGui::PushID(stableId.c_str());
                 ImGui::PushClipRect({rect.x, rect.y}, {rect.x + rect.width, rect.y + rect.height}, true);
                 ImGui::SetCursorScreenPos({rect.x, rect.y});
+                ImGui::BeginDisabled(!form.isEnabled(positioned.id));
                 bool clicked = false;
                 bool changed = false;
                 bool toggled = false;
@@ -98,6 +107,7 @@ namespace ui
                     ImGui::SetNextItemWidth(rect.width);
                     changed = ImGui::InputText("##input", &text);
                 }
+                ImGui::EndDisabled();
                 ImGui::PopClipRect();
                 ImGui::PopID();
                 if (clicked) clicks.queueClick(positioned.id);

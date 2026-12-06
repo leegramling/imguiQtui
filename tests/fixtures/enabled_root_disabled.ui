@@ -1,3 +1,3 @@
 <ui version="4.0"><widget class="QWidget" name="root"><property name="enabled"><bool>false</bool></property>
- <widget class="QLineEdit" name="child"><property name="enabled"><bool>true</bool></property></widget>
+ <widget class="QLineEdit" name="child"><property name="enabled"><bool>true</bool></property><property name="text"><string>Disabled by root</string></property></widget>
  </widget></ui>

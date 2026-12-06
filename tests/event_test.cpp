@@ -91,5 +91,28 @@ int main()
     catch (const std::invalid_argument&) {}
     try { checkEvents.userToggle(button, true); return 25; }
     catch (const std::invalid_argument&) {}
+    const auto disabledParent = form.addContainer(form.root(), "disabledParent");
+    const auto disabledButton = form.addButton(disabledParent, "disabledButton", "Button");
+    const auto disabledInput = form.addTextInput(disabledParent, "disabledInput", "original");
+    const auto disabledCheck = form.addCheckbox(disabledParent, "disabledCheck", "Check", false);
+    int disabledCalls = 0;
+    events.onClick("disabledButton", [&] { ++disabledCalls; });
+    textEvents.onChanged("disabledInput", [&](const std::string&) { ++disabledCalls; });
+    checkEvents.onChanged("disabledCheck", [&](bool) { ++disabledCalls; });
+    form.setEnabled(disabledParent, false);
+    events.queueClick(disabledButton);
+    textEvents.userEdit(disabledInput, "changed");
+    checkEvents.userToggle(disabledCheck, true);
+    events.dispatch(); textEvents.dispatch(); checkEvents.dispatch();
+    if (disabledCalls != 0 || form.getText("disabledInput") != "original" || form.getChecked("disabledCheck")) return 26;
+    form.setText("disabledInput", "programmatic");
+    form.setChecked("disabledCheck", true);
+    if (form.getText("disabledInput") != "programmatic" || !form.getChecked("disabledCheck")) return 27;
+    form.setEnabled(disabledParent, true);
+    events.queueClick(disabledButton);
+    textEvents.userEdit(disabledInput, "changed");
+    checkEvents.userToggle(disabledCheck, false);
+    events.dispatch(); textEvents.dispatch(); checkEvents.dispatch();
+    if (disabledCalls != 3) return 28;
     return 0;
 }

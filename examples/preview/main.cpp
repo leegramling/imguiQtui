@@ -18,8 +18,6 @@ namespace
     void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits, ui::CheckboxEvents& toggles, ui::WidgetId id)
     {
         const auto& widget = form.widget(id);
-        if (!widget.enabled)
-            throw std::runtime_error("Rendering disabled widgets is not supported yet (see T16c).");
         if (std::holds_alternative<ui::Checkbox>(widget.value))
         {
             const auto name = widget.name;

@@ -105,11 +105,11 @@ int main(int argc, char** argv)
     const auto checkId = enabled.find("check"), defaultId = enabled.find("defaultInput");
     if (!labelId || !buttonId || !inputId || !checkId || !defaultId || enabled.isEnabled(*labelId) ||
         enabled.isEnabled(*buttonId) || !enabled.isEnabled(*inputId) || enabled.isEnabled(*checkId) ||
-        !enabled.isEnabled(*defaultId) || !enabled.getChecked("check")) return 24;
+        !enabled.isEnabled(*defaultId) || !enabled.getChecked("check") || enabled.getText("input") != "Enabled input") return 24;
     const auto disabledRoot = ui::loadQt5Form(dir + "enabled_root_disabled.ui");
     const auto childId = disabledRoot.find("child");
     if (!childId || disabledRoot.isEnabled(disabledRoot.root()) || disabledRoot.isEnabled(*childId) ||
-        !disabledRoot.widget(*childId).enabled) return 25;
+        !disabledRoot.widget(*childId).enabled || disabledRoot.getText("child") != "Disabled by root") return 25;
     try { ui::loadQt5Form(dir + "enabled_invalid.ui"); return 26; }
     catch (const std::runtime_error& error)
     {

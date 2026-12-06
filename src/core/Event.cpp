@@ -30,6 +30,7 @@ namespace ui
     {
         if (!std::holds_alternative<Button>(form_.widget(id).value))
             throw std::invalid_argument("widget is not a button");
+        if (!form_.isEnabled(id)) return;
         pending_.push_back(id);
     }
 
@@ -85,6 +86,7 @@ namespace ui
         const auto& widget = form_.widget(id);
         const auto* input = std::get_if<TextInput>(&widget.value);
         if (!input) throw std::invalid_argument("widget is not a text input");
+        if (!form_.isEnabled(id)) return;
         if (input->text == value) return;
         pending_.push_back({id, value});
         form_.setText(widget.name, std::move(value));
@@ -142,6 +144,7 @@ namespace ui
         const auto& widget = form_.widget(id);
         const auto* checkbox = std::get_if<Checkbox>(&widget.value);
         if (!checkbox) throw std::invalid_argument("widget is not a checkbox");
+        if (!form_.isEnabled(id)) return;
         if (checkbox->checked == value) return;
         pending_.push_back({id, value});
         form_.setChecked(widget.name, value);

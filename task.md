@@ -705,14 +705,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T16c — Disable interaction through ancestors
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T16b
 
 **Goal:** Apply effective enabled state to rendering and user event queues.
 
 **Completion tests:** Automated event checks and manual disabled widget interaction with an enabled sibling.
 
-**Completion answer:** PENDING
+**Completion answer:** Applied effective enabled state to ImGui controls and suppress user events from disabled widgets; programmatic setters still work. Changed `src/core/Event.cpp`, `src/backends/imgui/Draw.cpp`, `examples/preview/main.cpp`, `tests/event_test.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/enabled.ui`, `tests/fixtures/enabled_root_disabled.ui`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each); preview build and tests passed again after fixture clarification. Tests cover a disabled parent of each interactive control, re-enabling, and silent programmatic setters. The user confirmed that enabled fields accept text, the disabled button and checkbox do not respond, and the disabled-root field cannot be edited. Was the smallest step taken to complete the goal? Yes: it applies the existing effective-state model to the renderer and event queues. Remaining: T17 addresses size constraints and stretch.
 
 ---
 
