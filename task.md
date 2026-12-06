@@ -859,14 +859,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T18d — Render forms containing spacers
 
-**Status:** NOT STARTED  
+**Status:** PASS
 **Depends on:** T18c
 
 **Goal:** Render forms containing invisible spacers and verify resizing.
 
 **Completion tests:** Manual resize confirms spacer expands and buttons stay in order.
 
-**Completion answer:** PENDING
+**Completion answer:** Enabled preview of forms with invisible spacers and added `assets/forms/spacer.ui`, containing left and right buttons separated by an expanding spacer. An import/layout test verifies order and expansion. Changed `CMakeLists.txt`, `examples/preview/main.cpp`, `assets/forms/spacer.ui`, `tests/qt5_import_test.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). The user confirmed the gap expands with the window and buttons stay in order. Was the smallest step taken to complete the goal? Yes: existing layout output already omits drawing spacers; the preview only needed the unsupported-spacer guard removed and a fixture. Remaining: T19 adds theme resolution.
 
 ---
 

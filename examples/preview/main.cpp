@@ -18,8 +18,6 @@ namespace
     void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits, ui::CheckboxEvents& toggles, ui::WidgetId id)
     {
         const auto& widget = form.widget(id);
-        if (std::holds_alternative<ui::Spacer>(widget.value))
-            throw std::runtime_error("Rendering spacers is not supported yet (see T18d).");
         if (std::holds_alternative<ui::Checkbox>(widget.value))
         {
             const auto name = widget.name;

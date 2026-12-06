@@ -7,7 +7,7 @@
 
 int main(int argc, char** argv)
 {
-    if (argc != 5) return 1;
+    if (argc != 6) return 1;
     const auto form = ui::loadQt5Form(argv[1]);
     const auto label = form.find("greetingLabel");
     if (form.widget(form.root()).name != "LabelForm" || !label ||
@@ -191,5 +191,13 @@ int main(int argc, char** argv)
         if (message.find("spacer_invalid.ui") == std::string::npos ||
             message.find("spacer badGap: property sizeType") == std::string::npos) return 43;
     }
+    const auto spacerPreview = ui::loadQt5Form(argv[5]);
+    const auto rowId = spacerPreview.find("row"), leftButton = spacerPreview.find("leftButton"),
+               gapId = spacerPreview.find("gap"), rightButton = spacerPreview.find("rightButton");
+    if (!rowId || !leftButton || !gapId || !rightButton) return 44;
+    const auto previewLayout = ui::arrangeLayout(spacerPreview, *rowId, {0, 0, 200, 20}, [](ui::WidgetId) { return ui::Size{30, 20}; });
+    if (previewLayout.overflow || previewLayout.children.size() != 3 || previewLayout.children[0].id != *leftButton ||
+        previewLayout.children[1].id != *gapId || previewLayout.children[1].rect.width != 140 ||
+        previewLayout.children[2].id != *rightButton || previewLayout.children[2].rect.x != 170) return 45;
     return 0;
 }
