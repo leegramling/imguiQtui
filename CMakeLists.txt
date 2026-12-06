@@ -22,6 +22,15 @@ target_compile_features(designerui_qt5_exporter PUBLIC cxx_std_20)
 target_include_directories(designerui_qt5_exporter PUBLIC include)
 target_link_libraries(designerui_qt5_exporter PUBLIC designerui_core PRIVATE tinyxml2::tinyxml2)
 
+add_library(designerui_form_codegen STATIC src/codegen/FormBuilderCodegen.cpp)
+target_compile_features(designerui_form_codegen PUBLIC cxx_std_20)
+target_include_directories(designerui_form_codegen PUBLIC include)
+target_link_libraries(designerui_form_codegen PUBLIC designerui_core)
+
+add_executable(uiToBuilder tools/uiToBuilder.cpp)
+target_compile_features(uiToBuilder PRIVATE cxx_std_20)
+target_link_libraries(uiToBuilder PRIVATE designerui_qt5_importer designerui_form_codegen)
+
 add_executable(form_binding_example examples/application/main.cpp)
 target_compile_features(form_binding_example PRIVATE cxx_std_20)
 target_link_libraries(form_binding_example PRIVATE designerui_qt5_importer)
@@ -117,6 +126,25 @@ if(BUILD_TESTING)
         add_test(NAME form_builder_uic_test COMMAND ${DESIGNERUI_UIC_EXECUTABLE} "${CMAKE_CURRENT_BINARY_DIR}/properties_builder_export.ui" -o "${CMAKE_CURRENT_BINARY_DIR}/properties_builder_export.h")
         set_tests_properties(form_builder_uic_test PROPERTIES DEPENDS form_builder_export_test)
     endif()
+    add_executable(form_builder_codegen_test tests/form_builder_codegen_test.cpp)
+    target_link_libraries(form_builder_codegen_test PRIVATE designerui_qt5_importer designerui_form_codegen)
+    add_test(NAME form_builder_codegen_test COMMAND form_builder_codegen_test "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/properties.ui")
+
+    set(GENERATED_BUILDER_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/generated_properties_form.cpp")
+    add_custom_command(
+        OUTPUT "${GENERATED_BUILDER_SOURCE}"
+        COMMAND $<TARGET_FILE:uiToBuilder> "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/properties.ui" "${GENERATED_BUILDER_SOURCE}"
+        DEPENDS uiToBuilder "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/properties.ui"
+        VERBATIM)
+    add_library(generated_properties_form STATIC "${GENERATED_BUILDER_SOURCE}")
+    target_link_libraries(generated_properties_form PUBLIC designerui_core)
+    add_executable(generated_form_smoke tests/generated_form_smoke.cpp)
+    target_link_libraries(generated_form_smoke PRIVATE generated_properties_form)
+    add_test(NAME generated_form_smoke COMMAND generated_form_smoke)
+    add_executable(generated_form_compare tests/generated_form_compare.cpp)
+    target_include_directories(generated_form_compare PRIVATE tests)
+    target_link_libraries(generated_form_compare PRIVATE designerui_qt5_importer generated_properties_form)
+    add_test(NAME generated_form_compare COMMAND generated_form_compare "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/properties.ui")
     if(DESIGNERUI_BUILD_PREVIEW)
         add_executable(window_traits_test tests/window_traits_test.cpp)
         target_include_directories(window_traits_test PRIVATE examples/preview)

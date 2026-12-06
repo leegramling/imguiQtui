@@ -1416,7 +1416,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T38 — Generate C++ builder code from Qt `.ui`
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T34,T35
 
 **Goal:** Generate deterministic C++ construction code from an imported `.ui` form, similar to `uic` generating setup code.
@@ -1425,6 +1425,8 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Generate code for `properties.ui`, compile and run it without the Qt importer linked into the generated-form executable, then compare its normalized model to the imported form. Repeated generation produces identical source.
 
-**Completion answer:** PENDING
+**Progress:** Added a form-to-C++ generator library and `uiToBuilder` command-line tool. CMake generates builder source for `properties.ui`, compiles and runs a form executable linked only to `designerui_core`, and compares its normalized model with the imported form. Deterministic output and unsupported-feature diagnostics are tested. The full CTest suite passes (25/25).
+
+**Completion answer:** `uiToBuilder` generates deterministic C++ construction code for the supported `FormBuilder` subset. The generated properties form compiles and runs without linking the Qt importer and matches the imported form's normalized model. Unsupported features return diagnostics; application callbacks remain registered separately through the existing `FormController` API. All CTest checks pass (25/25).
 
 ---

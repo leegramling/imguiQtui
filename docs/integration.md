@@ -40,6 +40,16 @@ if (!exported.ok()) {
 
 The initial export subset covers the properties form's QWidget/layout hierarchy, labels, buttons without icons, text inputs, checkboxes, spacers, sizing policy/stretch, enabled state, and initial size. It does not export menus, combo/numeric/slider controls, style classes or style overrides, preferred sizes, or button icons.
 
+## Generating builder code from `.ui`
+
+`uiToBuilder` imports a Qt Designer file and writes a C++ factory function for the builder-supported subset:
+
+```sh
+./build/uiToBuilder assets/forms/properties.ui /tmp/properties_form_generated.cpp
+```
+
+The generated file defines `ui::Form buildGeneratedForm()`. It includes only the core builder API, so an application that uses the generated file does not need the Qt importer at runtime. The generator tool itself uses the importer at generation time. Unsupported model features produce diagnostics. Callback lambdas are not generated; register them as usual with `FormController` in application code.
+
 ## Reusable ImGui backend
 
 When configured with `DESIGNERUI_BUILD_PREVIEW=ON`, CMake provides `designerui_imgui`, which publicly links `designerui_core` and `vsgImGui::vsgImGui`. Consumers include `ui/ImGuiBackend.hpp` and call `ui::drawForm(form, theme, clicks, edits, toggles, combos, spins, sliders)` while their ImGui context and frame are active. The consumer owns the context, window, frame lifecycle, and event queue objects. Dispatch queued events after drawing. The backend neither creates a context nor takes ownership of the queues or form.

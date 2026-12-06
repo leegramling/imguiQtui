@@ -123,6 +123,14 @@ With the preview enabled, `./build/imguiUiBuilder` renders the C++-built propert
 
 The core form can also be exported to Qt Designer XML for the [documented supported subset](docs/integration.md#building-a-form-in-c).
 
+Generate C++ builder construction code from a supported `.ui` file with:
+
+```sh
+./build/uiToBuilder assets/forms/properties.ui /tmp/properties_form_generated.cpp
+```
+
+The generated factory uses `ui::FormBuilder` and links against `designerui_core`; application callbacks remain in ordinary C++ and use the existing `FormController` API.
+
 ## Project structure
 
 - `include/ui/` — public form, event, layout, theme and Qt5 import types.

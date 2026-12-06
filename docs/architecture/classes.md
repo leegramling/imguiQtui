@@ -372,6 +372,19 @@ classDiagram
         <<free functions>>
         +exportQt5Form(form) ExportResult
     }
+    class FormBuilderCode {
+        +string source
+        +vector~CppGenerationDiagnostic~ diagnostics
+        +ok() bool
+    }
+    class CppGenerationDiagnostic {
+        +string object
+        +string message
+    }
+    class FormBuilderCodegen {
+        <<free functions>>
+        +generateFormBuilderCpp(form, functionName) FormBuilderCode
+    }
 
     class LayoutResult {
         +vector~PositionedWidget~ children
@@ -465,6 +478,9 @@ classDiagram
     Qt5Export ..> Form : serializes supported subset
     Qt5Export ..> ExportResult : returns
     ExportResult *-- ExportDiagnostic
+    FormBuilderCodegen ..> Form : reads
+    FormBuilderCodegen ..> FormBuilderCode : returns
+    FormBuilderCode *-- CppGenerationDiagnostic
     LayoutFunctions ..> Form : measures and arranges
     LayoutFunctions ..> SizeMeasurement
     LayoutFunctions ..> LayoutResult
