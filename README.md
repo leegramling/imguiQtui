@@ -28,31 +28,16 @@ A working Vulkan driver/ICD is needed to run the preview. `vulkan-tools` is opti
 
 ## Build the VSG dependencies
 
-The preview uses VSG and vsgImGui from the sibling `../vsg_deps` checkout. The commands below build and install them into `../vsg_deps/install`, the prefix used by this project's CMake configuration. Run them from the project root. They do not build optional companion libraries such as vsgXchange, which this preview does not use.
+The preview uses VSG and vsgImGui from the sibling `../vsg_deps` checkout. The reusable helper builds and installs both into `../vsg_deps/install`, the prefix used by this project's CMake configuration. It defaults to a sibling `vsg_deps` directory relative to the script and can target other checkouts and prefixes:
 
 ```sh
-export VSG_DEPS="$PWD/../vsg_deps"
-
-# Build and install VulkanSceneGraph.
-cmake -S "$VSG_DEPS/VulkanSceneGraph" \
-      -B "$VSG_DEPS/VulkanSceneGraph/build-imguiQtui" \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX="$VSG_DEPS/install"
-cmake --build "$VSG_DEPS/VulkanSceneGraph/build-imguiQtui" --parallel
-cmake --install "$VSG_DEPS/VulkanSceneGraph/build-imguiQtui"
-
-# Fetch Dear ImGui/ImPlot submodules, then build and install vsgImGui.
-git -C "$VSG_DEPS/vsgImGui" submodule update --init --recursive
-cmake -S "$VSG_DEPS/vsgImGui" \
-      -B "$VSG_DEPS/vsgImGui/build-imguiQtui" \
-      -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX="$VSG_DEPS/install" \
-      -DCMAKE_PREFIX_PATH="$VSG_DEPS/install"
-cmake --build "$VSG_DEPS/vsgImGui/build-imguiQtui" --parallel
-cmake --install "$VSG_DEPS/vsgImGui/build-imguiQtui"
+./setup_vsg_deps.sh
+# Or use a different checkout and install prefix:
+./setup_vsg_deps.sh --deps-dir /path/to/vsg_deps \
+                    --install-prefix /path/to/vsg_deps/install
 ```
 
-VSG must be installed before vsgImGui so CMake can find its package. The existing dependency checkout inspected for this project uses VSG 1.1.14 and vsgImGui 0.7.0; `CMakeLists.txt` requires those minimum compatible package versions. Building from other revisions may require adjustment.
+The script builds into a separate `build-setup` directory, initializes vsgImGui's Dear ImGui/ImPlot submodules, and installs VSG before vsgImGui. It does not build optional companion libraries such as vsgXchange, which this preview does not use. The existing dependency checkout inspected for this project uses VSG 1.1.14 and vsgImGui 0.7.0; `CMakeLists.txt` requires those minimum compatible package versions. Building from other revisions may require adjustment. Use `--help` for build type, parallel job count, and other path options.
 
 ## Build this project
 
