@@ -2,7 +2,11 @@
 #include <vsgImGui/RenderImGui.h>
 #include <vsgImGui/SendEventsToImGui.h>
 #include <ui/ImageTextures.hpp>
+#ifndef DESIGNERUI_CODE_BUILT_FORM
 #include <ui/Qt5Import.hpp>
+#else
+#include "PropertiesBuilderForm.hpp"
+#endif
 #include <ui/FormController.hpp>
 #include <ui/ThemeCss.hpp>
 
@@ -97,11 +101,19 @@ namespace
 
 int main(int argc, char** argv)
 {
+#ifdef DESIGNERUI_CODE_BUILT_FORM
+    if (argc < 1)
+    {
+        std::cerr << "Usage: imguiUiBuilder [--light] [--theme <file> --variant light|dark] [--primary <widget-name>]\n";
+        return 1;
+    }
+#else
     if (argc < 3 || std::string_view(argv[1]) != "--ui")
     {
         std::cerr << "Usage: imguiUi --ui <path> [--light] [--theme <file> --variant light|dark] [--primary <widget-name>]\n";
         return 1;
     }
+#endif
 
     try
     {
@@ -109,7 +121,12 @@ int main(int argc, char** argv)
         std::string primary;
         std::string themePath;
         std::string variant;
-        for (int i = 3; i < argc; ++i)
+#ifdef DESIGNERUI_CODE_BUILT_FORM
+        constexpr int firstOption = 1;
+#else
+        constexpr int firstOption = 3;
+#endif
+        for (int i = firstOption; i < argc; ++i)
         {
             const std::string_view arg(argv[i]);
             if (arg == "--light") light = true;
@@ -121,7 +138,11 @@ int main(int argc, char** argv)
         if (!variant.empty() && variant != "light" && variant != "dark")
             throw std::invalid_argument("Theme variant must be 'light' or 'dark'");
         if (!variant.empty()) light = variant == "light";
+#ifdef DESIGNERUI_CODE_BUILT_FORM
+        auto form = makePropertiesBuilderForm();
+#else
         auto form = ui::loadQt5Form(argv[2]);
+#endif
         auto imageOptions = vsg::Options::create();
 #ifdef DESIGNERUI_HAS_VSGXCHANGE
         imageOptions->add(vsgXchange::all::create());

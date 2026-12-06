@@ -119,6 +119,8 @@ To compare a persistent checkable toolbar button with a momentary button, run `.
 
 To see a form constructed directly in C++ without loading a `.ui` file or linking the Qt importer, run `./build/form_builder_example`. See the [C++ form builder example](docs/integration.md#building-a-form-in-c) for its API and source location.
 
+With the preview enabled, `./build/imguiUiBuilder` renders the C++-built properties form through the same ImGui backend without a `.ui` argument or Qt importer dependency. Pass `--light` to compare its light theme.
+
 ## Project structure
 
 - `include/ui/` — public form, event, layout, theme and Qt5 import types.

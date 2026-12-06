@@ -24,6 +24,8 @@ Reusable composite controls can be ordinary C++ functions over `LayoutBuilder`. 
 
 Run the small headless example with `./build/form_builder_example`. It links only `designerui_core` and checks the constructed tree and values.
 
+When the VSG preview is enabled, `imguiUiBuilder` uses `makePropertiesBuilderForm()` instead of reading XML. It shares the existing ImGui renderer and application callbacks but does not link the Qt5 importer. Run `./build/imguiUiBuilder` (or add `--light`) to inspect the code-built form.
+
 ## Reusable ImGui backend
 
 When configured with `DESIGNERUI_BUILD_PREVIEW=ON`, CMake provides `designerui_imgui`, which publicly links `designerui_core` and `vsgImGui::vsgImGui`. Consumers include `ui/ImGuiBackend.hpp` and call `ui::drawForm(form, theme, clicks, edits, toggles, combos, spins, sliders)` while their ImGui context and frame are active. The consumer owns the context, window, frame lifecycle, and event queue objects. Dispatch queued events after drawing. The backend neither creates a context nor takes ownership of the queues or form.
