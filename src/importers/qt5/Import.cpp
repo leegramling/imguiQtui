@@ -2,6 +2,8 @@
 
 #include <tinyxml2.h>
 
+#include <charconv>
+#include <cctype>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
@@ -97,7 +99,7 @@ namespace
         return true;
     }
 
-    void addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
+    ui::WidgetId addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
     {
         const bool label = is(element.Attribute("class"), "QLabel");
         const bool input = is(element.Attribute("class"), "QLineEdit");
@@ -137,9 +139,8 @@ namespace
                 }
                 else fail(file, context + ": unsupported, duplicate or invalid value");
             }
-            try { const auto id = form.addCheckbox(parent, name, std::move(text), checked); form.setEnabled(id, enabled); form.setSizing(id, sizing); }
+            try { const auto id = form.addCheckbox(parent, name, std::move(text), checked); form.setEnabled(id, enabled); form.setSizing(id, sizing); return id; }
             catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
-            return;
         }
         const XMLElement* text = nullptr;
         bool enabled = true, seenEnabled = false, seenText = false;
@@ -174,11 +175,12 @@ namespace
             else id = form.addButton(parent, name, value);
             form.setEnabled(id, enabled);
             form.setSizing(id, sizing);
+            return id;
         }
         catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
     }
 
-    void addLayout(ui::Form& form, ui::WidgetId parent, const XMLElement& layout, const std::string& file, int defaultMargin, int defaultSpacing)
+    ui::WidgetId addLayout(ui::Form& form, ui::WidgetId parent, const XMLElement& layout, const std::string& file, int defaultMargin, int defaultSpacing)
     {
         const bool vertical = is(layout.Attribute("class"), "QVBoxLayout");
         if ((!vertical && !is(layout.Attribute("class"), "QHBoxLayout")) || !layout.Attribute("name"))
@@ -208,15 +210,44 @@ namespace
                           : form.addHorizontalLayout(parent, layout.Attribute("name"), margins, spacing);
         }
         catch (const std::invalid_argument& error) { fail(file, context + ": " + error.what()); }
+        std::vector<ui::WidgetId> items;
         for (auto* item = layout.FirstChildElement(); item; item = item->NextSiblingElement())
         {
             if (is(item->Name(), "property")) continue;
             const auto* child = item->FirstChildElement();
             if (!is(item->Name(), "item") || !child || child->NextSiblingElement())
                 fail(file, context + ": expected item containing one widget or layout");
-            if (is(child->Name(), "layout")) addLayout(form, id, *child, file, defaultMargin, defaultSpacing);
-            else addTextWidget(form, id, *child, file);
+            if (is(child->Name(), "layout")) items.push_back(addLayout(form, id, *child, file, defaultMargin, defaultSpacing));
+            else items.push_back(addTextWidget(form, id, *child, file));
         }
+        if (const char* stretch = layout.Attribute("stretch"))
+        {
+            std::string_view remaining(stretch);
+            std::size_t index = 0;
+            while (true)
+            {
+                const auto comma = remaining.find(',');
+                auto token = remaining.substr(0, comma);
+                while (!token.empty() && std::isspace(static_cast<unsigned char>(token.front()))) token.remove_prefix(1);
+                while (!token.empty() && std::isspace(static_cast<unsigned char>(token.back()))) token.remove_suffix(1);
+                int factor = 0;
+                const auto result = std::from_chars(token.data(), token.data() + token.size(), factor);
+                if (token.empty() || result.ec != std::errc{} || result.ptr != token.data() + token.size() || factor < 0)
+                    fail(file, context + ": invalid stretch factor");
+                if (index >= items.size()) fail(file, context + ": stretch count does not match item count");
+                if (factor > 0)
+                {
+                    auto sizing = form.widget(items[index]).sizing;
+                    (vertical ? sizing.vertical : sizing.horizontal).stretch = factor;
+                    form.setSizing(items[index], sizing);
+                }
+                ++index;
+                if (comma == std::string_view::npos) break;
+                remaining.remove_prefix(comma + 1);
+            }
+            if (index != items.size()) fail(file, context + ": stretch count does not match item count");
+        }
+        return id;
     }
 }
 

@@ -1,4 +1,5 @@
 #include <ui/Qt5Import.hpp>
+#include <ui/Layout.hpp>
 
 #include <iostream>
 #include <stdexcept>
@@ -6,7 +7,7 @@
 
 int main(int argc, char** argv)
 {
-    if (argc != 4) return 1;
+    if (argc != 5) return 1;
     const auto form = ui::loadQt5Form(argv[1]);
     const auto label = form.find("greetingLabel");
     if (form.widget(form.root()).name != "LabelForm" || !label ||
@@ -152,6 +153,23 @@ int main(int argc, char** argv)
         {
             const std::string message = error.what();
             if (message.find(filename) == std::string::npos || message.find("widget input: property sizePolicy") == std::string::npos) return 35;
+        }
+    }
+    const auto stretchForm = ui::loadQt5Form(argv[4]);
+    const auto stretchRow = stretchForm.find("row"), one = stretchForm.find("one"), two = stretchForm.find("two");
+    if (!stretchRow || !one || !two || stretchForm.widget(*one).sizing.horizontal.stretch != 1 ||
+        stretchForm.widget(*two).sizing.horizontal.stretch != 2) return 36;
+    const auto arranged = ui::arrangeLayout(stretchForm, *stretchRow, {0, 0, 300, 20}, [](ui::WidgetId) { return ui::Size{30, 20}; });
+    if (arranged.overflow || arranged.children.size() != 2 || arranged.children[0].rect.width != 110 ||
+        arranged.children[1].rect.width != 190) return 37;
+    for (const auto& filename : {std::string("stretch_invalid.ui"), std::string("stretch_count_invalid.ui")})
+    {
+        try { ui::loadQt5Form(dir + filename); return 38; }
+        catch (const std::runtime_error& error)
+        {
+            const std::string message = error.what();
+            if (message.find(filename) == std::string::npos || message.find("layout row:") == std::string::npos ||
+                message.find("stretch") == std::string::npos) return 39;
         }
     }
     return 0;

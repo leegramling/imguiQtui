@@ -795,14 +795,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T17d3 — Import Qt layout stretch
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T17d2
 
 **Goal:** Import nonnegative layout stretch factors in item order.
 
 **Completion tests:** Verify 1:2 stretch allocation from an imported form and reject malformed stretch.
 
-**Completion answer:** PENDING
+**Completion answer:** Imported comma-separated nonnegative layout stretch factors in item order for rows and columns, including nested layouts. Tests load `assets/forms/stretch.ui` and verify 1:2 extra-space allocation; malformed and mismatched factor lists report file and layout. Changed `CMakeLists.txt`, `src/importers/qt5/Import.cpp`, `tests/qt5_import_test.cpp`, `assets/forms/stretch.ui`, `tests/fixtures/stretch_invalid.ui`, `tests/fixtures/stretch_count_invalid.ui`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). The user confirmed the visual resize behavior using `./build/imguiUi --ui assets/forms/stretch.ui`. Positive layout stretch overrides widget stretch on the layout axis; zero leaves the widget's own stretch unchanged. Was the smallest step taken to complete the goal? Yes: this connects XML factors to the tested allocation model and adds a visual fixture. Remaining: T18 adds spacers.
 
 ---
 
