@@ -1,5 +1,9 @@
 <ui version="4.0"><class>NestedContainer</class><widget class="QWidget" name="root">
+ <property name="geometry"><rect><x>0</x><y>0</y><width>480</width><height>240</height></rect></property>
  <layout class="QVBoxLayout" name="outer">
+  <property name="leftMargin"><number>12</number></property><property name="topMargin"><number>12</number></property>
+  <property name="rightMargin"><number>12</number></property><property name="bottomMargin"><number>12</number></property>
+  <property name="spacing"><number>8</number></property>
   <item><widget class="QWidget" name="panel">
    <property name="enabled"><bool>false</bool></property>
    <property name="minimumSize"><size><width>30</width><height>20</height></size></property>
@@ -8,4 +12,5 @@
    </layout>
   </widget></item>
   <item><widget class="QLineEdit" name="enabledInput"><property name="text"><string>Enabled</string></property></widget></item>
- </layout></widget></ui>
+  <item><spacer name="bottomGap"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+ </layout></widget><layoutdefault spacing="0" margin="0"/></ui>

@@ -270,8 +270,9 @@ namespace ui
     Size measureLayout(const Form& form, WidgetId id, const LeafMetrics& metrics)
     {
         const auto& value = form.widget(id).value;
-        if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value))
-            throw std::invalid_argument("widget is not a layout");
+        if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value) &&
+            !std::holds_alternative<Container>(value))
+            throw std::invalid_argument("widget is not a layout or container");
         if (!metrics) throw std::invalid_argument("leaf metrics are required");
         return measureNode(form, id, metrics);
     }
@@ -279,8 +280,9 @@ namespace ui
     SizeMeasurement measureConstrainedLayout(const Form& form, WidgetId id, const LeafMetrics& metrics)
     {
         const auto& value = form.widget(id).value;
-        if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value))
-            throw std::invalid_argument("widget is not a layout");
+        if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value) &&
+            !std::holds_alternative<Container>(value))
+            throw std::invalid_argument("widget is not a layout or container");
         if (!metrics) throw std::invalid_argument("leaf metrics are required");
         return measureConstrainedNode(form, id, metrics);
     }
@@ -291,8 +293,9 @@ namespace ui
             !std::isfinite(bounds.width) || !std::isfinite(bounds.height))
             throw std::invalid_argument("layout bounds must be finite");
         const auto& value = form.widget(id).value;
-        if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value))
-            throw std::invalid_argument("widget is not a layout");
+        if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value) &&
+            !std::holds_alternative<Container>(value))
+            throw std::invalid_argument("widget is not a layout or container");
         if (!metrics) throw std::invalid_argument("leaf metrics are required");
         bounds.width = std::max(0.0f, bounds.width);
         bounds.height = std::max(0.0f, bounds.height);

@@ -43,7 +43,7 @@ namespace ui
     // Measures a vertical layout of labels; metrics must be finite and nonnegative.
     Size measureVerticalLayout(const Form& form, WidgetId layout, const LeafMetrics& metrics);
 
-    // Measures nested horizontal and vertical layouts bottom-up.
+    // Measures nested horizontal/vertical layouts and single-child containers bottom-up.
     Size measureLayout(const Form& form, WidgetId layout, const LeafMetrics& metrics);
 
     // Measures constrained minimum and preferred dimensions bottom-up.
@@ -52,6 +52,6 @@ namespace ui
     // Child rectangles are clipped to the content area; negative bounds are clamped to zero.
     LayoutResult arrangeVerticalLayout(const Form& form, WidgetId layout, Rect bounds, const LeafMetrics& metrics);
 
-    // Returns descendants in traversal order, including nested layout rectangles.
+    // Returns descendants in traversal order, including nested layout and container rectangles.
     LayoutResult arrangeLayout(const Form& form, WidgetId layout, Rect bounds, const LeafMetrics& metrics);
 }

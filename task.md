@@ -1054,14 +1054,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T22d3 — Render nested QWidget containers
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T22d2
 
 **Goal:** Draw nested QWidget containers with inherited enabled state.
 
 **Completion tests:** Manual Qt Designer comparison and disabled-parent interaction check.
 
-**Completion answer:** PENDING
+**Completion answer:** Enabled nested QWidget rendering through the existing container geometry and inherited enabled-state checks, including direct root-child containers. A headless ImGui test exercises nested container rendering. Changed `src/layout/Layout.cpp`, `include/ui/Layout.hpp`, `examples/preview/main.cpp`, `tests/imgui_style_test.cpp`, `tests/fixtures/nested_container.ui`, `tests/qt5_import_test.cpp`, `docs/compatibility.md`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (10/10 preview and 8/8 headless tests); `uic -o /tmp/imguiui-nested-container.h tests/fixtures/nested_container.ui` passed. The user supplied `qt2.png` (217 × 120) and `imgui2.png` (1294 × 1065), showing fields in matching order but at very different window sizes. Added explicit 480 × 240 root geometry, margins, spacing and a bottom spacer to make a repeated comparison meaningful. A temporary Qt offscreen probe of the revised fixture reported the panel and first input disabled and the second input enabled. The user confirmed the revised visual and interaction check. Was the smallest step taken to complete the goal? Yes: the existing layout traversal renders descendants and honors their effective enabled state. Remaining: T23 completes the properties-form comparison.
 
 ---
 

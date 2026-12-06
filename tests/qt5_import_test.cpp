@@ -241,9 +241,9 @@ int main(int argc, char** argv)
     const auto nestedContainer = ui::importQt5Form(dir + "nested_container.ui");
     const auto& nestedForm = nestedContainer.form;
     const auto outer = nestedForm.find("outer"), panel = nestedForm.find("panel"), inner = nestedForm.find("inner");
-    const auto disabledInput = nestedForm.find("disabledInput"), enabledInput = nestedForm.find("enabledInput");
-    if (!nestedContainer.diagnostics.empty() || !outer || !panel || !inner || !disabledInput || !enabledInput) return 54;
-    if (std::get<ui::VerticalLayout>(nestedForm.widget(*outer).value).children != std::vector<ui::WidgetId>{*panel, *enabledInput} ||
+    const auto disabledInput = nestedForm.find("disabledInput"), enabledInput = nestedForm.find("enabledInput"), bottomGap = nestedForm.find("bottomGap");
+    if (!nestedContainer.diagnostics.empty() || !outer || !panel || !inner || !disabledInput || !enabledInput || !bottomGap) return 54;
+    if (std::get<ui::VerticalLayout>(nestedForm.widget(*outer).value).children != std::vector<ui::WidgetId>{*panel, *enabledInput, *bottomGap} ||
         std::get<ui::Container>(nestedForm.widget(*panel).value).children != std::vector<ui::WidgetId>{*inner} ||
         std::get<ui::HorizontalLayout>(nestedForm.widget(*inner).value).children != std::vector<ui::WidgetId>{*disabledInput} ||
         nestedForm.isEnabled(*disabledInput) || !nestedForm.isEnabled(*enabledInput) ||
