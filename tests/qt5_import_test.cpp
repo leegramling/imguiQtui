@@ -172,5 +172,24 @@ int main(int argc, char** argv)
                 message.find("stretch") == std::string::npos) return 39;
         }
     }
+    const auto spacers = ui::loadQt5Form(dir + "spacers.ui");
+    const auto horizontal = spacers.find("horizontalGap"), vertical = spacers.find("verticalGap"), defaultGap = spacers.find("defaultGap");
+    const auto spacerRow = spacers.find("row");
+    if (!horizontal || !vertical || !defaultGap || !spacerRow) return 40;
+    const auto& hGap = std::get<ui::Spacer>(spacers.widget(*horizontal).value);
+    const auto& vGap = std::get<ui::Spacer>(spacers.widget(*vertical).value);
+    const auto& dGap = std::get<ui::Spacer>(spacers.widget(*defaultGap).value);
+    if (hGap.orientation != ui::Orientation::Horizontal || hGap.width != 40 || hGap.height != 20 ||
+        hGap.policy != ui::SizePolicy::Expanding || vGap.orientation != ui::Orientation::Vertical ||
+        vGap.width != 4 || vGap.height != 8 || vGap.policy != ui::SizePolicy::Fixed ||
+        dGap.orientation != ui::Orientation::Horizontal || dGap.width != 0 || dGap.policy != ui::SizePolicy::Expanding ||
+        std::get<ui::HorizontalLayout>(spacers.widget(*spacerRow).value).children != std::vector<ui::WidgetId>{*horizontal, *vertical, *defaultGap}) return 41;
+    try { ui::loadQt5Form(dir + "spacer_invalid.ui"); return 42; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("spacer_invalid.ui") == std::string::npos ||
+            message.find("spacer badGap: property sizeType") == std::string::npos) return 43;
+    }
     return 0;
 }

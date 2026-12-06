@@ -1,0 +1,3 @@
+<ui version="4.0"><widget class="QWidget" name="root"><layout class="QHBoxLayout" name="row">
+ <item><spacer name="badGap"><property name="sizeType"><enum>QSizePolicy::Minimum</enum></property></spacer></item>
+ </layout></widget></ui>

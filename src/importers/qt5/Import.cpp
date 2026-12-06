@@ -180,6 +180,48 @@ namespace
         catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
     }
 
+    ui::WidgetId addSpacer(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
+    {
+        const char* name = element.Attribute("name");
+        if (!name || !*name) fail(file, "unnamed spacer");
+        ui::Spacer spacer;
+        bool seenOrientation = false, seenSize = false, seenPolicy = false;
+        for (auto* property = element.FirstChildElement(); property; property = property->NextSiblingElement())
+        {
+            const char* propName = property->Attribute("name");
+            const std::string context = std::string("spacer ") + name + ": property " + (propName ? propName : "<unnamed>");
+            const auto* value = property->FirstChildElement();
+            if (!is(property->Name(), "property") || !value || value->NextSiblingElement()) fail(file, context + ": invalid value");
+            if (is(propName, "orientation") && !seenOrientation && is(value->Name(), "enum"))
+            {
+                if (is(value->GetText(), "Qt::Horizontal")) spacer.orientation = ui::Orientation::Horizontal;
+                else if (is(value->GetText(), "Qt::Vertical")) spacer.orientation = ui::Orientation::Vertical;
+                else fail(file, context + ": unsupported orientation");
+                seenOrientation = true;
+            }
+            else if (is(propName, "sizeType") && !seenPolicy && is(value->Name(), "enum"))
+            {
+                if (is(value->GetText(), "QSizePolicy::Fixed")) spacer.policy = ui::SizePolicy::Fixed;
+                else if (is(value->GetText(), "QSizePolicy::Expanding")) spacer.policy = ui::SizePolicy::Expanding;
+                else fail(file, context + ": unsupported size policy");
+                seenPolicy = true;
+            }
+            else if (is(propName, "sizeHint") && !seenSize && is(value->Name(), "size"))
+            {
+                const auto* width = value->FirstChildElement("width");
+                const auto* height = value->FirstChildElement("height");
+                if (!width || !height || value->FirstChildElement() != width || width->NextSiblingElement() != height || height->NextSiblingElement())
+                    fail(file, context + ": expected width and height");
+                spacer.width = static_cast<float>(nonnegative(*width, file, context));
+                spacer.height = static_cast<float>(nonnegative(*height, file, context));
+                seenSize = true;
+            }
+            else fail(file, context + ": unsupported, duplicate or invalid property");
+        }
+        try { return form.addSpacer(parent, name, spacer); }
+        catch (const std::invalid_argument& error) { fail(file, std::string("spacer ") + name + ": " + error.what()); }
+    }
+
     ui::WidgetId addLayout(ui::Form& form, ui::WidgetId parent, const XMLElement& layout, const std::string& file, int defaultMargin, int defaultSpacing)
     {
         const bool vertical = is(layout.Attribute("class"), "QVBoxLayout");
@@ -218,6 +260,7 @@ namespace
             if (!is(item->Name(), "item") || !child || child->NextSiblingElement())
                 fail(file, context + ": expected item containing one widget or layout");
             if (is(child->Name(), "layout")) items.push_back(addLayout(form, id, *child, file, defaultMargin, defaultSpacing));
+            else if (is(child->Name(), "spacer")) items.push_back(addSpacer(form, id, *child, file));
             else items.push_back(addTextWidget(form, id, *child, file));
         }
         if (const char* stretch = layout.Attribute("stretch"))

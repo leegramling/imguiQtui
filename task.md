@@ -833,14 +833,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T18b — Import QSpacerItem
 
-**Status:** NOT STARTED  
+**Status:** PASS
 **Depends on:** T18a
 
 **Goal:** Import Qt spacer orientation, size hint and supported size type.
 
 **Completion tests:** Verify imported values and actionable diagnostics for unsupported or malformed spacer properties.
 
-**Completion answer:** PENDING
+**Completion answer:** Added spacer import for horizontal/vertical orientation, size hints and Fixed/Expanding size types. Tests cover ordering, defaults, explicit values and unsupported size-type diagnostics. Changed `src/importers/qt5/Import.cpp`, `examples/preview/main.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/spacers.ui`, `tests/fixtures/spacer_invalid.ui`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). `./build/imguiUi --ui tests/fixtures/spacers.ui` reports unsupported rendering until T18d. Omitted spacer values use the model's horizontal, zero-size, expanding defaults. Was the smallest step taken to complete the goal? Yes: this imports spacer values without adding allocation or rendering. Remaining: T18c allocates spacers.
 
 ---
 

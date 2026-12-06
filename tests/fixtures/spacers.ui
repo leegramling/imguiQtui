@@ -1,0 +1,5 @@
+<ui version="4.0"><class>Spacers</class><widget class="QWidget" name="root"><layout class="QHBoxLayout" name="row">
+ <item><spacer name="horizontalGap"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+ <item><spacer name="verticalGap"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>4</width><height>8</height></size></property></spacer></item>
+ <item><spacer name="defaultGap"/></item>
+ </layout></widget></ui>
