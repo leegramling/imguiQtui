@@ -1013,14 +1013,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T22c — Wire properties form callbacks
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T22b
 
 **Goal:** Wire Apply, Reset and checkbox behavior using lambdas.
 
 **Completion tests:** Manual Apply prints current values; Reset restores defaults without emitting programmatic change events.
 
-**Completion answer:** PENDING
+**Completion answer:** Bound Apply, Reset and Visible callbacks for the properties fixture. Apply prints current values; Reset restores the imported initial values through silent programmatic setters. A headless test verifies callback output and reset semantics. Changed `CMakeLists.txt`, `examples/preview/main.cpp`, `examples/preview/PropertiesCallbacks.hpp`, `examples/preview/PropertiesCallbacks.cpp`, `tests/properties_callbacks_test.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (10/10 preview and 8/8 headless tests). The user confirmed editing the name, toggling Visible, Apply output, and Reset restoring defaults in the preview. Was the smallest step taken to complete the goal? Yes: the callbacks use the imported form and existing deferred event queues. Remaining: T23 compares the two previews at two sizes.
 
 ---
 

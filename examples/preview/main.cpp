@@ -4,6 +4,7 @@
 #include <ui/Qt5Import.hpp>
 
 #include "Draw.hpp"
+#include "PropertiesCallbacks.hpp"
 #include "WindowTraits.hpp"
 #ifdef DESIGNERUI_XCB_CLIPBOARD
 #include "XcbClipboard.hpp"
@@ -88,6 +89,7 @@ int main(int argc, char** argv)
         ui::TextEvents edits(form);
         ui::CheckboxEvents toggles(form);
         registerCallbacks(form, events, edits, toggles, form.root());
+        bindPropertiesCallbacks(form, events, toggles, std::cout);
         std::exception_ptr renderError;
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         XcbClipboard clipboard;
