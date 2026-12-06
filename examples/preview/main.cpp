@@ -15,12 +15,15 @@
 
 namespace
 {
-    void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits, ui::WidgetId id)
+    void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits, ui::CheckboxEvents& toggles, ui::WidgetId id)
     {
         const auto& widget = form.widget(id);
         if (std::holds_alternative<ui::Checkbox>(widget.value))
-            throw std::runtime_error("Rendering checkboxes is not supported yet (see T15d).");
-        if (std::holds_alternative<ui::TextInput>(widget.value))
+        {
+            const auto name = widget.name;
+            toggles.onChanged(name, [name](bool value) { std::cout << "Changed: " << name << " = " << (value ? "true" : "false") << std::endl; });
+        }
+        else if (std::holds_alternative<ui::TextInput>(widget.value))
         {
             const auto name = widget.name;
             edits.onChanged(name, [name](const std::string& value) { std::cout << "Changed: " << name << " = " << value << std::endl; });
@@ -31,11 +34,11 @@ namespace
             events.onClick(name, [name] { std::cout << "Clicked: " << name << std::endl; });
         }
         else if (const auto* container = std::get_if<ui::Container>(&widget.value))
-            for (auto child : container->children) registerCallbacks(form, events, edits, child);
+            for (auto child : container->children) registerCallbacks(form, events, edits, toggles, child);
         else if (const auto* vertical = std::get_if<ui::VerticalLayout>(&widget.value))
-            for (auto child : vertical->children) registerCallbacks(form, events, edits, child);
+            for (auto child : vertical->children) registerCallbacks(form, events, edits, toggles, child);
         else if (const auto* horizontal = std::get_if<ui::HorizontalLayout>(&widget.value))
-            for (auto child : horizontal->children) registerCallbacks(form, events, edits, child);
+            for (auto child : horizontal->children) registerCallbacks(form, events, edits, toggles, child);
     }
 }
 
@@ -52,7 +55,8 @@ int main(int argc, char** argv)
         auto form = ui::loadQt5Form(argv[2]);
         ui::ClickEvents events(form);
         ui::TextEvents edits(form);
-        registerCallbacks(form, events, edits, form.root());
+        ui::CheckboxEvents toggles(form);
+        registerCallbacks(form, events, edits, toggles, form.root());
         std::exception_ptr renderError;
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         XcbClipboard clipboard;
@@ -74,13 +78,13 @@ int main(int argc, char** argv)
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         clipboard.install();
 #endif
-        renderImGui->add([&form, &events, &edits, &renderError]() {
+        renderImGui->add([&form, &events, &edits, &toggles, &renderError]() {
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
             try
             {
-                if (!renderError) ui::drawForm(form, events, edits);
+                if (!renderError) ui::drawForm(form, events, edits, toggles);
             }
             catch (...) { renderError = std::current_exception(); }
             ImGui::End();
@@ -108,6 +112,7 @@ int main(int argc, char** argv)
             if (renderError) std::rethrow_exception(renderError);
             events.dispatch();
             edits.dispatch();
+            toggles.dispatch();
         }
     }
     catch (const vsg::Exception& error)

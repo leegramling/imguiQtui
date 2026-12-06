@@ -12,7 +12,8 @@ namespace ui
         Size measureNode(const Form& form, WidgetId id, const LeafMetrics& metrics, std::unordered_map<WidgetId, Size>* cache = nullptr)
         {
             const auto& value = form.widget(id).value;
-            if (std::holds_alternative<Label>(value) || std::holds_alternative<Button>(value) || std::holds_alternative<TextInput>(value))
+            if (std::holds_alternative<Label>(value) || std::holds_alternative<Button>(value) ||
+                std::holds_alternative<TextInput>(value) || std::holds_alternative<Checkbox>(value))
             {
                 const Size size = metrics(id);
                 if (!std::isfinite(size.width) || !std::isfinite(size.height) || size.width < 0 || size.height < 0)

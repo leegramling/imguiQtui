@@ -654,14 +654,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T15d — Render and toggle QCheckBox
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T15b,T15c
 
 **Goal:** Draw imported checkboxes and dispatch user changes after traversal.
 
 **Completion tests:** Manual toggle once per click and verify callback output.
 
-**Completion answer:** PENDING
+**Completion answer:** Added checkbox metrics, rendering and deferred toggle callbacks. Changed `src/layout/Layout.cpp`, `src/backends/imgui/Draw.hpp`, `src/backends/imgui/Draw.cpp`, `examples/preview/main.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). The user confirmed the initial checked states and one matching callback per toggle using `./build/imguiUi --ui tests/fixtures/checkboxes.ui`. Was the smallest step taken to complete the goal? Yes: the renderer uses the existing checkbox value and event queue. Remaining: T16 handles enabled state.
 
 ---
 

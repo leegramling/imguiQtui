@@ -8,7 +8,7 @@
 
 namespace ui
 {
-    void drawForm(const Form& form, ClickEvents& clicks, TextEvents& edits)
+    void drawForm(const Form& form, ClickEvents& clicks, TextEvents& edits, CheckboxEvents& toggles)
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         for (WidgetId id : children)
@@ -40,6 +40,16 @@ namespace ui
                 if (changed) edits.userEdit(id, std::move(text));
                 continue;
             }
+            if (const auto* checkbox = std::get_if<Checkbox>(&form.widget(id).value))
+            {
+                bool checked = checkbox->checked;
+                const auto stableId = std::to_string(id);
+                ImGui::PushID(stableId.c_str());
+                const bool changed = ImGui::Checkbox(checkbox->text.c_str(), &checked);
+                ImGui::PopID();
+                if (changed) toggles.userToggle(id, checked);
+                continue;
+            }
 
             const ImVec2 origin = ImGui::GetCursorScreenPos();
             const ImVec2 available = ImGui::GetContentRegionAvail();
@@ -51,6 +61,12 @@ namespace ui
                     return {size.x, size.y};
                 }
                 if (std::holds_alternative<TextInput>(value)) return {200.0f, ImGui::GetFrameHeight()};
+                if (const auto* checkbox = std::get_if<Checkbox>(&value))
+                {
+                    const auto text = ImGui::CalcTextSize(checkbox->text.c_str(), nullptr, true);
+                    const float box = ImGui::GetFrameHeight();
+                    return {box + (text.x > 0 ? ImGui::GetStyle().ItemInnerSpacing.x + text.x : 0), box};
+                }
                 const auto& button = std::get<Button>(value);
                 const auto size = ImGui::CalcTextSize(button.text.c_str(), nullptr, true);
                 const auto padding = ImGui::GetStyle().FramePadding;
@@ -62,17 +78,21 @@ namespace ui
                 const auto* label = std::get_if<Label>(&form.widget(positioned.id).value);
                 const auto* button = std::get_if<Button>(&form.widget(positioned.id).value);
                 const auto* input = std::get_if<TextInput>(&form.widget(positioned.id).value);
+                const auto* checkbox = std::get_if<Checkbox>(&form.widget(positioned.id).value);
                 const auto& rect = positioned.rect;
-                if ((!label && !button && !input) || rect.width <= 0 || rect.height <= 0) continue;
+                if ((!label && !button && !input && !checkbox) || rect.width <= 0 || rect.height <= 0) continue;
                 std::string text = input ? input->text : std::string{};
+                bool checked = checkbox && checkbox->checked;
                 const auto stableId = std::to_string(positioned.id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::PushClipRect({rect.x, rect.y}, {rect.x + rect.width, rect.y + rect.height}, true);
                 ImGui::SetCursorScreenPos({rect.x, rect.y});
                 bool clicked = false;
                 bool changed = false;
+                bool toggled = false;
                 if (label) ImGui::TextUnformatted(label->text.c_str());
                 else if (button) clicked = ImGui::Button(button->text.c_str(), {rect.width, rect.height});
+                else if (checkbox) toggled = ImGui::Checkbox(checkbox->text.c_str(), &checked);
                 else
                 {
                     ImGui::SetNextItemWidth(rect.width);
@@ -82,6 +102,7 @@ namespace ui
                 ImGui::PopID();
                 if (clicked) clicks.queueClick(positioned.id);
                 if (changed) edits.userEdit(positioned.id, std::move(text));
+                if (toggled) toggles.userToggle(positioned.id, checked);
             }
         }
     }
