@@ -129,9 +129,14 @@ namespace ui
         return add(parent, {std::move(name), Label{std::move(text)}});
     }
 
-    WidgetId Form::addButton(WidgetId parent, std::string name, std::string text)
+    WidgetId Form::addButton(WidgetId parent, std::string name, std::string text, std::string iconPath,
+                             int iconWidth, int iconHeight, ButtonContent content)
     {
-        return add(parent, {std::move(name), Button{std::move(text)}});
+        if ((!iconPath.empty() && (iconWidth <= 0 || iconHeight <= 0)) ||
+            (content != ButtonContent::TextAndIcon && content != ButtonContent::IconOnly &&
+             content != ButtonContent::TextOnly && content != ButtonContent::TextUnderIcon))
+            throw std::invalid_argument("button icon size and content layout are invalid");
+        return add(parent, {std::move(name), Button{std::move(text), std::move(iconPath), iconWidth, iconHeight, content}});
     }
 
     WidgetId Form::addMenuBar(std::string name)

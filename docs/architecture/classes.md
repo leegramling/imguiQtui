@@ -67,6 +67,17 @@ classDiagram
     }
     class Button {
         +string text
+        +string iconPath
+        +int iconWidth
+        +int iconHeight
+        +ButtonContent content
+    }
+    class ButtonContent {
+        <<enumeration>>
+        TextAndIcon
+        IconOnly
+        TextOnly
+        TextUnderIcon
     }
     class MenuBar {
         +vector~WidgetId~ menus
@@ -264,6 +275,16 @@ classDiagram
         +dispatchEvents()
     }
 
+    class ImageTextures {
+        -unordered_map~string, Texture~ textures
+        +compile(context)
+        +id(path, deviceID) ImTextureID
+    }
+    class VsgImGuiTexture {
+        +compile(context)
+        +id(deviceID) ImTextureID
+    }
+
     class ImportResult {
         +Form form
         +vector~ImportDiagnostic~ diagnostics
@@ -324,6 +345,7 @@ classDiagram
     WidgetValue ..> Container
     WidgetValue ..> Label
     WidgetValue ..> Button
+    Button ..> ButtonContent
     WidgetValue ..> MenuBar
     WidgetValue ..> Menu
     WidgetValue ..> MenuAction
@@ -362,6 +384,8 @@ classDiagram
     FormController *-- ComboBoxEvents
     FormController *-- SpinBoxEvents
     FormController *-- SliderEvents
+    ImageTextures ..> Form : reads icon paths
+    ImageTextures *-- VsgImGuiTexture : owns GPU textures
     ImportResult *-- Form
     ImportResult *-- ImportDiagnostic
     Qt5Import ..> ImportResult : creates

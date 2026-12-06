@@ -1,4 +1,5 @@
 #include <ui/ImGuiBackend.hpp>
+#include <ui/ImageTextures.hpp>
 
 #include <ui/Layout.hpp>
 #include <vsgImGui/imgui.h>
@@ -81,6 +82,64 @@ namespace
         return clicked;
     }
 
+    ui::Size buttonSize(const ui::Button& model)
+    {
+        const bool showIcon = !model.iconPath.empty() && model.content != ui::ButtonContent::TextOnly;
+        const bool showText = model.content != ui::ButtonContent::IconOnly && !model.text.empty();
+        const ImVec2 text = ImGui::CalcTextSize(model.text.c_str(), nullptr, true);
+        const auto padding = ImGui::GetStyle().FramePadding;
+        const float gap = showIcon && showText ? ImGui::GetStyle().ItemInnerSpacing.x : 0.0f;
+        if (model.content == ui::ButtonContent::TextUnderIcon && showIcon && showText)
+            return {std::max(static_cast<float>(model.iconWidth), text.x) + 2.0f * padding.x,
+                    static_cast<float>(model.iconHeight) + text.y + ImGui::GetStyle().ItemInnerSpacing.y + 2.0f * padding.y};
+        const float contentWidth = (showIcon ? model.iconWidth : 0.0f) + (showText ? text.x : 0.0f) + gap;
+        const float contentHeight = std::max(showIcon ? static_cast<float>(model.iconHeight) : 0.0f, showText ? text.y : 0.0f);
+        return {contentWidth + 2.0f * padding.x, std::max(contentHeight + 2.0f * padding.y, ImGui::GetFrameHeight())};
+    }
+
+    bool button(const ui::Button& model, ImVec2 size, const ui::Style& style, ImTextureID texture)
+    {
+        if (!texture || model.content == ui::ButtonContent::TextOnly)
+            return button(model.text.c_str(), size, style);
+        FrameBorderScope border(style);
+        const auto naturalSize = buttonSize(model);
+        if (size.x <= 0.0f) size.x = naturalSize.width;
+        if (size.y <= 0.0f) size.y = naturalSize.height;
+        const bool clicked = ImGui::Button("##buttonWithIcon", size);
+        const ImVec2 minimum = ImGui::GetItemRectMin();
+        const ImVec2 maximum = ImGui::GetItemRectMax();
+        const auto padding = ImGui::GetStyle().FramePadding;
+        const bool showIcon = model.content != ui::ButtonContent::TextOnly;
+        const bool showText = model.content != ui::ButtonContent::IconOnly && !model.text.empty();
+        const ImVec2 textSize = ImGui::CalcTextSize(model.text.c_str(), nullptr, true);
+        float imageX = minimum.x + (size.x - model.iconWidth) * 0.5f;
+        float imageY = minimum.y + (size.y - model.iconHeight) * 0.5f;
+        float textX = minimum.x + padding.x;
+        float textY = minimum.y + (size.y - textSize.y) * 0.5f;
+        if (model.content == ui::ButtonContent::TextUnderIcon && showText)
+        {
+            imageX = minimum.x + (size.x - model.iconWidth) * 0.5f;
+            imageY = minimum.y + padding.y;
+            textX = minimum.x + (size.x - textSize.x) * 0.5f;
+            textY = imageY + model.iconHeight + ImGui::GetStyle().ItemInnerSpacing.y;
+        }
+        else if (showText && showIcon)
+        {
+            const float contentWidth = model.iconWidth + ImGui::GetStyle().ItemInnerSpacing.x + textSize.x;
+            imageX = minimum.x + (size.x - contentWidth) * 0.5f;
+            imageY = minimum.y + (size.y - model.iconHeight) * 0.5f;
+            textX = imageX + model.iconWidth + ImGui::GetStyle().ItemInnerSpacing.x;
+            textY = minimum.y + (size.y - textSize.y) * 0.5f;
+        }
+        if (showIcon)
+            ImGui::GetWindowDrawList()->AddImage(texture, {imageX, imageY}, {imageX + model.iconWidth, imageY + model.iconHeight},
+                                                 {0, 0}, {1, 1}, ImGui::GetColorU32(ImVec4(1, 1, 1, 1)));
+        if (showText)
+            ImGui::GetWindowDrawList()->AddText({textX, textY}, ImGui::GetColorU32(ImGuiCol_Text), model.text.c_str());
+        (void)maximum;
+        return clicked;
+    }
+
     void fillRect(const ui::Rect& rect, const ui::Color& background)
     {
         if (rect.width <= 0 || rect.height <= 0) return;
@@ -117,6 +176,13 @@ namespace ui
 {
     void drawForm(const Form& form, const Theme& theme, ClickEvents& clicks, TextEvents& edits,
                   CheckboxEvents& toggles, ComboBoxEvents& combos, SpinBoxEvents& spins, SliderEvents& sliders)
+    {
+        drawForm(form, theme, clicks, edits, toggles, combos, spins, sliders, nullptr);
+    }
+
+    void drawForm(const Form& form, const Theme& theme, ClickEvents& clicks, TextEvents& edits,
+                  CheckboxEvents& toggles, ComboBoxEvents& combos, SpinBoxEvents& spins, SliderEvents& sliders,
+                  const ImageTextures* images)
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         const StatusBar* statusBar = nullptr;
@@ -170,7 +236,8 @@ namespace ui
                 const auto stableId = std::to_string(id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::BeginDisabled(!form.isEnabled(id));
-                const bool clicked = ::button(button->text.c_str(), {}, buttonStyle);
+                const auto texture = images ? images->id(button->iconPath) : ImTextureID{};
+                const bool clicked = ::button(*button, {}, buttonStyle, texture);
                 ImGui::EndDisabled();
                 ImGui::PopID();
                 if (clicked) clicks.queueClick(id);
@@ -307,9 +374,7 @@ namespace ui
                     return {box + (text.x > 0 ? ImGui::GetStyle().ItemInnerSpacing.x + text.x : 0), box};
                 }
                 const auto& button = std::get<Button>(value);
-                const auto size = ImGui::CalcTextSize(button.text.c_str(), nullptr, true);
-                const auto padding = ImGui::GetStyle().FramePadding;
-                return {size.x + 2 * padding.x, size.y + 2 * padding.y};
+                return buttonSize(button);
             };
             const auto result = arrangeLayout(form, id, {origin.x, origin.y, available.x, available.y}, metrics);
             for (const auto& positioned : result.children)
@@ -348,7 +413,11 @@ namespace ui
                 double doubleValue = doubleSpin ? doubleSpin->value : 0.0;
                 int sliderValue = sliderModel ? sliderModel->value : 0;
                 if (label) ImGui::TextUnformatted(label->text.c_str());
-                else if (button) clicked = ::button(button->text.c_str(), {rect.width, rect.height}, form.resolveStyle(positioned.id, theme));
+                else if (button)
+                {
+                    const auto texture = images ? images->id(button->iconPath) : ImTextureID{};
+                    clicked = ::button(*button, {rect.width, rect.height}, form.resolveStyle(positioned.id, theme), texture);
+                }
                 else if (checkbox)
                 {
                     FrameBorderScope border(form.resolveStyle(positioned.id, theme));

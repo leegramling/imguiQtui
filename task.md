@@ -1263,7 +1263,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T30 — Support images and icons on buttons
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T25
 
 **Goal:** Import and render button images/icons suitable for toolbar buttons through reusable ImGui wrappers.
@@ -1272,7 +1272,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Headless tests for import, resource resolution and missing assets; Qt Designer fixture and manual checks for image-only and image-plus-text buttons, resizing and cleanup.
 
-**Completion answer:** PENDING
+**Progress:** Added QPushButton/QToolButton icon import for local `normaloff` paths, icon size and supported text/icon placement. Paths resolve relative to each `.ui`; missing files and Qt resource URLs produce structured warnings. Added a VSG/vsgImGui texture registry with reference-counted cleanup, direct ASCII PPM loading, and optional vsgXchange formats. The build succeeds; import/resource tests pass (1/1), the CPU texture-loading test passes (1/1), and Qt `uic` accepts both fixtures. The user confirmed image-only, mixed-content, text-under-icon, and resize behavior in the preview.
+
+**Completion answer:** QPushButton and QToolButton can display local image icons with configurable icon sizes and supported text/icon placement. Paths resolve relative to the `.ui`; missing files, Qt resource URLs, and alternate icon states are diagnosed. VSG texture resources are owned by `ImageTextures` and released with its lifetime. The user confirmed the icon layouts and resizing in the preview.
 
 ---
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>InvalidIcons</class>
+ <widget class="QWidget" name="root">
+  <layout class="QVBoxLayout" name="layout">
+   <item><widget class="QPushButton" name="missingIcon">
+    <property name="text"><string>Missing</string></property>
+    <property name="icon"><iconset><normaloff>not_found.png</normaloff></iconset></property>
+   </widget></item>
+   <item><widget class="QPushButton" name="resourceIcon">
+    <property name="text"><string>Resource</string></property>
+    <property name="icon"><iconset resource="icons.qrc"><normaloff>:/icons/save.png</normaloff></iconset></property>
+   </widget></item>
+  </layout>
+ </widget>
+ <resources><include location="icons.qrc"/></resources>
+ <connections/>
+</ui>

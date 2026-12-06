@@ -51,7 +51,7 @@ The preview uses VSG and vsgImGui from the sibling `../vsg_deps` checkout. The r
                     --install-prefix /path/to/vsg_deps/install
 ```
 
-The script builds into a separate `build-setup` directory, initializes vsgImGui's Dear ImGui/ImPlot submodules, and installs VSG before vsgImGui. It does not build optional companion libraries such as vsgXchange, which this preview does not use. The existing dependency checkout inspected for this project uses VSG 1.1.14 and vsgImGui 0.7.0; `CMakeLists.txt` requires those minimum compatible package versions. Building from other revisions may require adjustment. Use `--help` for build type, parallel job count, and other path options.
+The script builds into a separate `build-setup` directory, initializes vsgImGui's Dear ImGui/ImPlot submodules, and installs VSG before vsgImGui. It does not build optional companion libraries such as vsgXchange. The preview reads ASCII PPM icons directly; vsgXchange adds support for PNG and other image formats. The existing dependency checkout inspected for this project uses VSG 1.1.14 and vsgImGui 0.7.0; `CMakeLists.txt` requires those minimum compatible package versions. Building from other revisions may require adjustment. Use `--help` for build type, parallel job count, and other path options.
 
 ## Build this project
 
@@ -100,6 +100,8 @@ Optional preview flags select a light theme or style a named widget as the prima
 The preview registers example callbacks: button clicks print a `Clicked:` line, text edits print `Changed:`, checkbox changes are reported, and the properties form's Apply and Reset buttons demonstrate application-side behavior. Applications can use the `designerui_core`, `designerui_qt5_importer`, and `designerui_imgui` CMake targets in a parent CMake build. Load forms through `ui::loadQt5Form` or `ui::importQt5Form`, then use `ui::FormController` to bind named widgets to capturing C++ lambdas and dispatch callbacks deterministically. See [the application binding guide](docs/integration.md#application-bindings) and run `./build/form_binding_example assets/forms/properties.ui` for a headless example.
 
 To preview the QMainWindow menu and status bar sample, run `./build/imguiUi --ui assets/forms/main_window.ui`. Menu actions print their QAction object names to the terminal; Open and About replace the status message, Exit clears it, and disabled actions do not dispatch.
+
+To preview text and image buttons, run `./build/imguiUi --ui assets/forms/button_icons.ui`. The sample uses a small text-based PPM icon, which does not require additional image plugins.
 
 ## Project structure
 

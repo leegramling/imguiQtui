@@ -5,6 +5,7 @@
 #include <charconv>
 #include <cctype>
 #include <cmath>
+#include <filesystem>
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
@@ -56,6 +57,42 @@ namespace
             else if (index + 1 == text.size()) display.push_back('&');
         }
         return display;
+    }
+
+    std::string resolveButtonIcon(const XMLElement& property, const std::string& file, const std::string& object,
+                                  std::vector<ui::ImportDiagnostic>& diagnostics)
+    {
+        const auto* iconSet = property.FirstChildElement();
+        if (!iconSet || !is(iconSet->Name(), "iconset") || iconSet->NextSiblingElement())
+            fail(file, std::string("widget ") + object + ": expected iconset property");
+        for (auto* attribute = iconSet->FirstAttribute(); attribute; attribute = attribute->Next())
+            warn(diagnostics, file, object, attribute->Name());
+        const XMLElement* normal = nullptr;
+        for (auto* variant = iconSet->FirstChildElement(); variant; variant = variant->NextSiblingElement())
+        {
+            if (is(variant->Name(), "normaloff"))
+            {
+                if (normal) fail(file, std::string("widget ") + object + ": duplicate normaloff icon");
+                normal = variant;
+            }
+            else warn(diagnostics, file, object, variant->Name());
+        }
+        if (!normal || !normal->GetText() || !*normal->GetText()) return {};
+        std::filesystem::path source(normal->GetText());
+        if (normal->GetText()[0] == ':')
+        {
+            warn(diagnostics, file, object, "Qt resource icon path");
+            return {};
+        }
+        if (source.is_relative()) source = std::filesystem::path(file).parent_path() / source;
+        source = std::filesystem::absolute(source).lexically_normal();
+        std::error_code error;
+        if (!std::filesystem::is_regular_file(source, error))
+        {
+            warn(diagnostics, file, object, "missing icon asset");
+            return {};
+        }
+        return source.string();
     }
 
     struct ActionInfo { std::string text; bool enabled = true; };
@@ -501,7 +538,9 @@ namespace
         const bool spinBox = is(element.Attribute("class"), "QSpinBox");
         const bool doubleSpinBox = is(element.Attribute("class"), "QDoubleSpinBox");
         const bool slider = is(element.Attribute("class"), "QSlider");
-        if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !comboBox && !spinBox && !doubleSpinBox && !slider && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
+        const bool pushButton = is(element.Attribute("class"), "QPushButton");
+        const bool toolButton = is(element.Attribute("class"), "QToolButton");
+        if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !comboBox && !spinBox && !doubleSpinBox && !slider && !pushButton && !toolButton) || !element.Attribute("name"))
             fail(file, std::string("unsupported or unnamed widget ") + (element.Attribute("name") ? element.Attribute("name") : "<missing name>") +
                        ": class " + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
         if (comboBox) return addComboBox(form, parent, element, file, diagnostics);
@@ -548,17 +587,53 @@ namespace
             catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
         }
         const XMLElement* text = nullptr;
-        bool enabled = true, seenEnabled = false, seenText = false;
+        bool enabled = true, seenEnabled = false, seenText = false, seenIcon = false, seenIconSize = false, seenToolButtonStyle = false;
+        std::string iconPath;
+        int iconWidth = 16, iconHeight = 16;
+        ui::ButtonContent content = pushButton ? ui::ButtonContent::TextAndIcon : ui::ButtonContent::IconOnly;
         for (auto* property = element.FirstChildElement(); property; property = property->NextSiblingElement())
         {
             const char* propName = property->Attribute("name");
             const std::string context = std::string("widget ") + name + ": property " + (propName ? propName : "<unnamed>");
             if (!is(property->Name(), "property")) fail(file, context + ": unsupported element");
-            if (propName && !is(propName, "enabled") && !is(propName, "text") && !is(propName, "minimumSize") &&
+            if ((is(propName, "icon") || is(propName, "iconSize")) && !pushButton && !toolButton)
+            { warn(diagnostics, file, name, propName); continue; }
+            if (is(propName, "toolButtonStyle") && !toolButton)
+            { warn(diagnostics, file, name, propName); continue; }
+            if (propName && !is(propName, "enabled") && !is(propName, "text") && !is(propName, "icon") &&
+                !is(propName, "iconSize") && !is(propName, "toolButtonStyle") && !is(propName, "minimumSize") &&
                 !is(propName, "maximumSize") && !is(propName, "sizePolicy"))
             { warn(diagnostics, file, name, propName); continue; }
             if (sizeBoundProperty(*property, sizing, seenMin, seenMax, file, context)) {}
             else if (sizePolicyProperty(*property, sizing, seenPolicy, file, context)) {}
+            else if (is(propName, "icon") && !seenIcon)
+            {
+                iconPath = resolveButtonIcon(*property, file, name, diagnostics);
+                seenIcon = true;
+            }
+            else if (is(propName, "iconSize") && !seenIconSize)
+            {
+                const auto* size = property->FirstChildElement();
+                const auto* width = size ? size->FirstChildElement("width") : nullptr;
+                const auto* height = size ? size->FirstChildElement("height") : nullptr;
+                if (!size || !is(size->Name(), "size") || size->NextSiblingElement() || !width || !height ||
+                    size->FirstChildElement() != width || width->NextSiblingElement() != height || height->NextSiblingElement() ||
+                    width->QueryIntText(&iconWidth) != tinyxml2::XML_SUCCESS || height->QueryIntText(&iconHeight) != tinyxml2::XML_SUCCESS ||
+                    iconWidth <= 0 || iconHeight <= 0 || iconWidth > 512 || iconHeight > 512)
+                    fail(file, context + ": expected positive icon size up to 512x512");
+                seenIconSize = true;
+            }
+            else if (is(propName, "toolButtonStyle") && !seenToolButtonStyle)
+            {
+                const auto* value = property->FirstChildElement();
+                if (!value || !is(value->Name(), "enum") || value->NextSiblingElement()) fail(file, context + ": expected tool button style enum");
+                if (is(value->GetText(), "Qt::ToolButtonIconOnly")) content = ui::ButtonContent::IconOnly;
+                else if (is(value->GetText(), "Qt::ToolButtonTextOnly")) content = ui::ButtonContent::TextOnly;
+                else if (is(value->GetText(), "Qt::ToolButtonTextBesideIcon")) content = ui::ButtonContent::TextAndIcon;
+                else if (is(value->GetText(), "Qt::ToolButtonTextUnderIcon")) content = ui::ButtonContent::TextUnderIcon;
+                else fail(file, context + ": unsupported tool button style");
+                seenToolButtonStyle = true;
+            }
             else if (is(propName, "enabled") && !seenEnabled)
             {
                 enabled = booleanProperty(*property, file, context);
@@ -573,14 +648,15 @@ namespace
             }
             else fail(file, context + ": unsupported or duplicate property");
         }
-        if (!seenText && !input) fail(file, std::string("widget ") + name + ": expected a single text property");
+        if (!seenText && !input && !toolButton && iconPath.empty()) fail(file, std::string("widget ") + name + ": expected text or an icon");
+        if (toolButton && !seenToolButtonStyle) content = iconPath.empty() ? ui::ButtonContent::TextOnly : ui::ButtonContent::IconOnly;
         const char* value = text && text->GetText() ? text->GetText() : "";
         try
         {
             ui::WidgetId id;
             if (label) id = form.addLabel(parent, name, value);
             else if (input) id = form.addTextInput(parent, name, value);
-            else id = form.addButton(parent, name, value);
+            else id = form.addButton(parent, name, value, std::move(iconPath), iconWidth, iconHeight, content);
             form.setEnabled(id, enabled);
             form.setSizing(id, sizing);
             return id;
@@ -800,7 +876,15 @@ namespace ui
                 }
             }
             else if (is(element->Name(), "class")) {}
-            else if ((is(element->Name(), "resources") || is(element->Name(), "connections")) && !element->FirstChildElement()) {}
+            else if (is(element->Name(), "resources"))
+            {
+                for (auto* include = element->FirstChildElement(); include; include = include->NextSiblingElement())
+                {
+                    if (!is(include->Name(), "include")) fail(filename, std::string("unsupported resources element: ") + include->Name());
+                    warn(diagnostics, filename, include->Attribute("location") ? include->Attribute("location") : "resources", "Qt resource collection");
+                }
+            }
+            else if (is(element->Name(), "connections") && !element->FirstChildElement()) {}
             else if (is(element->Name(), "connections"))
             {
                 const auto* connection = element->FirstChildElement("connection");

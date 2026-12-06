@@ -23,9 +23,15 @@ namespace ui
         std::string text;
     };
 
+    enum class ButtonContent { TextAndIcon, IconOnly, TextOnly, TextUnderIcon };
+
     struct Button
     {
         std::string text;
+        std::string iconPath;
+        int iconWidth = 16;
+        int iconHeight = 16;
+        ButtonContent content = ButtonContent::TextAndIcon;
     };
 
     struct MenuBar
@@ -164,6 +170,7 @@ namespace ui
         explicit Form(std::string rootName);
 
         WidgetId root() const noexcept { return 0; }
+        std::size_t widgetCount() const noexcept { return widgets_.size(); }
         void setInitialSize(ContentSize size);
         std::optional<ContentSize> initialSize() const noexcept { return initialSize_; }
         const Widget& widget(WidgetId id) const;
@@ -176,7 +183,8 @@ namespace ui
         Style resolveStyle(WidgetId id, const Theme& theme) const;
         WidgetId addContainer(WidgetId parent, std::string name);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
-        WidgetId addButton(WidgetId parent, std::string name, std::string text);
+        WidgetId addButton(WidgetId parent, std::string name, std::string text, std::string iconPath = {},
+                           int iconWidth = 16, int iconHeight = 16, ButtonContent content = ButtonContent::TextAndIcon);
         WidgetId addMenuBar(std::string name);
         WidgetId addMenu(WidgetId menuBar, std::string name, std::string text);
         WidgetId addMenuAction(WidgetId menu, std::string name, std::string text, bool enabled = true);

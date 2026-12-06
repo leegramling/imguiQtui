@@ -1,12 +1,16 @@
 #include <vsg/all.h>
 #include <vsgImGui/RenderImGui.h>
 #include <vsgImGui/SendEventsToImGui.h>
+#include <ui/ImageTextures.hpp>
 #include <ui/Qt5Import.hpp>
 #include <ui/FormController.hpp>
 
 #include "PropertiesCallbacks.hpp"
 #include "WindowTraits.hpp"
 #include <ui/ImGuiBackend.hpp>
+#ifdef DESIGNERUI_HAS_VSGXCHANGE
+#include <vsgXchange/all.h>
+#endif
 #ifdef DESIGNERUI_XCB_CLIPBOARD
 #include "XcbClipboard.hpp"
 #endif
@@ -105,6 +109,11 @@ int main(int argc, char** argv)
             else throw std::invalid_argument("Unknown or incomplete preview option: " + std::string(arg));
         }
         auto form = ui::loadQt5Form(argv[2]);
+        auto imageOptions = vsg::Options::create();
+#ifdef DESIGNERUI_HAS_VSGXCHANGE
+        imageOptions->add(vsgXchange::all::create());
+#endif
+        auto imageTextures = ui::ImageTextures::create(form, imageOptions);
         ui::Theme theme;
         if (light)
         {
@@ -181,11 +190,12 @@ int main(int argc, char** argv)
         viewer->addWindow(window);
 
         auto renderImGui = vsgImGui::RenderImGui::create(window);
+        renderImGui->add(imageTextures);
         if (light) ImGui::StyleColorsLight();
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         clipboard.install();
 #endif
-        renderImGui->add([&form, &theme, &controller, &renderError]() {
+        renderImGui->add([&form, &theme, &controller, &imageTextures, &renderError]() {
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
@@ -195,7 +205,7 @@ int main(int argc, char** argv)
             {
                 if (!renderError) ui::drawForm(form, theme, controller.clicks(), controller.textEdits(),
                                               controller.checkboxes(), controller.comboBoxes(),
-                                              controller.spinBoxes(), controller.sliders());
+                                              controller.spinBoxes(), controller.sliders(), imageTextures.get());
             }
             catch (...) { renderError = std::current_exception(); }
             ImGui::End();
