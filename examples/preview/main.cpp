@@ -15,6 +15,8 @@ namespace
     void registerButtons(const ui::Form& form, ui::ClickEvents& events, ui::WidgetId id)
     {
         const auto& widget = form.widget(id);
+        if (std::holds_alternative<ui::TextInput>(widget.value))
+            throw std::runtime_error("Rendering text inputs is not supported yet (see T14d).");
         if (std::holds_alternative<ui::Button>(widget.value))
         {
             const auto name = widget.name;

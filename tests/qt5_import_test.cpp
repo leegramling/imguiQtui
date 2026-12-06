@@ -79,5 +79,15 @@ int main(int argc, char** argv)
         if (message.find("button_invalid.ui") == std::string::npos ||
             message.find("widget badButton: invalid text property") == std::string::npos) return 17;
     }
+    const auto inputs = ui::loadQt5Form(dir + "text_inputs.ui");
+    if (inputs.getText("initial") != "Café 世界" || !inputs.getText("empty").empty() ||
+        !inputs.getText("omitted").empty()) return 18;
+    try { ui::loadQt5Form(dir + "text_input_invalid.ui"); return 19; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("text_input_invalid.ui") == std::string::npos ||
+            message.find("widget input: invalid text property") == std::string::npos) return 20;
+    }
     return 0;
 }

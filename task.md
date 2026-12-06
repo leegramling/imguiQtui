@@ -558,7 +558,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T14b — Import QLineEdit
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T14a
 
 **Goal:** Import initial QLineEdit text and object name.
@@ -567,7 +567,7 @@ If a task contains more than one independently testable change, split it before 
 
 **Completion tests:** Parse initial and empty text; diagnose malformed properties.
 
-**Completion answer:** PENDING
+**Completion answer:** Imported named QLineEdit values, including UTF-8, empty and omitted text; malformed text properties report the file and widget. Changed `src/importers/qt5/Import.cpp`, `examples/preview/main.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/text_inputs.ui`, `tests/fixtures/text_input_invalid.ui`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). Running `./build/imguiUi --ui tests/fixtures/text_inputs.ui` reports unsupported rendering until T14d. Was the smallest step taken to complete the goal? Yes: import is tested independently of rendering and events. Remaining: T14c adds change callbacks.
 
 ---
 

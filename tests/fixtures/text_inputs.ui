@@ -1,0 +1,6 @@
+<ui version="4.0"><class>TextInputs</class><widget class="QWidget" name="root">
+ <layout class="QVBoxLayout" name="column">
+  <item><widget class="QLineEdit" name="initial"><property name="text"><string>Café 世界</string></property></widget></item>
+  <item><widget class="QLineEdit" name="empty"><property name="text"><string/></property></widget></item>
+  <item><widget class="QLineEdit" name="omitted"/></item>
+ </layout></widget></ui>

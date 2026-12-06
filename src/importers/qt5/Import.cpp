@@ -30,19 +30,22 @@ namespace
     void addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
     {
         const bool label = is(element.Attribute("class"), "QLabel");
-        if (!is(element.Name(), "widget") || (!label && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
+        const bool input = is(element.Attribute("class"), "QLineEdit");
+        if (!is(element.Name(), "widget") || (!label && !input && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
             fail(file, std::string("unsupported or unnamed widget: ") + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
         const char* name = element.Attribute("name");
         const auto* property = element.FirstChildElement();
-        if (!property || !is(property->Name(), "property") || !is(property->Attribute("name"), "text") || property->NextSiblingElement())
+        if ((!property && !input) || (property && (!is(property->Name(), "property") || !is(property->Attribute("name"), "text") || property->NextSiblingElement())))
             fail(file, std::string("widget ") + name + ": expected a single text property");
-        const auto* text = property->FirstChildElement();
-        if (!text || !is(text->Name(), "string") || text->NextSiblingElement())
+        const auto* text = property ? property->FirstChildElement() : nullptr;
+        if (property && (!text || !is(text->Name(), "string") || text->NextSiblingElement()))
             fail(file, std::string("widget ") + name + ": invalid text property");
+        const char* value = text && text->GetText() ? text->GetText() : "";
         try
         {
-            if (label) form.addLabel(parent, name, text->GetText() ? text->GetText() : "");
-            else form.addButton(parent, name, text->GetText() ? text->GetText() : "");
+            if (label) form.addLabel(parent, name, value);
+            else if (input) form.addTextInput(parent, name, value);
+            else form.addButton(parent, name, value);
         }
         catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
     }
