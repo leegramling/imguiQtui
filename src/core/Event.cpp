@@ -9,8 +9,10 @@ namespace ui
     {
         const auto id = form_.find(name);
         if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
-        if (!std::holds_alternative<Button>(form_.widget(*id).value))
-            throw std::invalid_argument("widget is not a button: " + std::string(name));
+        const auto& value = form_.widget(*id).value;
+        const auto* action = std::get_if<MenuAction>(&value);
+        if (!std::holds_alternative<Button>(value) && (!action || action->separator))
+            throw std::invalid_argument("widget is not a button or menu action: " + std::string(name));
         return *id;
     }
 
@@ -28,8 +30,10 @@ namespace ui
 
     void ClickEvents::queueClick(WidgetId id)
     {
-        if (!std::holds_alternative<Button>(form_.widget(id).value))
-            throw std::invalid_argument("widget is not a button");
+        const auto& value = form_.widget(id).value;
+        const auto* action = std::get_if<MenuAction>(&value);
+        if (!std::holds_alternative<Button>(value) && (!action || action->separator))
+            throw std::invalid_argument("widget is not a button or menu action");
         if (!form_.isEnabled(id)) return;
         pending_.push_back(id);
     }

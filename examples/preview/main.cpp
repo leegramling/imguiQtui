@@ -60,6 +60,22 @@ namespace
             const auto name = widget.name;
             events.onClick(name, [name] { std::cout << "Clicked: " << name << std::endl; });
         }
+        else if (const auto* menuBar = std::get_if<ui::MenuBar>(&widget.value))
+        {
+            for (const auto menuId : menuBar->menus)
+            {
+                const auto& menu = std::get<ui::Menu>(form.widget(menuId).value);
+                for (const auto actionId : menu.actions)
+                {
+                    const auto& action = std::get<ui::MenuAction>(form.widget(actionId).value);
+                    if (!action.separator)
+                    {
+                        const auto name = form.widget(actionId).name;
+                        events.onClick(name, [name] { std::cout << "Clicked: " << name << std::endl; });
+                    }
+                }
+            }
+        }
         else if (const auto* container = std::get_if<ui::Container>(&widget.value))
             for (auto child : container->children) registerCallbacks(form, events, edits, toggles, combos, spins, sliders, child);
         else if (const auto* vertical = std::get_if<ui::VerticalLayout>(&widget.value))
@@ -158,7 +174,8 @@ int main(int argc, char** argv)
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-            ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+            ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+                                                       ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_MenuBar);
             try
             {
                 if (!renderError) ui::drawForm(form, theme, controller.clicks(), controller.textEdits(),

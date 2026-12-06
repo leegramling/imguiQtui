@@ -134,6 +134,43 @@ namespace ui
         return add(parent, {std::move(name), Button{std::move(text)}});
     }
 
+    WidgetId Form::addMenuBar(std::string name)
+    {
+        return add(root(), {std::move(name), MenuBar{}});
+    }
+
+    WidgetId Form::addMenu(WidgetId menuBar, std::string name, std::string text)
+    {
+        return add(menuBar, {std::move(name), Menu{std::move(text), {}}});
+    }
+
+    WidgetId Form::addMenuAction(WidgetId menu, std::string name, std::string text, bool enabled)
+    {
+        const auto id = add(menu, {std::move(name), MenuAction{std::move(text), false}});
+        setEnabled(id, enabled);
+        return id;
+    }
+
+    WidgetId Form::addMenuSeparator(WidgetId menu, std::string name)
+    {
+        return add(menu, {std::move(name), MenuAction{{}, true}});
+    }
+
+    void Form::setMenuOrder(WidgetId menuBar, std::vector<WidgetId> menus)
+    {
+        auto* bar = std::get_if<MenuBar>(&widgets_.at(menuBar).value);
+        if (!bar) throw std::invalid_argument("widget is not a menu bar");
+        if (menus.size() != bar->menus.size()) throw std::invalid_argument("menu order must include every menu exactly once");
+        auto remaining = bar->menus;
+        for (const auto menu : menus)
+        {
+            if (std::find(remaining.begin(), remaining.end(), menu) == remaining.end())
+                throw std::invalid_argument("menu order contains an unknown or duplicate menu");
+            remaining.erase(std::find(remaining.begin(), remaining.end(), menu));
+        }
+        bar->menus = std::move(menus);
+    }
+
     WidgetId Form::addTextInput(WidgetId parent, std::string name, std::string text)
     {
         return add(parent, {std::move(name), TextInput{std::move(text)}});
@@ -319,7 +356,8 @@ namespace ui
     {
         const auto& parentValue = widgets_.at(parent).value;
         if (!std::holds_alternative<Container>(parentValue) && !std::holds_alternative<VerticalLayout>(parentValue) &&
-            !std::holds_alternative<HorizontalLayout>(parentValue))
+            !std::holds_alternative<HorizontalLayout>(parentValue) && !std::holds_alternative<MenuBar>(parentValue) &&
+            !std::holds_alternative<Menu>(parentValue))
             throw std::invalid_argument("parent cannot contain children");
         if (find(child.name)) throw std::invalid_argument("duplicate widget name: " + child.name);
 
@@ -331,7 +369,9 @@ namespace ui
             auto& value = widgets_[parent].value;
             if (auto* container = std::get_if<Container>(&value)) container->children.push_back(id);
             else if (auto* vertical = std::get_if<VerticalLayout>(&value)) vertical->children.push_back(id);
-            else std::get<HorizontalLayout>(value).children.push_back(id);
+            else if (auto* horizontal = std::get_if<HorizontalLayout>(&value)) horizontal->children.push_back(id);
+            else if (auto* menuBar = std::get_if<MenuBar>(&value)) menuBar->menus.push_back(id);
+            else std::get<Menu>(value).actions.push_back(id);
         }
         catch (...)
         {

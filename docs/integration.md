@@ -31,6 +31,8 @@ controller.dispatchEvents();
 
 `dispatchEvents()` snapshots all pending event types before invoking callbacks and runs them in this fixed order: clicks, text edits, checkbox changes, combo-box changes, spin-box changes, slider changes. Model updates made by user input are visible immediately. Changes queued by callbacks wait until the next `dispatchEvents()` call, and recursive dispatch is ignored. Callback exceptions propagate; the controller resets its dispatch guard so a later dispatch can run. A callback exception aborts the current snapshot, so callbacks not yet invoked in that snapshot are discarded; newly queued events remain pending.
 
+For imported `QMainWindow` forms, menu actions share the click callback queue and are registered by their `QAction` object names. The host ImGui window must include `ImGuiWindowFlags_MenuBar` so the backend can reserve a menu row above the central widget. The `assets/forms/main_window.ui` preview shows ordered menus, separators, disabled actions, and callback output.
+
 The controller references the form and is not copyable or movable. Applications should use `dispatchEvents()` as the single dispatch entry point; dispatching its individual queues separately does not provide the cross-type snapshot guarantee.
 
 T00 inventory, 2026-12-05. The repository initially contained planning documents only: no build configuration, application source, or test framework. Git reported `CODEX_PROMPT.md`, `PLAN.md`, `task.md`, and `.gitignore` as untracked. No repository-specific `AGENTS.md` was found.

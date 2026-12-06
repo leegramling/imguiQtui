@@ -20,6 +20,9 @@ classDiagram
         +addSpinBox(parent, name, value, minimum, maximum, step) WidgetId
         +addDoubleSpinBox(parent, name, value, minimum, maximum, step, decimals) WidgetId
         +addSlider(parent, name, value, minimum, maximum, step, orientation) WidgetId
+        +addMenuBar(name) WidgetId
+        +addMenu(menuBar, name, text) WidgetId
+        +addMenuAction(menu, name, text, enabled) WidgetId
         +getSliderValue(name) int
         +setSliderValue(name, value)
         +getCurrentIndex(name) int
@@ -61,6 +64,17 @@ classDiagram
     }
     class Button {
         +string text
+    }
+    class MenuBar {
+        +vector~WidgetId~ menus
+    }
+    class Menu {
+        +string text
+        +vector~WidgetId~ actions
+    }
+    class MenuAction {
+        +string text
+        +bool separator
     }
     class TextInput {
         +string text
@@ -304,6 +318,9 @@ classDiagram
     WidgetValue ..> Container
     WidgetValue ..> Label
     WidgetValue ..> Button
+    WidgetValue ..> MenuBar
+    WidgetValue ..> Menu
+    WidgetValue ..> MenuAction
     WidgetValue ..> TextInput
     WidgetValue ..> ComboBox
     WidgetValue ..> Checkbox
@@ -312,6 +329,8 @@ classDiagram
     WidgetValue ..> HorizontalLayout
     VerticalLayout o-- Margins
     HorizontalLayout o-- Margins
+    MenuBar o-- Menu
+    Menu o-- MenuAction
     WidgetSizing *-- AxisSizing
     AxisSizing ..> SizePolicy
     Spacer ..> Orientation

@@ -8,6 +8,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 
 namespace
@@ -28,6 +29,165 @@ namespace
               const std::string& object, const char* property)
     {
         diagnostics.push_back({ui::ImportDiagnostic::Severity::Warning, file, object, property, "unsupported property ignored"});
+    }
+
+    bool booleanProperty(const XMLElement& property, const std::string& file, const std::string& context);
+
+    std::string stringProperty(const XMLElement& property, const std::string& file, const std::string& context)
+    {
+        const auto* value = property.FirstChildElement();
+        if (!value || !is(value->Name(), "string") || value->NextSiblingElement())
+            fail(file, context + ": expected a string");
+        return value->GetText() ? value->GetText() : "";
+    }
+
+    std::string qtDisplayText(std::string text)
+    {
+        std::string display;
+        display.reserve(text.size());
+        for (std::size_t index = 0; index < text.size(); ++index)
+        {
+            if (text[index] != '&') { display.push_back(text[index]); continue; }
+            if (index + 1 < text.size() && text[index + 1] == '&')
+            {
+                display.push_back('&');
+                ++index;
+            }
+            else if (index + 1 == text.size()) display.push_back('&');
+        }
+        return display;
+    }
+
+    struct ActionInfo { std::string text; bool enabled = true; };
+
+    ui::WidgetId addMenuBar(ui::Form& form, const XMLElement& menuBar, const XMLElement& root,
+                            const std::string& file, std::vector<ui::ImportDiagnostic>& diagnostics)
+    {
+        const char* name = menuBar.Attribute("name");
+        if (!name || !*name) fail(file, "unnamed QMenuBar");
+        bool menuBarEnabled = true, seenMenuBarEnabled = false;
+        std::unordered_map<std::string, ActionInfo> actions;
+        for (auto* element = root.FirstChildElement("action"); element; element = element->NextSiblingElement("action"))
+        {
+            const char* actionName = element->Attribute("name");
+            if (!actionName || !*actionName) fail(file, "unnamed QAction");
+            ActionInfo info;
+            bool seenText = false, seenEnabled = false;
+            for (auto* property = element->FirstChildElement(); property; property = property->NextSiblingElement())
+            {
+                const char* propertyName = property->Attribute("name");
+                if (!is(property->Name(), "property") || !propertyName) fail(file, std::string("QAction ") + actionName + ": expected named property");
+                if (is(propertyName, "text"))
+                {
+                    if (seenText) fail(file, std::string("QAction ") + actionName + ": duplicate text");
+                    info.text = qtDisplayText(stringProperty(*property, file, std::string("QAction ") + actionName + ": text"));
+                    seenText = true;
+                }
+                else if (is(propertyName, "enabled"))
+                {
+                    if (seenEnabled) fail(file, std::string("QAction ") + actionName + ": duplicate enabled");
+                    info.enabled = booleanProperty(*property, file, std::string("QAction ") + actionName + ": enabled");
+                    seenEnabled = true;
+                }
+                else warn(diagnostics, file, actionName, propertyName);
+            }
+            if (!seenText) fail(file, std::string("QAction ") + actionName + ": missing text");
+            if (!actions.emplace(actionName, std::move(info)).second) fail(file, std::string("duplicate QAction ") + actionName);
+        }
+
+        const auto barId = form.addMenuBar(name);
+        for (auto* property = menuBar.FirstChildElement("property"); property; property = property->NextSiblingElement("property"))
+        {
+            const char* propertyName = property->Attribute("name");
+            if (is(propertyName, "enabled"))
+            {
+                if (seenMenuBarEnabled) fail(file, "QMenuBar: duplicate enabled");
+                menuBarEnabled = booleanProperty(*property, file, "QMenuBar: enabled");
+                seenMenuBarEnabled = true;
+            }
+            else if (propertyName) warn(diagnostics, file, name, propertyName);
+            else fail(file, "QMenuBar: property missing name");
+        }
+        form.setEnabled(barId, menuBarEnabled);
+        std::size_t separatorIndex = 0;
+        std::unordered_map<std::string, ui::WidgetId> menuIds;
+        std::vector<std::string> menuReferences;
+        std::vector<ui::WidgetId> xmlMenuOrder;
+        for (auto* item = menuBar.FirstChildElement(); item; item = item->NextSiblingElement())
+        {
+            if (is(item->Name(), "property")) continue;
+            if (is(item->Name(), "addaction"))
+            {
+                const char* reference = item->Attribute("name");
+                if (!reference || !*reference) fail(file, "QMenuBar: unnamed menu reference");
+                menuReferences.emplace_back(reference);
+                continue;
+            }
+            if (!is(item->Name(), "widget") || !is(item->Attribute("class"), "QMenu"))
+                fail(file, "QMenuBar supports only QMenu children");
+            const char* menuName = item->Attribute("name");
+            if (!menuName || !*menuName) fail(file, "unnamed QMenu");
+            std::string title;
+            bool seenTitle = false, enabled = true, seenEnabled = false;
+            std::vector<std::string> references;
+            for (auto* entry = item->FirstChildElement(); entry; entry = entry->NextSiblingElement())
+            {
+                if (is(entry->Name(), "property"))
+                {
+                    const char* propertyName = entry->Attribute("name");
+                    if (is(propertyName, "title"))
+                    {
+                        if (seenTitle) fail(file, std::string("QMenu ") + menuName + ": duplicate title");
+                        title = qtDisplayText(stringProperty(*entry, file, std::string("QMenu ") + menuName + ": title"));
+                        seenTitle = true;
+                    }
+                    else if (is(propertyName, "enabled"))
+                    {
+                        if (seenEnabled) fail(file, std::string("QMenu ") + menuName + ": duplicate enabled");
+                        enabled = booleanProperty(*entry, file, std::string("QMenu ") + menuName + ": enabled");
+                        seenEnabled = true;
+                    }
+                    else warn(diagnostics, file, menuName, propertyName ? propertyName : "<unnamed>");
+                }
+                else if (is(entry->Name(), "addaction"))
+                {
+                    const char* reference = entry->Attribute("name");
+                    if (!reference || !*reference) fail(file, std::string("QMenu ") + menuName + ": unnamed action reference");
+                    references.emplace_back(reference);
+                }
+                else fail(file, std::string("QMenu ") + menuName + ": unsupported element " + entry->Name());
+            }
+            if (!seenTitle) fail(file, std::string("QMenu ") + menuName + ": missing title");
+            const auto menuId = form.addMenu(barId, menuName, std::move(title));
+            if (!menuIds.emplace(menuName, menuId).second) fail(file, std::string("duplicate QMenu ") + menuName);
+            xmlMenuOrder.push_back(menuId);
+            form.setEnabled(menuId, enabled);
+            for (const auto& reference : references)
+            {
+                if (reference == "separator")
+                {
+                    form.addMenuSeparator(menuId, std::string(menuName) + "_separator_" + std::to_string(++separatorIndex));
+                    continue;
+                }
+                const auto action = actions.find(reference);
+                if (action == actions.end()) fail(file, std::string("QMenu ") + menuName + ": unresolved QAction " + reference);
+                form.addMenuAction(menuId, reference, action->second.text, action->second.enabled);
+            }
+        }
+        if (!menuReferences.empty())
+        {
+            std::vector<ui::WidgetId> menuOrder;
+            for (const auto& reference : menuReferences)
+            {
+                const auto menu = menuIds.find(reference);
+                if (menu == menuIds.end()) fail(file, std::string("QMenuBar: unresolved QMenu ") + reference);
+                menuOrder.push_back(menu->second);
+            }
+            if (menuOrder.size() != xmlMenuOrder.size()) fail(file, "QMenuBar addaction references do not include every menu exactly once");
+            try { form.setMenuOrder(barId, std::move(menuOrder)); }
+            catch (const std::invalid_argument& error) { fail(file, std::string("QMenuBar: ") + error.what()); }
+        }
+        return barId;
     }
 
     int nonnegative(const XMLElement& element, const std::string& file, const std::string& context)
@@ -627,12 +787,15 @@ namespace ui
             else fail(filename, std::string("unsupported ui element: ") + element->Name());
         }
         const auto* root = ui->FirstChildElement("widget");
-        if (!root || !is(root->Attribute("class"), "QWidget") || !root->Attribute("name"))
-            fail(filename, "expected named QWidget root");
+        const bool mainWindow = root && is(root->Attribute("class"), "QMainWindow");
+        if (!root || (!mainWindow && !is(root->Attribute("class"), "QWidget")) || !root->Attribute("name"))
+            fail(filename, "expected named QWidget or QMainWindow root");
         Form form(root->Attribute("name"));
         WidgetSizing rootSizing;
         bool seenMin = false, seenMax = false, seenPolicy = false;
         const XMLElement* child = nullptr;
+        const XMLElement* centralWidget = nullptr;
+        const XMLElement* menuBar = nullptr;
         bool seenEnabled = false, seenGeometry = false;
         for (auto* element = root->FirstChildElement(); element; element = element->NextSiblingElement())
         {
@@ -670,17 +833,45 @@ namespace ui
             }
             else
             {
-                if (child) fail(filename, "root must contain one widget or layout");
-                child = element;
+                if (!mainWindow)
+                {
+                    if (child) fail(filename, "root must contain one widget or layout");
+                    child = element;
+                    continue;
+                }
+                if (is(element->Name(), "action")) continue;
+                if (is(element->Name(), "widget") && is(element->Attribute("class"), "QWidget"))
+                {
+                    if (centralWidget) fail(filename, "QMainWindow has multiple central widgets");
+                    centralWidget = element;
+                }
+                else if (is(element->Name(), "widget") && is(element->Attribute("class"), "QMenuBar"))
+                {
+                    if (menuBar) fail(filename, "QMainWindow has multiple menu bars");
+                    menuBar = element;
+                }
+                else if (is(element->Name(), "widget") && is(element->Attribute("class"), "QStatusBar"))
+                    warn(diagnostics, filename, element->Attribute("name") ? element->Attribute("name") : "statusbar", "QStatusBar");
+                else fail(filename, std::string("QMainWindow: unsupported child ") + element->Name());
             }
         }
         try { form.setSizing(form.root(), rootSizing); }
         catch (const std::invalid_argument& error) { fail(filename, std::string("widget ") + root->Attribute("name") + ": " + error.what()); }
-        if (!child) fail(filename, "root must contain one widget or layout");
-        if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
-        else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QWidget"))
-            addContainerWidget(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
-        else addTextWidget(form, form.root(), *child, filename, diagnostics);
+        if (mainWindow)
+        {
+            if (!centralWidget) fail(filename, "QMainWindow requires a central QWidget");
+            if (!menuBar) fail(filename, "QMainWindow requires a QMenuBar");
+            addMenuBar(form, *menuBar, *root, filename, diagnostics);
+            addContainerWidget(form, form.root(), *centralWidget, filename, defaultMargin, defaultSpacing, diagnostics);
+        }
+        else
+        {
+            if (!child) fail(filename, "root must contain one widget or layout");
+            if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
+            else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QWidget"))
+                addContainerWidget(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
+            else addTextWidget(form, form.root(), *child, filename, diagnostics);
+        }
         return {std::move(form), std::move(diagnostics)};
     }
 

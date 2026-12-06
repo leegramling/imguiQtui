@@ -1229,7 +1229,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T29a — Support a QMainWindow menu bar
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T25,T29
 
 **Goal:** Load a Qt Designer QMainWindow with a central QWidget and a QMenuBar. Render its menus above the central content and let applications bind named actions to C++ callbacks.
@@ -1238,7 +1238,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Open the same fixture in Qt Designer and imguiUi. Verify menu order, ensure a selected action dispatches its callback once and a disabled action dispatches none, and check that the menu bar reserves space when resizing.
 
-**Completion answer:** PENDING
+**Progress:** Added QMainWindow/QMenuBar import with named QAction bindings, menu and action ordering, separators, enabled state, Qt mnemonic display handling, and a sample form. The ImGui preview renders the menu bar using its host window's menu-bar region. The project builds and the headless import/callback test passes (1/1). The user confirmed the menu interaction and resize behavior in Qt Designer and the preview.
+
+**Completion answer:** QMainWindow forms now import a central widget and an ordered QMenuBar. Named QAction callbacks dispatch once through FormController; separators, disabled actions and Qt mnemonic display text are handled. The user confirmed menu order, action behavior and resize space in Qt Designer and the preview.
 
 ---
 

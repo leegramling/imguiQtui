@@ -28,6 +28,23 @@ namespace ui
         std::string text;
     };
 
+    struct MenuBar
+    {
+        std::vector<WidgetId> menus;
+    };
+
+    struct Menu
+    {
+        std::string text;
+        std::vector<WidgetId> actions;
+    };
+
+    struct MenuAction
+    {
+        std::string text;
+        bool separator = false;
+    };
+
     struct TextInput
     {
         std::string text;
@@ -128,7 +145,7 @@ namespace ui
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, Button, TextInput, ComboBox, SpinBox, DoubleSpinBox, Slider, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
+        std::variant<Container, Label, Button, MenuBar, Menu, MenuAction, TextInput, ComboBox, SpinBox, DoubleSpinBox, Slider, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
         std::optional<WidgetId> parent;
         bool enabled = true;
         WidgetSizing sizing;
@@ -155,6 +172,11 @@ namespace ui
         WidgetId addContainer(WidgetId parent, std::string name);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
         WidgetId addButton(WidgetId parent, std::string name, std::string text);
+        WidgetId addMenuBar(std::string name);
+        WidgetId addMenu(WidgetId menuBar, std::string name, std::string text);
+        WidgetId addMenuAction(WidgetId menu, std::string name, std::string text, bool enabled = true);
+        WidgetId addMenuSeparator(WidgetId menu, std::string name);
+        void setMenuOrder(WidgetId menuBar, std::vector<WidgetId> menus);
         WidgetId addTextInput(WidgetId parent, std::string name, std::string text = {});
         WidgetId addComboBox(WidgetId parent, std::string name, std::vector<std::string> items,
                              std::optional<int> currentIndex = std::nullopt);

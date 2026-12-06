@@ -121,6 +121,26 @@ namespace ui
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         for (WidgetId id : children)
         {
+            const auto* bar = std::get_if<MenuBar>(&form.widget(id).value);
+            if (!bar || !ImGui::BeginMenuBar()) continue;
+            for (const auto menuId : bar->menus)
+            {
+                const auto& menu = std::get<Menu>(form.widget(menuId).value);
+                if (!ImGui::BeginMenu(menu.text.c_str(), form.isEnabled(menuId))) continue;
+                for (const auto actionId : menu.actions)
+                {
+                    const auto& action = std::get<MenuAction>(form.widget(actionId).value);
+                    if (action.separator) ImGui::Separator();
+                    else if (ImGui::MenuItem(action.text.c_str(), nullptr, false, form.isEnabled(actionId)))
+                        clicks.queueClick(actionId);
+                }
+                ImGui::EndMenu();
+            }
+            ImGui::EndMenuBar();
+        }
+        for (WidgetId id : children)
+        {
+            if (std::holds_alternative<MenuBar>(form.widget(id).value)) continue;
             if (const auto* label = std::get_if<Label>(&form.widget(id).value))
             {
                 StyleScope style(form.resolveStyle(id, theme));
