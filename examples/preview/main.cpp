@@ -149,6 +149,21 @@ int main(int argc, char** argv)
         registerCallbacks(form, controller.clicks(), controller.textEdits(), controller.checkboxes(),
                           controller.comboBoxes(), controller.spinBoxes(), controller.sliders(), form.root());
         bindPropertiesCallbacks(form, controller.clicks(), controller.checkboxes(), std::cout);
+        if (form.find("statusbar"))
+        {
+            controller.clicks().onClick("actionOpen", [&controller] {
+                controller.setStatusMessage("statusbar", "Open selected");
+                std::cout << "Status: Open selected" << std::endl;
+            });
+            controller.clicks().onClick("actionAbout", [&controller] {
+                controller.setStatusMessage("statusbar", "imguiUi menu bar example");
+                std::cout << "Status: imguiUi menu bar example" << std::endl;
+            });
+            controller.clicks().onClick("actionExit", [&controller] {
+                controller.setStatusMessage("statusbar", {});
+                std::cout << "Status: cleared" << std::endl;
+            });
+        }
         std::exception_ptr renderError;
 #ifdef DESIGNERUI_XCB_CLIPBOARD
         XcbClipboard clipboard;

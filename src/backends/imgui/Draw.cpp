@@ -119,6 +119,9 @@ namespace ui
                   CheckboxEvents& toggles, ComboBoxEvents& combos, SpinBoxEvents& spins, SliderEvents& sliders)
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
+        const StatusBar* statusBar = nullptr;
+        for (const auto id : children)
+            if (const auto* candidate = std::get_if<StatusBar>(&form.widget(id).value)) statusBar = candidate;
         for (WidgetId id : children)
         {
             const auto* bar = std::get_if<MenuBar>(&form.widget(id).value);
@@ -138,9 +141,17 @@ namespace ui
             }
             ImGui::EndMenuBar();
         }
+        float statusHeight = 0.0f;
+        if (statusBar)
+        {
+            statusHeight = ImGui::GetFrameHeight() + 2.0f * ImGui::GetStyle().FramePadding.y;
+            ImGui::BeginChild("##designerui-central", ImVec2(0.0f, -statusHeight), false,
+                              ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+        }
         for (WidgetId id : children)
         {
-            if (std::holds_alternative<MenuBar>(form.widget(id).value)) continue;
+            if (std::holds_alternative<MenuBar>(form.widget(id).value) ||
+                std::holds_alternative<StatusBar>(form.widget(id).value)) continue;
             if (const auto* label = std::get_if<Label>(&form.widget(id).value))
             {
                 StyleScope style(form.resolveStyle(id, theme));
@@ -400,6 +411,21 @@ namespace ui
                 if (spinChanged && doubleSpin) spins.userEditDouble(positioned.id, doubleValue);
                 if (spinChanged && sliderModel) sliders.userChange(positioned.id, sliderValue);
             }
+        }
+        if (statusBar)
+        {
+            ImGui::EndChild();
+            const ImVec2 windowPosition = ImGui::GetWindowPos();
+            const ImVec2 windowPadding = ImGui::GetStyle().WindowPadding;
+            const float width = std::max(0.0f, ImGui::GetWindowWidth() - 2.0f * windowPadding.x);
+            const float y = windowPosition.y + ImGui::GetWindowHeight() - windowPadding.y - statusHeight;
+            ImGui::SetCursorScreenPos({windowPosition.x + windowPadding.x, y});
+            ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetStyleColorVec4(ImGuiCol_MenuBarBg));
+            ImGui::BeginChild("##designerui-statusbar", {width, statusHeight}, true,
+                              ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+            ImGui::TextUnformatted(statusBar->message.c_str());
+            ImGui::EndChild();
+            ImGui::PopStyleColor();
         }
     }
 }

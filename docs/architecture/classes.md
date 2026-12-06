@@ -23,6 +23,9 @@ classDiagram
         +addMenuBar(name) WidgetId
         +addMenu(menuBar, name, text) WidgetId
         +addMenuAction(menu, name, text, enabled) WidgetId
+        +addStatusBar(name) WidgetId
+        +setStatusMessage(name, message)
+        +getStatusMessage(name) string
         +getSliderValue(name) int
         +setSliderValue(name, value)
         +getCurrentIndex(name) int
@@ -75,6 +78,9 @@ classDiagram
     class MenuAction {
         +string text
         +bool separator
+    }
+    class StatusBar {
+        +string message
     }
     class TextInput {
         +string text
@@ -321,6 +327,7 @@ classDiagram
     WidgetValue ..> MenuBar
     WidgetValue ..> Menu
     WidgetValue ..> MenuAction
+    WidgetValue ..> StatusBar
     WidgetValue ..> TextInput
     WidgetValue ..> ComboBox
     WidgetValue ..> Checkbox

@@ -33,6 +33,8 @@ controller.dispatchEvents();
 
 For imported `QMainWindow` forms, menu actions share the click callback queue and are registered by their `QAction` object names. The host ImGui window must include `ImGuiWindowFlags_MenuBar` so the backend can reserve a menu row above the central widget. The `assets/forms/main_window.ui` preview shows ordered menus, separators, disabled actions, and callback output.
 
+An optional `QStatusBar` is available by object name. Replace or clear its message from application callbacks with `controller.setStatusMessage("statusbar", "Saved")` or an empty string. Read it with `controller.statusMessage("statusbar")`. The renderer reserves a row along the bottom of the central content when a status bar exists.
+
 The controller references the form and is not copyable or movable. Applications should use `dispatchEvents()` as the single dispatch entry point; dispatching its individual queues separately does not provide the cross-type snapshot guarantee.
 
 T00 inventory, 2026-12-05. The repository initially contained planning documents only: no build configuration, application source, or test framework. Git reported `CODEX_PROMPT.md`, `PLAN.md`, `task.md`, and `.gitignore` as untracked. No repository-specific `AGENTS.md` was found.

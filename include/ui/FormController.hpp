@@ -2,6 +2,8 @@
 
 #include <ui/Event.hpp>
 
+#include <utility>
+
 namespace ui
 {
     // Coordinates application-owned callbacks for one loaded form. The Form must
@@ -23,6 +25,8 @@ namespace ui
         ComboBoxEvents& comboBoxes() noexcept { return comboBoxes_; }
         SpinBoxEvents& spinBoxes() noexcept { return spinBoxes_; }
         SliderEvents& sliders() noexcept { return sliders_; }
+        const std::string& statusMessage(std::string_view name) const { return form_.getStatusMessage(name); }
+        void setStatusMessage(std::string_view name, std::string message) { form_.setStatusMessage(name, std::move(message)); }
 
         // Dispatches one snapshot in the fixed order: clicks, text, checkboxes,
         // combo boxes, spin boxes, sliders. Callback-triggered edits wait for the

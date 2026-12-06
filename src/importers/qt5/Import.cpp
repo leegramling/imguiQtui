@@ -190,6 +190,29 @@ namespace
         return barId;
     }
 
+    ui::WidgetId addStatusBar(ui::Form& form, const XMLElement& element, const std::string& file,
+                              std::vector<ui::ImportDiagnostic>& diagnostics)
+    {
+        const char* name = element.Attribute("name");
+        if (!name || !*name) fail(file, "unnamed QStatusBar");
+        const auto id = form.addStatusBar(name);
+        bool enabled = true, seenEnabled = false;
+        for (auto* property = element.FirstChildElement("property"); property; property = property->NextSiblingElement("property"))
+        {
+            const char* propertyName = property->Attribute("name");
+            if (is(propertyName, "enabled"))
+            {
+                if (seenEnabled) fail(file, "QStatusBar: duplicate enabled");
+                enabled = booleanProperty(*property, file, "QStatusBar: enabled");
+                seenEnabled = true;
+            }
+            else if (propertyName) warn(diagnostics, file, name, propertyName);
+            else fail(file, "QStatusBar: property missing name");
+        }
+        form.setEnabled(id, enabled);
+        return id;
+    }
+
     int nonnegative(const XMLElement& element, const std::string& file, const std::string& context)
     {
         int value = 0;
@@ -796,6 +819,7 @@ namespace ui
         const XMLElement* child = nullptr;
         const XMLElement* centralWidget = nullptr;
         const XMLElement* menuBar = nullptr;
+        const XMLElement* statusBar = nullptr;
         bool seenEnabled = false, seenGeometry = false;
         for (auto* element = root->FirstChildElement(); element; element = element->NextSiblingElement())
         {
@@ -851,7 +875,10 @@ namespace ui
                     menuBar = element;
                 }
                 else if (is(element->Name(), "widget") && is(element->Attribute("class"), "QStatusBar"))
-                    warn(diagnostics, filename, element->Attribute("name") ? element->Attribute("name") : "statusbar", "QStatusBar");
+                {
+                    if (statusBar) fail(filename, "QMainWindow has multiple status bars");
+                    statusBar = element;
+                }
                 else fail(filename, std::string("QMainWindow: unsupported child ") + element->Name());
             }
         }
@@ -863,6 +890,7 @@ namespace ui
             if (!menuBar) fail(filename, "QMainWindow requires a QMenuBar");
             addMenuBar(form, *menuBar, *root, filename, diagnostics);
             addContainerWidget(form, form.root(), *centralWidget, filename, defaultMargin, defaultSpacing, diagnostics);
+            if (statusBar) addStatusBar(form, *statusBar, filename, diagnostics);
         }
         else
         {

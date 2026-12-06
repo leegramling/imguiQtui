@@ -1246,7 +1246,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T29b — Support a QMainWindow status bar
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T29a
 
 **Goal:** Import an optional QStatusBar and display an application-controlled message along the bottom of the window.
@@ -1255,7 +1255,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Compare status bar placement in Qt Designer and imguiUi. In the sample, have a menu action update the status message. Verify replacement, clearing, resize behavior and a form with the status bar omitted.
 
-**Completion answer:** PENDING
+**Progress:** Added optional QStatusBar import, bottom-row rendering that reserves central content space, and controller APIs to read, replace and clear messages by object name. Open/About replace the sample message and Exit clears it. The project builds and headless menu/status tests pass (1/1), including a form without a status bar. The user confirmed status placement, resize behavior, and message update/clear actions against Qt Designer.
+
+**Completion answer:** QMainWindow forms can include an optional QStatusBar with an application-controlled message. `FormController` supports reading, replacing and clearing the message by object name. The renderer reserves bottom space and keeps the status row at the bottom during resizing. Headless tests cover message changes and forms without a status bar, and the user confirmed the visual behavior.
 
 ---
 

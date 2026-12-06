@@ -104,7 +104,7 @@ namespace ui
         const auto& target = widgets_.at(id);
         const auto& value = target.value;
         WidgetType type;
-        if (std::holds_alternative<Container>(value)) type = WidgetType::Container;
+        if (std::holds_alternative<Container>(value) || std::holds_alternative<StatusBar>(value)) type = WidgetType::Container;
         else if (std::holds_alternative<Label>(value)) type = WidgetType::Label;
         else if (std::holds_alternative<Button>(value)) type = WidgetType::Button;
         else if (std::holds_alternative<TextInput>(value)) type = WidgetType::TextInput;
@@ -169,6 +169,29 @@ namespace ui
             remaining.erase(std::find(remaining.begin(), remaining.end(), menu));
         }
         bar->menus = std::move(menus);
+    }
+
+    WidgetId Form::addStatusBar(std::string name)
+    {
+        return add(root(), {std::move(name), StatusBar{}});
+    }
+
+    const std::string& Form::getStatusMessage(std::string_view name) const
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        const auto* statusBar = std::get_if<StatusBar>(&widgets_[*id].value);
+        if (!statusBar) throw std::invalid_argument("widget is not a status bar: " + std::string(name));
+        return statusBar->message;
+    }
+
+    void Form::setStatusMessage(std::string_view name, std::string message)
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        auto* statusBar = std::get_if<StatusBar>(&widgets_[*id].value);
+        if (!statusBar) throw std::invalid_argument("widget is not a status bar: " + std::string(name));
+        statusBar->message = std::move(message);
     }
 
     WidgetId Form::addTextInput(WidgetId parent, std::string name, std::string text)
