@@ -133,6 +133,13 @@ if(BUILD_TESTING)
     target_include_directories(form_builder_sliders_test PRIVATE tests)
     target_link_libraries(form_builder_sliders_test PRIVATE designerui_qt5_importer)
     add_test(NAME form_builder_sliders_test COMMAND form_builder_sliders_test "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/sliders.ui")
+    add_executable(form_builder_buttons_test tests/form_builder_buttons_test.cpp)
+    target_include_directories(form_builder_buttons_test PRIVATE tests)
+    target_link_libraries(form_builder_buttons_test PRIVATE designerui_qt5_importer)
+    add_test(NAME form_builder_buttons_test COMMAND form_builder_buttons_test
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_icons.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_modes.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/icons/save.ppm")
     add_executable(form_builder_components_test tests/form_builder_components_test.cpp)
     target_include_directories(form_builder_components_test PRIVATE examples/application)
     target_link_libraries(form_builder_components_test PRIVATE designerui_core)

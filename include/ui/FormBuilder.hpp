@@ -11,7 +11,10 @@ namespace ui
     {
     public:
         WidgetId label(std::string name, std::string text);
-        WidgetId button(std::string name, std::string text);
+        WidgetId button(std::string name, std::string text, std::string iconPath = {},
+                        int iconWidth = 16, int iconHeight = 16,
+                        ButtonContent content = ButtonContent::TextAndIcon,
+                        bool checkable = false, bool checked = false);
         WidgetId textInput(std::string name, std::string text = {});
         WidgetId comboBox(std::string name, std::vector<std::string> items,
                           std::optional<int> currentIndex = std::nullopt);

@@ -10,9 +10,12 @@ namespace ui
         return form_.addLabel(parent_, std::move(name), std::move(text));
     }
 
-    WidgetId LayoutBuilder::button(std::string name, std::string text)
+    WidgetId LayoutBuilder::button(std::string name, std::string text, std::string iconPath,
+                                   int iconWidth, int iconHeight, ButtonContent content,
+                                   bool checkable, bool checked)
     {
-        return form_.addButton(parent_, std::move(name), std::move(text));
+        return form_.addButton(parent_, std::move(name), std::move(text), std::move(iconPath),
+                               iconWidth, iconHeight, content, checkable, checked);
     }
 
     WidgetId LayoutBuilder::textInput(std::string name, std::string text)

@@ -1512,7 +1512,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 ## T44 — Add icon and checkable button options to the builder
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T39
 
 **Goal:** Construct buttons with local icons, content placement, and persistent checked state.
@@ -1521,7 +1521,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 **Completion tests:** Build the button icon and button mode fixtures in C++, compare imported model values, and verify existing icon rendering and toggle behavior tests.
 
-**Completion answer:** PENDING
+**Completion answer:** `LayoutBuilder::button` now exposes the existing icon path, icon size, content placement, checkable, and checked options while preserving its existing simple call form. The test compares icon and mode fixtures, including initially checked and disabled buttons; existing rendering and toggle tests pass. All 31 CTest tests pass.
 
 ---
 
