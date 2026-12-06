@@ -846,14 +846,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T18c — Allocate spacers
 
-**Status:** NOT STARTED  
+**Status:** PASS
 **Depends on:** T18b
 
 **Goal:** Measure and allocate fixed and expanding spacers.
 
 **Completion tests:** Test expanding spacer consumes remaining extent, cross-axis behavior and unchanged button order.
 
-**Completion answer:** PENDING
+**Completion answer:** Added spacer measurement and allocation without invoking leaf metrics. Expanding spacers consume available space along their orientation; fixed and cross-axis dimensions retain their size hints. Tests cover expanding space, fixed values, cross-axis behavior and button order. Changed `src/layout/Layout.cpp`, `tests/layout_test.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). Was the smallest step taken to complete the goal? Yes: the layout engine uses the spacer model without adding rendering. Remaining: T18d renders spacer forms and checks resizing.
 
 ---
 

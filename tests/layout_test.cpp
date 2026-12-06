@@ -141,5 +141,30 @@ int main()
     const auto width15 = ui::arrangeLayout(allocation, allocationRow, {0, 0, 15, 12}, simpleMetrics);
     if (!width15.overflow || width15.children[0].rect.width != 5 || width15.children[1].rect.width != 5 ||
         width15.children[2].rect.width != 5) return 27;
+    ui::Form spacerForm("spacer-root");
+    const auto spacerRow = spacerForm.addHorizontalLayout(spacerForm.root(), "row");
+    const auto before = spacerForm.addButton(spacerRow, "before", "Before");
+    const auto spacerId = spacerForm.addSpacer(spacerRow, "gap", {ui::Orientation::Horizontal, 5, 0, ui::SizePolicy::Expanding});
+    const auto after = spacerForm.addButton(spacerRow, "after", "After");
+    const auto spacerMetrics = [](ui::WidgetId) { return ui::Size{10, 8}; };
+    const auto spacerSize = ui::measureConstrainedLayout(spacerForm, spacerRow, spacerMetrics);
+    const auto spacerLayout = ui::arrangeLayout(spacerForm, spacerRow, {0, 0, 100, 20}, spacerMetrics);
+    if (spacerSize.minimum.width != 25 || spacerLayout.overflow || spacerLayout.children.size() != 3 ||
+        spacerLayout.children[0].id != before || spacerLayout.children[1].id != spacerId ||
+        spacerLayout.children[1].rect.width != 80 || spacerLayout.children[2].id != after ||
+        spacerLayout.children[2].rect.x != 90) return 28;
+    ui::Form crossForm("cross-root");
+    const auto crossRow = crossForm.addHorizontalLayout(crossForm.root(), "row");
+    const auto crossGap = crossForm.addSpacer(crossRow, "verticalGap", {ui::Orientation::Vertical, 4, 8, ui::SizePolicy::Expanding});
+    const auto crossButton = crossForm.addButton(crossRow, "button", "Button");
+    const auto crossLayout = ui::arrangeLayout(crossForm, crossRow, {0, 0, 100, 20}, spacerMetrics);
+    if (crossLayout.overflow || crossLayout.children[0].id != crossGap || crossLayout.children[0].rect.width != 4 ||
+        crossLayout.children[0].rect.height != 20 || crossLayout.children[1].id != crossButton ||
+        crossLayout.children[1].rect.x != 4) return 29;
+    ui::Form fixedForm("fixed-root");
+    const auto fixedRow = fixedForm.addHorizontalLayout(fixedForm.root(), "row");
+    fixedForm.addSpacer(fixedRow, "fixedGap", {ui::Orientation::Horizontal, 7, 1, ui::SizePolicy::Fixed});
+    const auto fixedLayout = ui::arrangeLayout(fixedForm, fixedRow, {0, 0, 100, 20}, spacerMetrics);
+    if (fixedLayout.overflow || fixedLayout.children[0].rect.width != 7 || fixedLayout.children[0].rect.height != 1) return 30;
     return 0;
 }
