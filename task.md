@@ -1000,14 +1000,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T22b — Create the properties form
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T22a
 
 **Goal:** Create a Designer-compatible properties form with the planned widgets and layout.
 
 **Completion tests:** Headless import asserts all names, order, initial values, margins, spacing and stretch.
 
-**Completion answer:** PENDING
+**Completion answer:** Added `assets/forms/properties.ui` with the title, name row, visible checkbox, Apply/Reset row and expanding spacer. A headless test checks all names, order, initial values, margins, spacing and stretch with no import warnings. `uic -o /tmp/imguiui-properties-form.h assets/forms/properties.ui` passed. Changed `assets/forms/properties.ui`, `tests/properties_form_test.cpp`, `CMakeLists.txt`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (9/9 preview and 7/7 headless tests). Was the smallest step taken to complete the goal? Yes: the fixture and import test add no application callbacks. Remaining: T22c wires Apply and Reset and requires a manual interaction check.
 
 ---
 

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PropertiesForm</class>
+ <widget class="QWidget" name="PropertiesForm">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>480</width><height>240</height></rect></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="leftMargin"><number>12</number></property>
+   <property name="topMargin"><number>12</number></property>
+   <property name="rightMargin"><number>12</number></property>
+   <property name="bottomMargin"><number>12</number></property>
+   <property name="spacing"><number>8</number></property>
+   <item><widget class="QLabel" name="titleLabel"><property name="text"><string>Properties</string></property></widget></item>
+   <item><layout class="QHBoxLayout" name="nameRow" stretch="0,1">
+    <property name="spacing"><number>8</number></property>
+    <item><widget class="QLabel" name="nameLabel"><property name="text"><string>Name</string></property></widget></item>
+    <item><widget class="QLineEdit" name="nameEdit"><property name="text"><string>Example</string></property></widget></item>
+   </layout></item>
+   <item><widget class="QCheckBox" name="visibleCheckBox">
+    <property name="text"><string>Visible</string></property>
+    <property name="checked"><bool>true</bool></property>
+   </widget></item>
+   <item><layout class="QHBoxLayout" name="buttonRow">
+    <property name="spacing"><number>8</number></property>
+    <item><widget class="QPushButton" name="applyButton"><property name="text"><string>Apply</string></property></widget></item>
+    <item><widget class="QPushButton" name="resetButton"><property name="text"><string>Reset</string></property></widget></item>
+    <item><spacer name="buttonSpacer">
+     <property name="orientation"><enum>Qt::Horizontal</enum></property>
+     <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+    </spacer></item>
+   </layout></item>
+  </layout>
+ </widget>
+ <layoutdefault spacing="0" margin="0"/>
+ <resources/>
+ <connections/>
+</ui>
