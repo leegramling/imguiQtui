@@ -1382,7 +1382,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T36 — Preview a C++-built form without Qt import
 
-**Status:** IN PROGRESS
+**Status:** PASS
 **Depends on:** T34,T35
 
 **Goal:** Render a builder-created form through the existing ImGui backend without loading a `.ui` file or linking the Qt5 importer.
@@ -1391,9 +1391,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Build the code-first preview target without `designerui_qt5_importer`; verify headless bindings and manually compare its controls with the imported properties form.
 
-**Progress:** Added the `imguiUiBuilder` preview target using the existing VSG/ImGui render path and code-built properties form. It links the ImGui backend and application callbacks without linking the Qt5 importer, and has its own `--light`/theme options. The target builds, the link command contains no Qt5 importer, and all CTest checks pass (20/20). Manual visual comparison remains pending.
+**Progress:** Added the `imguiUiBuilder` preview target using the existing VSG/ImGui render path and code-built properties form. It links the ImGui backend and application callbacks without linking the Qt5 importer, and has its own `--light`/theme options. The target builds, the link command contains no Qt5 importer, and all CTest checks pass (20/20). The user confirmed the code-built preview looks and behaves like the imported properties form.
 
-**Completion answer:** PENDING — user visual comparison with the imported properties preview is required.
+**Completion answer:** Code-built forms now render through `imguiUiBuilder` using the existing ImGui backend and application callbacks without loading `.ui` XML or linking the Qt5 importer. The user confirmed its visual and interaction parity with the imported properties form.
 
 ---
 
