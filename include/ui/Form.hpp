@@ -46,6 +46,15 @@ namespace ui
     };
 
     enum class SizePolicy { Fixed, Preferred, Expanding };
+    enum class Orientation { Horizontal, Vertical };
+
+    struct Spacer
+    {
+        Orientation orientation = Orientation::Horizontal;
+        float width = 0;
+        float height = 0;
+        SizePolicy policy = SizePolicy::Expanding;
+    };
 
     struct AxisSizing
     {
@@ -79,7 +88,7 @@ namespace ui
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, Button, TextInput, Checkbox, VerticalLayout, HorizontalLayout> value;
+        std::variant<Container, Label, Button, TextInput, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
         std::optional<WidgetId> parent;
         bool enabled = true;
         WidgetSizing sizing;
@@ -104,6 +113,7 @@ namespace ui
         const std::string& getText(std::string_view name) const;
         void setText(std::string_view name, std::string text);
         WidgetId addCheckbox(WidgetId parent, std::string name, std::string text, bool checked = false);
+        WidgetId addSpacer(WidgetId parent, std::string name, Spacer spacer = {});
         bool getChecked(std::string_view name) const;
         void setChecked(std::string_view name, bool checked);
         WidgetId addVerticalLayout(WidgetId parent, std::string name, Margins margins = {}, int spacing = 0);

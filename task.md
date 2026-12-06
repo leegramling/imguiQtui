@@ -806,28 +806,67 @@ If a task contains more than one independently testable change, split it before 
 
 ---
 
-## T18 — Support expanding QSpacerItem
+## T18a — Model spacer values
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T17d3
 
-**Goal:** Support expanding QSpacerItem.
+**Goal:** Represent spacer orientation, size hint and supported size policy.
 
-**Notes:** Import orientation, size hint and supported size type.
+**Notes:** Core value only; import, allocation and visual checks follow.
 
-**Questions:** How are cross-axis spacers handled?
+**Questions:** Which spacer values and defaults are valid?
 
-**Files:** `src/importers/qt5/`, `src/layout/`, `tests/`
+**Files:** `include/ui/Form.hpp`, `src/core/`, `tests/`
 
-**Completion tests:** Test spacer consumes remaining extent; button order unchanged; manual resize.
+**Completion tests:** Test orientation, dimensions, policy, order and invalid values.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added spacer values with orientation, dimensions and fixed/expanding policies. Tests cover defaults, stored values, ordering through the form, invalid dimensions, unsupported policy and invalid parents.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 5/5 tests passed in each configuration.
+- Actual files changed: `include/ui/Form.hpp`, `src/core/Form.cpp`, `tests/form_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Defaults are horizontal, zero size and expanding; only fixed and expanding spacer policies are accepted. Allocation behavior is deferred.
+- Was the smallest step taken to complete the goal? Yes; the spacer model is independently tested without import or layout changes.
+- Remaining work: T18b imports Qt spacer items.
+
+---
+
+## T18b — Import QSpacerItem
+
+**Status:** NOT STARTED  
+**Depends on:** T18a
+
+**Goal:** Import Qt spacer orientation, size hint and supported size type.
+
+**Completion tests:** Verify imported values and actionable diagnostics for unsupported or malformed spacer properties.
+
+**Completion answer:** PENDING
+
+---
+
+## T18c — Allocate spacers
+
+**Status:** NOT STARTED  
+**Depends on:** T18b
+
+**Goal:** Measure and allocate fixed and expanding spacers.
+
+**Completion tests:** Test expanding spacer consumes remaining extent, cross-axis behavior and unchanged button order.
+
+**Completion answer:** PENDING
+
+---
+
+## T18d — Render forms containing spacers
+
+**Status:** NOT STARTED  
+**Depends on:** T18c
+
+**Goal:** Render forms containing invisible spacers and verify resizing.
+
+**Completion tests:** Manual resize confirms spacer expands and buttons stay in order.
+
+**Completion answer:** PENDING
 
 ---
 
@@ -859,7 +898,7 @@ If a task contains more than one independently testable change, split it before 
 ## T20 — Apply resolved ImGui styles with RAII
 
 **Status:** NOT STARTED  
-**Depends on:** T19,T18
+**Depends on:** T19,T18d
 
 **Goal:** Apply resolved ImGui styles with RAII.
 

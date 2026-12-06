@@ -114,6 +114,17 @@ namespace ui
         return add(parent, {std::move(name), Checkbox{std::move(text), checked}});
     }
 
+    WidgetId Form::addSpacer(WidgetId parent, std::string name, Spacer spacer)
+    {
+        if (!std::isfinite(spacer.width) || !std::isfinite(spacer.height) || spacer.width < 0 || spacer.height < 0)
+            throw std::invalid_argument("spacer dimensions must be finite and nonnegative");
+        if (spacer.orientation != Orientation::Horizontal && spacer.orientation != Orientation::Vertical)
+            throw std::invalid_argument("invalid spacer orientation");
+        if (spacer.policy != SizePolicy::Fixed && spacer.policy != SizePolicy::Expanding)
+            throw std::invalid_argument("unsupported spacer size policy");
+        return add(parent, {std::move(name), spacer});
+    }
+
     bool Form::getChecked(std::string_view name) const
     {
         const auto id = find(name);

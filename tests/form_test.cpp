@@ -136,5 +136,18 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.setSizing(99999, {}); return 39; }
     catch (const std::out_of_range&) {}
+    const auto spacer = form.addSpacer(rowLayout, "gap", {ui::Orientation::Horizontal, 20, 4, ui::SizePolicy::Expanding});
+    const auto defaultSpacer = form.addSpacer(rowLayout, "defaultGap");
+    const auto& gap = std::get<ui::Spacer>(form.widget(spacer).value);
+    const auto& defaultGap = std::get<ui::Spacer>(form.widget(defaultSpacer).value);
+    if (gap.orientation != ui::Orientation::Horizontal || gap.width != 20 || gap.height != 4 ||
+        gap.policy != ui::SizePolicy::Expanding || defaultGap.width != 0 || defaultGap.height != 0 ||
+        defaultGap.policy != ui::SizePolicy::Expanding || form.find("gap") != spacer) return 40;
+    try { form.addSpacer(rowLayout, "bad-gap", {ui::Orientation::Vertical, -1, 0, ui::SizePolicy::Fixed}); return 41; }
+    catch (const std::invalid_argument&) {}
+    try { form.addSpacer(rowLayout, "bad-policy", {ui::Orientation::Vertical, 0, 0, ui::SizePolicy::Preferred}); return 42; }
+    catch (const std::invalid_argument&) {}
+    try { form.addSpacer(first, "bad-parent-gap"); return 43; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }
