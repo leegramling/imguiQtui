@@ -4,6 +4,9 @@
 #include <ui/Qt5Import.hpp>
 
 #include "Draw.hpp"
+#ifdef DESIGNERUI_XCB_CLIPBOARD
+#include "XcbClipboard.hpp"
+#endif
 
 #include <iostream>
 #include <exception>
@@ -12,22 +15,25 @@
 
 namespace
 {
-    void registerButtons(const ui::Form& form, ui::ClickEvents& events, ui::WidgetId id)
+    void registerCallbacks(const ui::Form& form, ui::ClickEvents& events, ui::TextEvents& edits, ui::WidgetId id)
     {
         const auto& widget = form.widget(id);
         if (std::holds_alternative<ui::TextInput>(widget.value))
-            throw std::runtime_error("Rendering text inputs is not supported yet (see T14d).");
-        if (std::holds_alternative<ui::Button>(widget.value))
+        {
+            const auto name = widget.name;
+            edits.onChanged(name, [name](const std::string& value) { std::cout << "Changed: " << name << " = " << value << std::endl; });
+        }
+        else if (std::holds_alternative<ui::Button>(widget.value))
         {
             const auto name = widget.name;
             events.onClick(name, [name] { std::cout << "Clicked: " << name << std::endl; });
         }
         else if (const auto* container = std::get_if<ui::Container>(&widget.value))
-            for (auto child : container->children) registerButtons(form, events, child);
+            for (auto child : container->children) registerCallbacks(form, events, edits, child);
         else if (const auto* vertical = std::get_if<ui::VerticalLayout>(&widget.value))
-            for (auto child : vertical->children) registerButtons(form, events, child);
+            for (auto child : vertical->children) registerCallbacks(form, events, edits, child);
         else if (const auto* horizontal = std::get_if<ui::HorizontalLayout>(&widget.value))
-            for (auto child : horizontal->children) registerButtons(form, events, child);
+            for (auto child : horizontal->children) registerCallbacks(form, events, edits, child);
     }
 }
 
@@ -43,8 +49,12 @@ int main(int argc, char** argv)
     {
         auto form = ui::loadQt5Form(argv[2]);
         ui::ClickEvents events(form);
-        registerButtons(form, events, form.root());
+        ui::TextEvents edits(form);
+        registerCallbacks(form, events, edits, form.root());
         std::exception_ptr renderError;
+#ifdef DESIGNERUI_XCB_CLIPBOARD
+        XcbClipboard clipboard;
+#endif
         auto traits = vsg::WindowTraits::create();
         traits->windowTitle = "imguiUi";
 
@@ -59,13 +69,16 @@ int main(int argc, char** argv)
         viewer->addWindow(window);
 
         auto renderImGui = vsgImGui::RenderImGui::create(window);
-        renderImGui->add([&form, &events, &renderError]() {
+#ifdef DESIGNERUI_XCB_CLIPBOARD
+        clipboard.install();
+#endif
+        renderImGui->add([&form, &events, &edits, &renderError]() {
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
             try
             {
-                if (!renderError) ui::drawForm(form, events);
+                if (!renderError) ui::drawForm(form, events, edits);
             }
             catch (...) { renderError = std::current_exception(); }
             ImGui::End();
@@ -83,12 +96,16 @@ int main(int argc, char** argv)
 
         while (viewer->advanceToNextFrame())
         {
+#ifdef DESIGNERUI_XCB_CLIPBOARD
+            clipboard.poll();
+#endif
             viewer->handleEvents();
             viewer->update();
             viewer->recordAndSubmit();
             viewer->present();
             if (renderError) std::rethrow_exception(renderError);
             events.dispatch();
+            edits.dispatch();
         }
     }
     catch (const vsg::Exception& error)

@@ -2,12 +2,13 @@
 
 #include <ui/Layout.hpp>
 #include <vsgImGui/imgui.h>
+#include <vsgImGui/imgui_stdlib.h>
 
 #include <string>
 
 namespace ui
 {
-    void drawForm(const Form& form, ClickEvents& events)
+    void drawForm(const Form& form, ClickEvents& clicks, TextEvents& edits)
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         for (WidgetId id : children)
@@ -26,7 +27,17 @@ namespace ui
                 ImGui::PushID(stableId.c_str());
                 const bool clicked = ImGui::Button(button->text.c_str());
                 ImGui::PopID();
-                if (clicked) events.queueClick(id);
+                if (clicked) clicks.queueClick(id);
+                continue;
+            }
+            if (const auto* input = std::get_if<TextInput>(&form.widget(id).value))
+            {
+                auto text = input->text;
+                const auto stableId = std::to_string(id);
+                ImGui::PushID(stableId.c_str());
+                const bool changed = ImGui::InputText("##input", &text);
+                ImGui::PopID();
+                if (changed) edits.userEdit(id, std::move(text));
                 continue;
             }
 
@@ -39,6 +50,7 @@ namespace ui
                     const auto size = ImGui::CalcTextSize(label->text.c_str());
                     return {size.x, size.y};
                 }
+                if (std::holds_alternative<TextInput>(value)) return {200.0f, ImGui::GetFrameHeight()};
                 const auto& button = std::get<Button>(value);
                 const auto size = ImGui::CalcTextSize(button.text.c_str(), nullptr, true);
                 const auto padding = ImGui::GetStyle().FramePadding;
@@ -49,18 +61,27 @@ namespace ui
             {
                 const auto* label = std::get_if<Label>(&form.widget(positioned.id).value);
                 const auto* button = std::get_if<Button>(&form.widget(positioned.id).value);
+                const auto* input = std::get_if<TextInput>(&form.widget(positioned.id).value);
                 const auto& rect = positioned.rect;
-                if ((!label && !button) || rect.width <= 0 || rect.height <= 0) continue;
+                if ((!label && !button && !input) || rect.width <= 0 || rect.height <= 0) continue;
+                std::string text = input ? input->text : std::string{};
                 const auto stableId = std::to_string(positioned.id);
                 ImGui::PushID(stableId.c_str());
                 ImGui::PushClipRect({rect.x, rect.y}, {rect.x + rect.width, rect.y + rect.height}, true);
                 ImGui::SetCursorScreenPos({rect.x, rect.y});
                 bool clicked = false;
+                bool changed = false;
                 if (label) ImGui::TextUnformatted(label->text.c_str());
-                else clicked = ImGui::Button(button->text.c_str(), {rect.width, rect.height});
+                else if (button) clicked = ImGui::Button(button->text.c_str(), {rect.width, rect.height});
+                else
+                {
+                    ImGui::SetNextItemWidth(rect.width);
+                    changed = ImGui::InputText("##input", &text);
+                }
                 ImGui::PopClipRect();
                 ImGui::PopID();
-                if (clicked) events.queueClick(positioned.id);
+                if (clicked) clicks.queueClick(positioned.id);
+                if (changed) edits.userEdit(positioned.id, std::move(text));
             }
         }
     }

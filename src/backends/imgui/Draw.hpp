@@ -4,5 +4,5 @@
 
 namespace ui
 {
-    void drawForm(const Form& form, ClickEvents& events);
+    void drawForm(const Form& form, ClickEvents& clicks, TextEvents& edits);
 }

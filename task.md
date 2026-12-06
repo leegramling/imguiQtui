@@ -588,7 +588,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T14d — Render and edit QLineEdit
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T14b,T14c
 
 **Goal:** Render imported QLineEdit and queue user change events.
@@ -597,7 +597,7 @@ If a task contains more than one independently testable change, split it before 
 
 **Completion tests:** Manual edit including non-ASCII and long string; verify one callback per change.
 
-**Completion answer:** PENDING
+**Completion answer:** Added `std::string` ImGui text input, layout metrics and deferred change dispatch; demo callbacks print the name and new value. Changed `src/layout/Layout.cpp`, `src/backends/imgui/Draw.hpp`, `src/backends/imgui/Draw.cpp`, `examples/preview/main.cpp`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). The user reported pasting Café did not reach the field or callback. Added an XCB desktop clipboard adapter in `examples/preview/XcbClipboard.hpp`, `examples/preview/XcbClipboard.cpp`, and `CMakeLists.txt`; preview build and 5/5 CTest tests pass. The user confirmed that pasting Café works and supplied one callback line containing a longer pasted value. Was the smallest step taken to complete the goal? Yes: this connects existing value and event types and adds the missing native clipboard integration. Remaining: T15 adds checkboxes. The clipboard adapter supports direct UTF8_STRING transfers only, not INCR transfers. The installed vsgImGui key handler forwards only character values below 255, the native XCB path supplies key symbols rather than composed text, and full Unicode keyboard input and font coverage remain unverified.
 
 ---
 
