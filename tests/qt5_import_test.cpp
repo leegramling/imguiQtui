@@ -100,6 +100,27 @@ int main(int argc, char** argv)
     {
         if (std::string(error.what()).find("current index is outside its item list") == std::string::npos) return 53;
     }
+    const auto spinImport = ui::importQt5Form(dir + "spinboxes.ui");
+    const auto& spins = spinImport.form;
+    const auto count = spins.find("count"), ratio = spins.find("ratio"), defaultCount = spins.find("defaultCount"), disabledRatio = spins.find("disabledRatio");
+    if (!count || !ratio || !defaultCount || !disabledRatio || spins.getIntValue("count") != 7 ||
+        spins.getDoubleValue("ratio") != 1.25 || spins.getIntValue("defaultCount") != 0 ||
+        spins.isEnabled(*disabledRatio)) return 54;
+    if (!spinImport.diagnostics.empty()) return 58;
+    const auto& countModel = std::get<ui::SpinBox>(spins.widget(*count).value);
+    const auto& ratioModel = std::get<ui::DoubleSpinBox>(spins.widget(*ratio).value);
+    if (countModel.minimum != -5 || countModel.maximum != 15 || countModel.step != 2 ||
+        ratioModel.minimum != -1.5 || ratioModel.maximum != 2.5 || ratioModel.step != 0.25 || ratioModel.decimals != 2) return 55;
+    try { ui::loadQt5Form(dir + "spinbox_invalid_range.ui"); return 56; }
+    catch (const std::runtime_error& error)
+    {
+        const std::string message = error.what();
+        if (message.find("spinbox_invalid_range.ui") == std::string::npos ||
+            message.find("range must be ordered") == std::string::npos) return 57;
+    }
+    const auto unsupportedSpin = ui::importQt5Form(dir + "spinbox_unsupported.ui");
+    if (unsupportedSpin.diagnostics.size() != 1 || unsupportedSpin.diagnostics.front().object != "count" ||
+        unsupportedSpin.diagnostics.front().property != "wrapping") return 59;
     const auto checks = ui::loadQt5Form(dir + "checkboxes.ui");
     const auto visible = checks.find("visible"), hidden = checks.find("hidden"), defaultCheck = checks.find("defaultCheck");
     if (!visible || !hidden || !defaultCheck || !checks.getChecked("visible") || checks.getChecked("hidden") ||

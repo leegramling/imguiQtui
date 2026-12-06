@@ -2,6 +2,8 @@
 
 #include <stdexcept>
 #include <cmath>
+#include <algorithm>
+#include <limits>
 #include <utility>
 
 namespace
@@ -25,6 +27,14 @@ namespace
         if (axis.policy != ui::SizePolicy::Fixed && axis.policy != ui::SizePolicy::Preferred &&
             axis.policy != ui::SizePolicy::Expanding)
             throw std::invalid_argument("invalid size policy");
+    }
+
+    double roundDecimals(double value, int decimals)
+    {
+        const double scale = std::pow(10.0, decimals);
+        if (std::abs(value) <= std::numeric_limits<double>::max() / scale)
+            value = std::round(value * scale) / scale;
+        return value;
     }
 }
 
@@ -99,6 +109,8 @@ namespace ui
         else if (std::holds_alternative<Button>(value)) type = WidgetType::Button;
         else if (std::holds_alternative<TextInput>(value)) type = WidgetType::TextInput;
         else if (std::holds_alternative<ComboBox>(value)) type = WidgetType::ComboBox;
+        else if (std::holds_alternative<SpinBox>(value)) type = WidgetType::SpinBox;
+        else if (std::holds_alternative<DoubleSpinBox>(value)) type = WidgetType::DoubleSpinBox;
         else if (std::holds_alternative<Checkbox>(value)) type = WidgetType::Checkbox;
         else if (std::holds_alternative<Spacer>(value)) type = WidgetType::Spacer;
         else if (std::holds_alternative<HorizontalLayout>(value)) type = WidgetType::Row;
@@ -133,6 +145,61 @@ namespace ui
         if (selected < -1 || selected >= static_cast<int>(items.size()) || (items.empty() && selected != -1))
             throw std::out_of_range("combo box current index is outside its item list");
         return add(parent, {std::move(name), ComboBox{std::move(items), selected}});
+    }
+
+    WidgetId Form::addSpinBox(WidgetId parent, std::string name, int value, int minimum, int maximum, int step)
+    {
+        if (minimum > maximum || step <= 0) throw std::invalid_argument("spin box range must be ordered and step must be positive");
+        return add(parent, {std::move(name), SpinBox{std::clamp(value, minimum, maximum), minimum, maximum, step}});
+    }
+
+    WidgetId Form::addDoubleSpinBox(WidgetId parent, std::string name, double value, double minimum,
+                                    double maximum, double step, int decimals)
+    {
+        if (!std::isfinite(minimum) || !std::isfinite(maximum) || !std::isfinite(step) || !std::isfinite(value) ||
+            minimum > maximum || step <= 0 || decimals < 0 || decimals > 9)
+            throw std::invalid_argument("double spin box requires finite ordered bounds, positive step and 0..9 decimals");
+        value = std::clamp(roundDecimals(value, decimals), minimum, maximum);
+        return add(parent, {std::move(name), DoubleSpinBox{value, minimum, maximum, step, decimals}});
+    }
+
+    int Form::getIntValue(std::string_view name) const
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        const auto* spin = std::get_if<SpinBox>(&widgets_[*id].value);
+        if (!spin) throw std::invalid_argument("widget is not an integer spin box: " + std::string(name));
+        return spin->value;
+    }
+
+    void Form::setIntValue(std::string_view name, int value)
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        auto* spin = std::get_if<SpinBox>(&widgets_[*id].value);
+        if (!spin) throw std::invalid_argument("widget is not an integer spin box: " + std::string(name));
+        spin->value = std::clamp(value, spin->minimum, spin->maximum);
+    }
+
+    double Form::getDoubleValue(std::string_view name) const
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        const auto* spin = std::get_if<DoubleSpinBox>(&widgets_[*id].value);
+        if (!spin) throw std::invalid_argument("widget is not a double spin box: " + std::string(name));
+        return spin->value;
+    }
+
+    void Form::setDoubleValue(std::string_view name, double value)
+    {
+        const auto id = find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        auto* spin = std::get_if<DoubleSpinBox>(&widgets_[*id].value);
+        if (!spin) throw std::invalid_argument("widget is not a double spin box: " + std::string(name));
+        if (!std::isfinite(value)) throw std::invalid_argument("double spin box value must be finite");
+        value = std::clamp(value, spin->minimum, spin->maximum);
+        value = roundDecimals(value, spin->decimals);
+        spin->value = std::clamp(value, spin->minimum, spin->maximum);
     }
 
     int Form::getCurrentIndex(std::string_view name) const

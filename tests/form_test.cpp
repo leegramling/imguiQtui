@@ -106,6 +106,24 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.getCurrentIndex("missing"); return 50; }
     catch (const std::invalid_argument&) {}
+    const auto integerSpin = form.addSpinBox(rowLayout, "integerSpin", 12, -5, 10, 2);
+    const auto doubleSpin = form.addDoubleSpinBox(rowLayout, "doubleSpin", 1.236, -2.0, 2.0, 0.25, 2);
+    if (form.getIntValue("integerSpin") != 10 || form.getDoubleValue("doubleSpin") != 1.24 ||
+        !std::holds_alternative<ui::SpinBox>(form.widget(integerSpin).value) ||
+        !std::holds_alternative<ui::DoubleSpinBox>(form.widget(doubleSpin).value)) return 51;
+    form.setIntValue("integerSpin", -8);
+    form.setDoubleValue("doubleSpin", 1.236);
+    if (form.getDoubleValue("doubleSpin") != 1.24) return 57;
+    form.setDoubleValue("doubleSpin", 3.0);
+    if (form.getIntValue("integerSpin") != -5 || form.getDoubleValue("doubleSpin") != 2.0) return 52;
+    try { form.addSpinBox(rowLayout, "badSpin", 0, 10, -10); return 53; }
+    catch (const std::invalid_argument&) {}
+    try { form.addDoubleSpinBox(rowLayout, "badDoubleSpin", 0, 0, 1, 0, 2); return 54; }
+    catch (const std::invalid_argument&) {}
+    try { form.setDoubleValue("doubleSpin", std::numeric_limits<double>::infinity()); return 55; }
+    catch (const std::invalid_argument&) {}
+    try { form.getIntValue("first"); return 56; }
+    catch (const std::invalid_argument&) {}
     const auto checked = form.addCheckbox(rowLayout, "visible", "Visible", true);
     const auto unchecked = form.addCheckbox(rowLayout, "defaultCheck", "Default");
     if (!form.getChecked("visible") || form.getChecked("defaultCheck") ||

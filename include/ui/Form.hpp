@@ -39,6 +39,23 @@ namespace ui
         int currentIndex = -1;
     };
 
+    struct SpinBox
+    {
+        int value = 0;
+        int minimum = 0;
+        int maximum = 99;
+        int step = 1;
+    };
+
+    struct DoubleSpinBox
+    {
+        double value = 0;
+        double minimum = 0;
+        double maximum = 99;
+        double step = 1;
+        int decimals = 2;
+    };
+
     struct Checkbox
     {
         std::string text;
@@ -102,7 +119,7 @@ namespace ui
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, Button, TextInput, ComboBox, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
+        std::variant<Container, Label, Button, TextInput, ComboBox, SpinBox, DoubleSpinBox, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
         std::optional<WidgetId> parent;
         bool enabled = true;
         WidgetSizing sizing;
@@ -132,6 +149,13 @@ namespace ui
         WidgetId addTextInput(WidgetId parent, std::string name, std::string text = {});
         WidgetId addComboBox(WidgetId parent, std::string name, std::vector<std::string> items,
                              std::optional<int> currentIndex = std::nullopt);
+        WidgetId addSpinBox(WidgetId parent, std::string name, int value = 0, int minimum = 0, int maximum = 99, int step = 1);
+        WidgetId addDoubleSpinBox(WidgetId parent, std::string name, double value = 0, double minimum = 0,
+                                  double maximum = 99, double step = 1, int decimals = 2);
+        int getIntValue(std::string_view name) const;
+        void setIntValue(std::string_view name, int value);
+        double getDoubleValue(std::string_view name) const;
+        void setDoubleValue(std::string_view name, double value);
         int getCurrentIndex(std::string_view name) const;
         void setCurrentIndex(std::string_view name, int currentIndex);
         // References may be invalidated by adding widgets or updating this value.

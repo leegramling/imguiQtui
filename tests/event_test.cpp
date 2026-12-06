@@ -149,5 +149,43 @@ int main()
     checkEvents.userToggle(disabledCheck, false);
     events.dispatch(); textEvents.dispatch(); checkEvents.dispatch();
     if (disabledCalls != 3) return 28;
+    const auto integerSpin = form.addSpinBox(form.root(), "integerSpin", 2, -5, 5, 1);
+    const auto doubleSpin = form.addDoubleSpinBox(form.root(), "doubleSpin", 0.5, -1.0, 1.0, 0.25, 2);
+    const auto disabledSpinParent = form.addContainer(form.root(), "disabledSpinParent");
+    const auto disabledSpin = form.addSpinBox(disabledSpinParent, "disabledSpin", 1, 0, 5);
+    ui::SpinBoxEvents spinEvents(form);
+    std::vector<int> integerChanges;
+    std::vector<double> doubleChanges;
+    spinEvents.onIntChanged("integerSpin", [&](int value) {
+        integerChanges.push_back(value);
+        if (value == 4) { spinEvents.userEditDouble(doubleSpin, 0.75); spinEvents.dispatch(); }
+    });
+    spinEvents.onDoubleChanged("doubleSpin", [&](double value) { doubleChanges.push_back(value); });
+    form.setIntValue("integerSpin", 3);
+    spinEvents.dispatch();
+    if (!integerChanges.empty()) return 38;
+    spinEvents.userEditInt(integerSpin, 8);
+    if (form.getIntValue("integerSpin") != 5) return 39;
+    spinEvents.userEditInt(integerSpin, 4);
+    if (!integerChanges.empty() || form.getIntValue("integerSpin") != 4) return 40;
+    spinEvents.dispatch();
+    if (integerChanges != std::vector<int>{5, 4} || doubleChanges.size() != 0 || form.getDoubleValue("doubleSpin") != 0.75) return 41;
+    spinEvents.dispatch();
+    if (doubleChanges != std::vector<double>{0.75}) return 42;
+    form.setEnabled(disabledSpinParent, false);
+    spinEvents.onIntChanged("disabledSpin", [&](int) { ++disabledCalls; });
+    spinEvents.userEditInt(disabledSpin, 3);
+    spinEvents.dispatch();
+    if (form.getIntValue("disabledSpin") != 1 || disabledCalls != 3) return 43;
+    spinEvents.removeChanged("integerSpin");
+    spinEvents.userEditInt(integerSpin, 3);
+    spinEvents.dispatch();
+    if (integerChanges.size() != 2) return 44;
+    try { spinEvents.onIntChanged("missing", [](int) {}); return 45; }
+    catch (const std::invalid_argument&) {}
+    try { spinEvents.onDoubleChanged("integerSpin", [](double) {}); return 46; }
+    catch (const std::invalid_argument&) {}
+    try { spinEvents.userEditInt(button, 0); return 47; }
+    catch (const std::invalid_argument&) {}
     return 0;
 }

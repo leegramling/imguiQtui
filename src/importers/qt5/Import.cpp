@@ -4,6 +4,7 @@
 
 #include <charconv>
 #include <cctype>
+#include <cmath>
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
@@ -181,6 +182,76 @@ namespace
         catch (const std::exception& error) { fail(file, std::string("combo box ") + name + ": " + error.what()); }
     }
 
+    ui::WidgetId addSpinBox(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file,
+                            std::vector<ui::ImportDiagnostic>& diagnostics, bool floatingPoint)
+    {
+        const char* name = element.Attribute("name");
+        if (!name || !*name) fail(file, "unnamed numeric spin box");
+        int intValue = 0, intMinimum = 0, intMaximum = 99, intStep = 1, decimals = 2;
+        double doubleValue = 0, doubleMinimum = 0, doubleMaximum = 99, doubleStep = 1;
+        bool enabled = true, seenEnabled = false, seenValue = false, seenMinimum = false;
+        bool seenMaximum = false, seenStep = false, seenDecimals = false;
+        for (auto* property = element.FirstChildElement(); property; property = property->NextSiblingElement())
+        {
+            const char* propName = property->Attribute("name");
+            const std::string context = std::string("spin box ") + name + ": property " + (propName ? propName : "<unnamed>");
+            if (!is(property->Name(), "property") || !propName) fail(file, context + ": expected named property");
+            const bool recognized = is(propName, "enabled") || is(propName, "value") || is(propName, "minimum") ||
+                is(propName, "maximum") || is(propName, "singleStep") || (floatingPoint && is(propName, "decimals"));
+            if (!recognized) { warn(diagnostics, file, name, propName); continue; }
+            const auto* value = property->FirstChildElement();
+            if (!value || value->NextSiblingElement()) fail(file, context + ": invalid value");
+            if (is(propName, "enabled"))
+            {
+                if (seenEnabled) fail(file, context + ": duplicate property");
+                enabled = booleanProperty(*property, file, context);
+                seenEnabled = true;
+            }
+            else if (is(propName, "decimals"))
+            {
+                if (seenDecimals || !is(value->Name(), "number") || value->QueryIntText(&decimals) != tinyxml2::XML_SUCCESS || decimals < 0 || decimals > 9)
+                    fail(file, context + ": expected an integer from 0 through 9");
+                seenDecimals = true;
+            }
+            else
+            {
+                bool* seen = is(propName, "value") ? &seenValue : is(propName, "minimum") ? &seenMinimum :
+                             is(propName, "maximum") ? &seenMaximum : &seenStep;
+                if (*seen) fail(file, context + ": duplicate property");
+                if (floatingPoint)
+                {
+                    double parsed = 0;
+                    if (!is(value->Name(), "double") || value->QueryDoubleText(&parsed) != tinyxml2::XML_SUCCESS || !std::isfinite(parsed))
+                        fail(file, context + ": expected a finite double");
+                    if (is(propName, "value")) doubleValue = parsed;
+                    else if (is(propName, "minimum")) doubleMinimum = parsed;
+                    else if (is(propName, "maximum")) doubleMaximum = parsed;
+                    else doubleStep = parsed;
+                }
+                else
+                {
+                    int parsed = 0;
+                    if (!is(value->Name(), "number") || value->QueryIntText(&parsed) != tinyxml2::XML_SUCCESS)
+                        fail(file, context + ": expected an integer");
+                    if (is(propName, "value")) intValue = parsed;
+                    else if (is(propName, "minimum")) intMinimum = parsed;
+                    else if (is(propName, "maximum")) intMaximum = parsed;
+                    else intStep = parsed;
+                }
+                *seen = true;
+            }
+        }
+        try
+        {
+            const auto id = floatingPoint
+                ? form.addDoubleSpinBox(parent, name, doubleValue, doubleMinimum, doubleMaximum, doubleStep, decimals)
+                : form.addSpinBox(parent, name, intValue, intMinimum, intMaximum, intStep);
+            form.setEnabled(id, enabled);
+            return id;
+        }
+        catch (const std::exception& error) { fail(file, std::string("spin box ") + name + ": " + error.what()); }
+    }
+
     ui::WidgetId addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file,
                                std::vector<ui::ImportDiagnostic>& diagnostics)
     {
@@ -188,10 +259,13 @@ namespace
         const bool input = is(element.Attribute("class"), "QLineEdit");
         const bool checkbox = is(element.Attribute("class"), "QCheckBox");
         const bool comboBox = is(element.Attribute("class"), "QComboBox");
-        if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !comboBox && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
+        const bool spinBox = is(element.Attribute("class"), "QSpinBox");
+        const bool doubleSpinBox = is(element.Attribute("class"), "QDoubleSpinBox");
+        if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !comboBox && !spinBox && !doubleSpinBox && !is(element.Attribute("class"), "QPushButton")) || !element.Attribute("name"))
             fail(file, std::string("unsupported or unnamed widget ") + (element.Attribute("name") ? element.Attribute("name") : "<missing name>") +
                        ": class " + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
         if (comboBox) return addComboBox(form, parent, element, file, diagnostics);
+        if (spinBox || doubleSpinBox) return addSpinBox(form, parent, element, file, diagnostics, doubleSpinBox);
         const char* name = element.Attribute("name");
         ui::WidgetSizing sizing;
         bool seenMin = false, seenMax = false, seenPolicy = false;

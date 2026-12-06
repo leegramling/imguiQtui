@@ -22,7 +22,8 @@ int main()
     theme.classes["primary"].background = ui::Color{0.7f, 0.2f, 0.1f, 1};
     theme.types[ui::WidgetType::Button].borderWidth = 1;
     theme.types[ui::WidgetType::Button].borderColor = ui::Color{0.9f, 0.8f, 0.1f, 1};
-    for (const auto type : {ui::WidgetType::TextInput, ui::WidgetType::ComboBox, ui::WidgetType::Checkbox})
+    for (const auto type : {ui::WidgetType::TextInput, ui::WidgetType::ComboBox, ui::WidgetType::SpinBox,
+                            ui::WidgetType::DoubleSpinBox, ui::WidgetType::Checkbox})
     {
         theme.types[type].borderWidth = 1;
         theme.types[type].borderColor = ui::Color{0.9f, 0.8f, 0.1f, 1};
@@ -30,10 +31,13 @@ int main()
     form.addTextInput(form.root(), "name", "Example");
     form.addCheckbox(form.root(), "visible", "Visible", true);
     form.addComboBox(form.root(), "mode", {"Automatic", "Manual"});
+    form.addSpinBox(form.root(), "count", 3, -10, 10);
+    form.addDoubleSpinBox(form.root(), "ratio", 1.25, -10.0, 10.0, 0.25, 2);
     ui::ClickEvents clicks(form);
     ui::TextEvents edits(form);
     ui::CheckboxEvents toggles(form);
     ui::ComboBoxEvents combos(form);
+    ui::SpinBoxEvents spins(form);
     ui::Form nested("nested-root");
     const auto panel = nested.addContainer(nested.root(), "panel");
     ui::StyleOverride panelStyle;
@@ -52,9 +56,10 @@ int main()
     ImGui::SetNextWindowPos({0, 0});
     ImGui::SetNextWindowSize({500, 300});
     ImGui::Begin("test");
-    ui::drawForm(form, theme, clicks, edits, toggles, combos);
+    ui::drawForm(form, theme, clicks, edits, toggles, combos, spins);
     ui::ComboBoxEvents nestedCombos(nested);
-    ui::drawForm(nested, theme, nestedClicks, nestedEdits, nestedToggles, nestedCombos);
+    ui::SpinBoxEvents nestedSpins(nested);
+    ui::drawForm(nested, theme, nestedClicks, nestedEdits, nestedToggles, nestedCombos, nestedSpins);
     const auto restored = ImGui::GetStyle().Colors[ImGuiCol_Button];
     const auto padding = ImGui::GetStyle().FramePadding;
     const auto border = ImGui::GetStyle().FrameBorderSize;

@@ -13,7 +13,7 @@ These screenshots show the same properties form opened in Qt Designer Preview an
   <img src="imgui.png" alt="Properties form in imguiUi" width="49%">
 </p>
 
-The current importer supports `QWidget` containers, `QLabel`, `QPushButton`, `QLineEdit`, `QComboBox`, `QCheckBox`, horizontal and vertical layouts, and simple spacers. See [the compatibility notes](docs/compatibility.md) for supported properties and limitations.
+The current importer supports `QWidget` containers, `QLabel`, `QPushButton`, `QLineEdit`, `QComboBox`, `QCheckBox`, `QSpinBox`, `QDoubleSpinBox`, horizontal and vertical layouts, and simple spacers. See [the compatibility notes](docs/compatibility.md) for supported properties and limitations.
 
 ## uiDesigner concept preview
 

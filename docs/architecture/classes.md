@@ -14,7 +14,11 @@ classDiagram
         +widget(id) Widget
         +setText(name, text)
         +setChecked(name, checked)
+        +setIntValue(name, value)
+        +setDoubleValue(name, value)
         +addComboBox(parent, name, items, currentIndex) WidgetId
+        +addSpinBox(parent, name, value, minimum, maximum, step) WidgetId
+        +addDoubleSpinBox(parent, name, value, minimum, maximum, step, decimals) WidgetId
         +getCurrentIndex(name) int
         +setCurrentIndex(name, currentIndex)
         +resolveStyle(id, theme) Style
@@ -37,6 +41,8 @@ classDiagram
         Button
         TextInput
         ComboBox
+        SpinBox
+        DoubleSpinBox
         Checkbox
         Spacer
         VerticalLayout
@@ -58,6 +64,19 @@ classDiagram
     class ComboBox {
         +vector~string~ items
         +int currentIndex
+    }
+    class SpinBox {
+        +int value
+        +int minimum
+        +int maximum
+        +int step
+    }
+    class DoubleSpinBox {
+        +double value
+        +double minimum
+        +double maximum
+        +double step
+        +int decimals
     }
     class Checkbox {
         +string text
@@ -118,6 +137,8 @@ classDiagram
         Button
         TextInput
         ComboBox
+        SpinBox
+        DoubleSpinBox
         Checkbox
         Spacer
         Row
@@ -181,6 +202,15 @@ classDiagram
         -callbackMap callbacks
         +onChanged(name, callback)
         +userSelect(id, index)
+        +dispatch()
+    }
+    class SpinBoxEvents {
+        -Form reference
+        -typedCallbackMap callbacks
+        +onIntChanged(name, callback)
+        +onDoubleChanged(name, callback)
+        +userEditInt(id, value)
+        +userEditDouble(id, value)
         +dispatch()
     }
 
@@ -267,6 +297,7 @@ classDiagram
     TextEvents --> Form : updates
     CheckboxEvents --> Form : updates
     ComboBoxEvents --> Form : updates
+    SpinBoxEvents --> Form : updates
     ImportResult *-- Form
     ImportResult *-- ImportDiagnostic
     Qt5Import ..> ImportResult : creates

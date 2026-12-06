@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>InvalidSpinBox</class><widget class="QWidget" name="InvalidSpinBox">
+ <widget class="QSpinBox" name="badCount">
+  <property name="minimum"><number>10</number></property>
+  <property name="maximum"><number>1</number></property>
+ </widget>
+</widget><layoutdefault spacing="0" margin="0"/></ui>

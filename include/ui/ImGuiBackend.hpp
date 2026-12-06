@@ -8,5 +8,5 @@ namespace ui
     // owns the ImGui context, frame lifecycle and window, and dispatches events
     // after drawing. All references must remain valid for the duration of the call.
     void drawForm(const Form& form, const Theme& theme, ClickEvents& clicks, TextEvents& edits,
-                  CheckboxEvents& toggles, ComboBoxEvents& combos);
+                  CheckboxEvents& toggles, ComboBoxEvents& combos, SpinBoxEvents& spins);
 }

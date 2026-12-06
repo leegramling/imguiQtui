@@ -1124,7 +1124,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T26 — Support QComboBox
 
-**Status:** IN PROGRESS
+**Status:** PASS
 **Depends on:** T25
 
 **Goal:** Import and render a combo box with ordered items and a selected index, using a reusable ImGui wrapper and deferred typed change callbacks.
@@ -1178,16 +1178,18 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T27 — Support QSpinBox and QDoubleSpinBox
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T25
 
 **Goal:** Import and render integer and floating-point numeric inputs using reusable ImGui wrappers and deferred typed callbacks.
 
-**Notes:** Define supported ranges, initial values, step, decimal precision and clamping; diagnose unsupported properties. Split integer and floating-point support if independently testable.
+**Notes:** Define supported ranges, initial values, step, decimal precision and clamping; diagnose unsupported properties. Provide separate typed APIs and callbacks for integer and floating-point controls. Apply theme and border styles to both.
 
 **Completion tests:** Headless range, initial-value, setter and callback tests; Qt Designer fixtures and manual editing/comparison for both types.
 
-**Completion answer:** PENDING
+**Progress:** Added the numeric model, Qt5 import support, ImGui controls, typed deferred callbacks and regression fixtures. Preview CTest passed (10/10), headless CTest passed (8/8), and `uic tests/fixtures/spinboxes.ui` passed. The user confirmed both controls behave the same as Qt Designer.
+
+**Completion answer:** QSpinBox and QDoubleSpinBox import their ranges, values, step sizes, enabled state and supported decimal precision. Initial and edited values clamp to the range; doubles round to the configured precision. Added separate typed getters, setters and deferred callbacks, ImGui rendering for direct and nested controls, and warnings for unsupported widget properties. Preview CTest passed (10/10); headless CTest passed (8/8); `uic` accepted the fixture; the user confirmed both controls behave the same as Qt Designer. Remaining: none.
 
 ---
 

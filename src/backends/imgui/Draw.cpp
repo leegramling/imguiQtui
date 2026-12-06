@@ -5,11 +5,13 @@
 #include <vsgImGui/imgui_stdlib.h>
 
 #include <algorithm>
+#include <limits>
 #include <string>
 
 namespace
 {
     ImVec4 color(const ui::Color& value) { return {value.r, value.g, value.b, value.a}; }
+    double fastStep(double step) { return step <= std::numeric_limits<double>::max() / 10.0 ? step * 10.0 : step; }
 
     class FrameBorderScope
     {
@@ -66,7 +68,7 @@ namespace
 namespace ui
 {
     void drawForm(const Form& form, const Theme& theme, ClickEvents& clicks, TextEvents& edits,
-                  CheckboxEvents& toggles, ComboBoxEvents& combos)
+                  CheckboxEvents& toggles, ComboBoxEvents& combos, SpinBoxEvents& spins)
     {
         const auto& children = std::get<Container>(form.widget(form.root()).value).children;
         for (WidgetId id : children)
@@ -147,6 +149,35 @@ namespace ui
                 if (selected != combo->currentIndex) combos.userSelect(id, selected);
                 continue;
             }
+            if (const auto* spin = std::get_if<SpinBox>(&form.widget(id).value))
+            {
+                StyleScope style(form.resolveStyle(id, theme));
+                int value = spin->value;
+                const auto stableId = std::to_string(id);
+                ImGui::PushID(stableId.c_str());
+                ImGui::BeginDisabled(!form.isEnabled(id));
+                FrameBorderScope border(form.resolveStyle(id, theme));
+                const bool changed = ImGui::InputInt("##spin", &value, spin->step, spin->step);
+                ImGui::EndDisabled();
+                ImGui::PopID();
+                if (changed) spins.userEditInt(id, value);
+                continue;
+            }
+            if (const auto* spin = std::get_if<DoubleSpinBox>(&form.widget(id).value))
+            {
+                StyleScope style(form.resolveStyle(id, theme));
+                double value = spin->value;
+                const auto stableId = std::to_string(id);
+                const auto format = "%0." + std::to_string(spin->decimals) + "f";
+                ImGui::PushID(stableId.c_str());
+                ImGui::BeginDisabled(!form.isEnabled(id));
+                FrameBorderScope border(form.resolveStyle(id, theme));
+                const bool changed = ImGui::InputDouble("##doubleSpin", &value, spin->step, fastStep(spin->step), format.c_str());
+                ImGui::EndDisabled();
+                ImGui::PopID();
+                if (changed) spins.userEditDouble(id, value);
+                continue;
+            }
 
             const ImVec2 origin = ImGui::GetCursorScreenPos();
             const ImVec2 available = ImGui::GetContentRegionAvail();
@@ -164,6 +195,8 @@ namespace ui
                     return {size.x, size.y};
                 }
                 if (std::holds_alternative<TextInput>(value)) return {200.0f, ImGui::GetFrameHeight()};
+                if (std::holds_alternative<SpinBox>(value) || std::holds_alternative<DoubleSpinBox>(value))
+                    return {200.0f, ImGui::GetFrameHeight()};
                 if (const auto* combo = std::get_if<ComboBox>(&value))
                 {
                     float width = ImGui::GetFrameHeight();
@@ -189,6 +222,8 @@ namespace ui
                 const auto* input = std::get_if<TextInput>(&form.widget(positioned.id).value);
                 const auto* checkbox = std::get_if<Checkbox>(&form.widget(positioned.id).value);
                 const auto* combo = std::get_if<ComboBox>(&form.widget(positioned.id).value);
+                const auto* spin = std::get_if<SpinBox>(&form.widget(positioned.id).value);
+                const auto* doubleSpin = std::get_if<DoubleSpinBox>(&form.widget(positioned.id).value);
                 const auto& rect = positioned.rect;
                 if (std::holds_alternative<Container>(form.widget(positioned.id).value))
                 {
@@ -196,7 +231,7 @@ namespace ui
                     if (style.containerBackground) fillRect(rect, *style.containerBackground);
                     continue;
                 }
-                if ((!label && !button && !input && !checkbox && !combo) || rect.width <= 0 || rect.height <= 0) continue;
+                if ((!label && !button && !input && !checkbox && !combo && !spin && !doubleSpin) || rect.width <= 0 || rect.height <= 0) continue;
                 StyleScope style(form.resolveStyle(positioned.id, theme));
                 std::string text = input ? input->text : std::string{};
                 bool checked = checkbox && checkbox->checked;
@@ -210,6 +245,9 @@ namespace ui
                 bool changed = false;
                 bool toggled = false;
                 bool selectionChanged = false;
+                bool spinChanged = false;
+                int intValue = spin ? spin->value : 0;
+                double doubleValue = doubleSpin ? doubleSpin->value : 0.0;
                 if (label) ImGui::TextUnformatted(label->text.c_str());
                 else if (button) clicked = ::button(button->text.c_str(), {rect.width, rect.height}, form.resolveStyle(positioned.id, theme));
                 else if (checkbox)
@@ -237,6 +275,20 @@ namespace ui
                         ImGui::EndCombo();
                     }
                 }
+                else if (spin)
+                {
+                    FrameBorderScope border(form.resolveStyle(positioned.id, theme));
+                    ImGui::SetNextItemWidth(rect.width);
+                    spinChanged = ImGui::InputInt("##spin", &intValue, spin->step, spin->step);
+                }
+                else if (doubleSpin)
+                {
+                    FrameBorderScope border(form.resolveStyle(positioned.id, theme));
+                    ImGui::SetNextItemWidth(rect.width);
+                    const auto format = "%0." + std::to_string(doubleSpin->decimals) + "f";
+                    spinChanged = ImGui::InputDouble("##doubleSpin", &doubleValue, doubleSpin->step,
+                                                     fastStep(doubleSpin->step), format.c_str());
+                }
                 else
                 {
                     FrameBorderScope border(form.resolveStyle(positioned.id, theme));
@@ -250,6 +302,8 @@ namespace ui
                 if (changed) edits.userEdit(positioned.id, std::move(text));
                 if (toggled) toggles.userToggle(positioned.id, checked);
                 if (selectionChanged) combos.userSelect(positioned.id, selected);
+                if (spinChanged && spin) spins.userEditInt(positioned.id, intValue);
+                if (spinChanged && doubleSpin) spins.userEditDouble(positioned.id, doubleValue);
             }
         }
     }

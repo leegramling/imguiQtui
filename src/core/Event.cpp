@@ -232,4 +232,90 @@ namespace ui
         }
         dispatching_ = false;
     }
+
+    WidgetId SpinBoxEvents::spinBoxId(std::string_view name, bool integer) const
+    {
+        const auto id = form_.find(name);
+        if (!id) throw std::invalid_argument("unknown widget: " + std::string(name));
+        const auto& value = form_.widget(*id).value;
+        if (integer ? !std::holds_alternative<SpinBox>(value) : !std::holds_alternative<DoubleSpinBox>(value))
+            throw std::invalid_argument(integer ? "widget is not an integer spin box: " + std::string(name)
+                                                : "widget is not a double spin box: " + std::string(name));
+        return *id;
+    }
+
+    void SpinBoxEvents::onIntChanged(std::string_view name, std::function<void(int)> callback)
+    {
+        const auto id = spinBoxId(name, true);
+        if (!callback) throw std::invalid_argument("spin box callback is empty");
+        callbacks_.insert_or_assign(id, Callback{std::move(callback)});
+    }
+
+    void SpinBoxEvents::onDoubleChanged(std::string_view name, std::function<void(double)> callback)
+    {
+        const auto id = spinBoxId(name, false);
+        if (!callback) throw std::invalid_argument("spin box callback is empty");
+        callbacks_.insert_or_assign(id, Callback{std::move(callback)});
+    }
+
+    void SpinBoxEvents::removeChanged(std::string_view name)
+    {
+        const auto id = form_.find(name);
+        if (!id || (!std::holds_alternative<SpinBox>(form_.widget(*id).value) &&
+                    !std::holds_alternative<DoubleSpinBox>(form_.widget(*id).value)))
+            throw std::invalid_argument("widget is not a spin box: " + std::string(name));
+        callbacks_.erase(*id);
+    }
+
+    void SpinBoxEvents::userEditInt(WidgetId id, int value)
+    {
+        const auto& widget = form_.widget(id);
+        const auto* spin = std::get_if<SpinBox>(&widget.value);
+        if (!spin) throw std::invalid_argument("widget is not an integer spin box");
+        if (!form_.isEnabled(id)) return;
+        const int oldValue = spin->value;
+        form_.setIntValue(widget.name, value);
+        const int newValue = form_.getIntValue(widget.name);
+        if (newValue != oldValue) pending_.push_back({id, newValue});
+    }
+
+    void SpinBoxEvents::userEditDouble(WidgetId id, double value)
+    {
+        const auto& widget = form_.widget(id);
+        const auto* spin = std::get_if<DoubleSpinBox>(&widget.value);
+        if (!spin) throw std::invalid_argument("widget is not a double spin box");
+        if (!form_.isEnabled(id)) return;
+        const double oldValue = spin->value;
+        form_.setDoubleValue(widget.name, value);
+        const double newValue = form_.getDoubleValue(widget.name);
+        if (newValue != oldValue) pending_.push_back({id, newValue});
+    }
+
+    void SpinBoxEvents::dispatch()
+    {
+        if (dispatching_) return;
+        dispatching_ = true;
+        std::vector<Change> current;
+        current.swap(pending_);
+        try
+        {
+            for (const auto& change : current)
+            {
+                const auto it = callbacks_.find(change.id);
+                if (it == callbacks_.end()) continue;
+                auto callback = it->second;
+                if (std::holds_alternative<int>(change.value))
+                {
+                    if (const auto* typed = std::get_if<std::function<void(int)>>(&callback)) (*typed)(std::get<int>(change.value));
+                }
+                else if (const auto* typed = std::get_if<std::function<void(double)>>(&callback)) (*typed)(std::get<double>(change.value));
+            }
+        }
+        catch (...)
+        {
+            dispatching_ = false;
+            throw;
+        }
+        dispatching_ = false;
+    }
 }

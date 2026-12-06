@@ -48,6 +48,7 @@ namespace ui
             }
             else if (std::holds_alternative<Label>(widget.value) || std::holds_alternative<Button>(widget.value) ||
                 std::holds_alternative<TextInput>(widget.value) || std::holds_alternative<ComboBox>(widget.value) ||
+                std::holds_alternative<SpinBox>(widget.value) || std::holds_alternative<DoubleSpinBox>(widget.value) ||
                 std::holds_alternative<Checkbox>(widget.value))
             {
                 const Size size = metrics(id);
@@ -118,6 +119,7 @@ namespace ui
             }
             if (std::holds_alternative<Label>(value) || std::holds_alternative<Button>(value) ||
                 std::holds_alternative<TextInput>(value) || std::holds_alternative<ComboBox>(value) ||
+                std::holds_alternative<SpinBox>(value) || std::holds_alternative<DoubleSpinBox>(value) ||
                 std::holds_alternative<Checkbox>(value))
             {
                 const Size size = metrics(id);
