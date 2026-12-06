@@ -34,6 +34,8 @@ The useful common thread is composition. We should offer reusable C++ component 
 
 Add a small typed C++ builder that produces an ordinary `ui::Form`. It should be an ergonomic layer over the existing model, not a replacement for it. That keeps rendering, import, theme resolution, event handling, and tests on one path.
 
+The project constraint is that this is an additional construction path over the existing core. The Qt `.ui` importer continues to construct the same model and stays optional; builder work must not change its API or behavior. C++ callbacks also keep using the current `FormController` registration and lambda signatures.
+
 A possible shape is:
 
 ```cpp
@@ -120,10 +122,11 @@ This separation gives the designer a structural form to edit and serialize while
 
 ## Proposed sequence
 
-1. Prototype a fluent `FormBuilder`/`LayoutBuilder` wrapper over `Form` for nested containers and layouts, basic controls, sizing, and style classes. Compare the resulting form with an equivalent `.ui` import.
-2. Add reusable component helpers and a focused example that binds its controls through `FormController`.
-3. Define a normalized model comparison and diagnostics contract for export. Then implement `Form` → `.ui` for the currently supported subset.
-4. Add generated structural C++ from `.ui` only if it is useful in real applications; keep generated output deterministic and callbacks outside the generated file.
-5. Consider custom widget extension points after the standard component API proves insufficient. Do not add QML or a general-purpose scripting runtime as part of the first builder effort.
+1. Prototype a fluent `FormBuilder`/`LayoutBuilder` wrapper over `Form` for nested layouts and basic controls. Build a core-only example and keep all current importer tests unchanged.
+2. Extend it to express the existing properties form and compare normalized models against importing `properties.ui`. This provides parity testing before implementing file export.
+3. Add reusable component helpers and a core-only example that binds controls through the unchanged `FormController` API.
+4. Render a code-built form through the existing ImGui backend without requiring a `.ui` file or the Qt importer.
+5. Implement `Form` → `.ui` export for the supported subset after model parity tests are in place. Keep callbacks outside the file format.
+6. Treat `.ui` → generated C++ construction code as a separate follow-up if a concrete use case needs it; keep generated output deterministic and callback registration application-owned. Consider custom widget extension points only after standard composition proves insufficient. Do not add QML or a general-purpose scripting runtime as part of the MVP.
 
 This path gives applications a code-first option now, creates a meaningful route toward reusable components, and keeps the visual designer and code-built forms on the same model. The first concrete implementation should be a small builder prototype; full bidirectional conversion should remain a separately scoped task.

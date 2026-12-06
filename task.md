@@ -1328,3 +1328,78 @@ These tasks extend the project after the existing MVP comparison and clean-build
 **Completion answer:** Applications can parse and serialize the supported CSS-like theme subset, use built-in light/dark variants and semantic palette variables, and apply type and class styling. Invalid or unsupported values return line-numbered diagnostics. The preview loads theme files with `--theme` and selects variants with `--variant`; the user confirmed the example theme in both modes.
 
 ---
+
+## T33 — Add a core C++ form builder
+
+**Status:** NOT STARTED
+**Depends on:** T25
+
+**Goal:** Construct a `ui::Form` from C++ with a small typed, nested builder API over the existing core model.
+
+**Notes:** Keep Qt5 import unchanged and optional. The builder produces the same `Form` consumed by the existing renderer and controller. Start with root, vertical/horizontal layouts, labels, buttons, and text inputs; do not add a second widget model or callback system.
+
+**Completion tests:** Build and run a headless example linked to `designerui_core` only. Assert its widget tree, names, layout order, and values. Existing Qt5 importer tests remain unchanged and pass.
+
+**Completion answer:** PENDING
+
+---
+
+## T34 — Match a builder form to a Qt import
+
+**Status:** NOT STARTED
+**Depends on:** T33
+
+**Goal:** Verify that C++ construction and `.ui` import create equivalent core forms for the same supported interface.
+
+**Notes:** Extend the builder only as needed to express `assets/forms/properties.ui`. Compare normalized model data, including widget types/names, hierarchy, values, sizing, and layout properties. Do not require XML formatting or generated source equality.
+
+**Completion tests:** Headless parity test builds the C++ form and imports the Qt fixture, then compares their normalized structures. The existing importer test suite still passes without importer changes.
+
+**Completion answer:** PENDING
+
+---
+
+## T35 — Compose reusable C++ UI components
+
+**Status:** NOT STARTED
+**Depends on:** T33
+
+**Goal:** Let applications compose named subcomponents, such as a labeled input and an action row, from builder functions.
+
+**Notes:** Use the same builder and `Form` model. Keep object names unique and predictable for application bindings. Preserve the existing `FormController` callback registration and lambda signatures exactly; do not put callbacks in component serialization.
+
+**Completion tests:** Headless example composes two components, checks their names and values, and registers/dispatches a capturing lambda with the existing `FormController` API.
+
+**Completion answer:** PENDING
+
+---
+
+## T36 — Preview a C++-built form without Qt import
+
+**Status:** NOT STARTED
+**Depends on:** T34,T35
+
+**Goal:** Render a builder-created form through the existing ImGui backend without loading a `.ui` file or linking the Qt5 importer.
+
+**Notes:** Keep the current `.ui` preview workflow intact. Use the same `FormController` callbacks and rendering path. Avoid running a second ImGui/VSG context or introducing a builder-only backend.
+
+**Completion tests:** Build the code-first preview target without `designerui_qt5_importer`; verify headless bindings and manually compare its controls with the imported properties form.
+
+**Completion answer:** PENDING
+
+---
+
+## T37 — Export supported forms to Qt Designer `.ui`
+
+**Status:** NOT STARTED
+**Depends on:** T34,T35
+
+**Goal:** Save builder-created `Form` models as valid Qt Designer files for the supported widget and layout subset.
+
+**Notes:** Make export a core-model operation that does not change or replace import. Diagnose model features that cannot be represented. Keep callback lambdas and application logic outside `.ui` files. Defer this until model parity tests provide coverage without requiring serialization.
+
+**Completion tests:** Export a builder form, validate it with Qt `uic`, re-import it, and compare the normalized model with the original. Existing `.ui` import workflow and fixtures remain unchanged.
+
+**Completion answer:** PENDING
+
+---
