@@ -1365,7 +1365,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T35 — Compose reusable C++ UI components
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T33
 
 **Goal:** Let applications compose named subcomponents, such as a labeled input and an action row, from builder functions.
@@ -1374,7 +1374,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Headless example composes two components, checks their names and values, and registers/dispatches a capturing lambda with the existing `FormController` API.
 
-**Completion answer:** PENDING
+**Progress:** Added C++ component helpers for labeled text inputs and action rows, and used them to compose the properties form. Added a core-only headless test for predictable names and existing `FormController` click/text lambda registration and dispatch. All CTest checks pass (20/20).
+
+**Completion answer:** Applications can compose labeled text inputs and action rows from ordinary C++ helper functions. The helpers create stable object names in the existing `Form` model. A headless test confirms current `FormController` click and text-edit lambdas register and dispatch unchanged. All CTest checks pass (20/20).
 
 ---
 

@@ -20,6 +20,8 @@ auto form = builder.build();
 
 The resulting form uses the existing `FormController`, renderer, and theme APIs. Register application callbacks in the same way as for imported forms; the builder defines structure and does not change callback signatures.
 
+Reusable composite controls can be ordinary C++ functions over `LayoutBuilder`. The sample `FormComponents.hpp` provides a labeled text input and an action row; they create normal named model widgets such as `nameEdit` and `applyButton`, so existing callback registration by name continues to work.
+
 Run the small headless example with `./build/form_builder_example`. It links only `designerui_core` and checks the constructed tree and values.
 
 ## Reusable ImGui backend
