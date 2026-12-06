@@ -1314,7 +1314,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T32b — Load and save constrained CSS themes
 
-**Status:** IN PROGRESS
+**Status:** PASS
 **Depends on:** T32a
 
 **Goal:** Let applications load and save reusable themes using a documented CSS-like subset with Bootstrap-style custom properties.
@@ -1323,8 +1323,8 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Headless parser, diagnostics, validation, precedence and serialization round-trip tests for multiple variants; preview-selectable variants and manual visual checks.
 
-**Progress:** Added the constrained parser/serializer API with built-in light/dark variants, semantic root variables, widget-type and class selectors, supported visual declarations, range/color validation, and line-numbered diagnostics. The preview accepts `--theme` and `--variant`; added an example theme, usage documentation, a class diagram update, and parser round-trip/diagnostic tests. The project builds and the focused theme tests pass (2/2). Manual preview verification remains pending.
+**Progress:** Added the constrained parser/serializer API with built-in light/dark variants, semantic root variables, widget-type and class selectors, supported visual declarations, range/color validation, and line-numbered diagnostics. The preview accepts `--theme` and `--variant`; added an example theme, usage documentation, a class diagram update, and parser round-trip/diagnostic tests. The project builds and the focused theme tests pass (2/2). The user confirmed the example theme preview in both light and dark variants.
 
-**Completion answer:** PENDING — needs a manual run using `themes/example.css` in both variants and confirmation that `.primary` styling and built-in widgets render as expected.
+**Completion answer:** Applications can parse and serialize the supported CSS-like theme subset, use built-in light/dark variants and semantic palette variables, and apply type and class styling. Invalid or unsupported values return line-numbered diagnostics. The preview loads theme files with `--theme` and selects variants with `--variant`; the user confirmed the example theme in both modes.
 
 ---
