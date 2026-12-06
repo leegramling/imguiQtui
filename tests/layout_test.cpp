@@ -81,5 +81,14 @@ int main()
         small.children[2].rect.height != 0 || small.children[3].rect.height != 0) return 16;
     try { ui::arrangeLayout(nested, top, {}, nestedMetrics); return 17; }
     catch (const std::invalid_argument&) {}
+    ui::Form buttons("buttons");
+    const auto buttonRow = buttons.addHorizontalLayout(buttons.root(), "row", {}, 2);
+    const auto buttonA = buttons.addButton(buttonRow, "a", "Apply");
+    const auto buttonB = buttons.addButton(buttonRow, "b", "Apply");
+    const auto buttonMetrics = [](ui::WidgetId) { return ui::Size{12, 8}; };
+    const auto buttonLayout = ui::arrangeLayout(buttons, buttonRow, {0, 0, 30, 8}, buttonMetrics);
+    if (buttonLayout.overflow || buttonLayout.children.size() != 2 ||
+        buttonLayout.children[0].id != buttonA || buttonLayout.children[0].rect.width != 12 ||
+        buttonLayout.children[1].id != buttonB || buttonLayout.children[1].rect.x != 14) return 18;
     return 0;
 }

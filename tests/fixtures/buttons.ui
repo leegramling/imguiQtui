@@ -1,0 +1,5 @@
+<ui version="4.0"><class>Buttons</class><widget class="QWidget" name="root">
+ <layout class="QHBoxLayout" name="row">
+  <item><widget class="QPushButton" name="firstButton"><property name="text"><string>Apply</string></property></widget></item>
+  <item><widget class="QPushButton" name="secondButton"><property name="text"><string>Apply</string></property></widget></item>
+ </layout></widget></ui>

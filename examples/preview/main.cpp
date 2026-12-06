@@ -9,22 +9,6 @@
 #include <stdexcept>
 #include <string_view>
 
-namespace
-{
-    void checkRenderable(const ui::Form& form, ui::WidgetId id)
-    {
-        const auto& value = form.widget(id).value;
-        if (std::holds_alternative<ui::Button>(value))
-            throw std::runtime_error("Rendering buttons is not supported yet (see T12c).");
-        if (const auto* container = std::get_if<ui::Container>(&value))
-            for (auto child : container->children) checkRenderable(form, child);
-        if (const auto* vertical = std::get_if<ui::VerticalLayout>(&value))
-            for (auto child : vertical->children) checkRenderable(form, child);
-        if (const auto* horizontal = std::get_if<ui::HorizontalLayout>(&value))
-            for (auto child : horizontal->children) checkRenderable(form, child);
-    }
-}
-
 int main(int argc, char** argv)
 {
     if (argc != 3 || std::string_view(argv[1]) != "--ui")
@@ -36,7 +20,6 @@ int main(int argc, char** argv)
     try
     {
         auto form = ui::loadQt5Form(argv[2]);
-        checkRenderable(form, form.root());
         auto traits = vsg::WindowTraits::create();
         traits->windowTitle = "imguiUi";
 

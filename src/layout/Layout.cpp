@@ -12,7 +12,7 @@ namespace ui
         Size measureNode(const Form& form, WidgetId id, const LeafMetrics& metrics, std::unordered_map<WidgetId, Size>* cache = nullptr)
         {
             const auto& value = form.widget(id).value;
-            if (std::holds_alternative<Label>(value))
+            if (std::holds_alternative<Label>(value) || std::holds_alternative<Button>(value))
             {
                 const Size size = metrics(id);
                 if (!std::isfinite(size.width) || !std::isfinite(size.height) || size.width < 0 || size.height < 0)
@@ -22,7 +22,7 @@ namespace ui
             }
             const auto* vertical = std::get_if<VerticalLayout>(&value);
             const auto* horizontal = std::get_if<HorizontalLayout>(&value);
-            if (!vertical && !horizontal) throw std::invalid_argument("expected a layout or label");
+            if (!vertical && !horizontal) throw std::invalid_argument("expected a layout or supported leaf");
             const auto& children = vertical ? vertical->children : horizontal->children;
             const auto& margins = vertical ? vertical->margins : horizontal->margins;
             const int spacing = vertical ? vertical->spacing : horizontal->spacing;

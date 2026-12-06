@@ -458,7 +458,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T12c — Render QPushButton
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T12b
 
 **Goal:** Render imported buttons with stable ImGui IDs.
@@ -472,12 +472,12 @@ If a task contains more than one independently testable change, split it before 
 **Completion tests:** Manual: two identically labeled buttons render as distinct ImGui items.
 
 **Completion answer (fill after work):**
-- Result and evidence: PENDING
-- Commands and test results: PENDING
-- Actual files changed: PENDING
-- Questions resolved / decisions / blockers: PENDING
-- Was the smallest step taken to complete the goal? PENDING (Yes/No + rationale)
-- Remaining work: PENDING
+- Result and evidence: Added ImGui button drawing, stable ID scopes, button text/padding metrics and support for button leaves in layout measurement. The user confirmed that both identically labeled Apply buttons appear and respond independently to hover and press.
+- Commands and test results: `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed; 4/4 tests passed in each configuration.
+- Actual files changed: `src/layout/Layout.cpp`, `src/backends/imgui/Draw.cpp`, `examples/preview/main.cpp`, `tests/layout_test.cpp`, `task.md`.
+- Questions resolved / decisions / blockers: Each button gets an ID scope based on its stable widget ID, independent of the visible text. Button size uses current font and frame padding. Callbacks are T13.
+- Was the smallest step taken to complete the goal? Yes; only the needed button metrics and drawing were added, without callbacks.
+- Remaining work: T13 adds deferred click callbacks.
 
 ---
 
