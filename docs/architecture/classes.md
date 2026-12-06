@@ -1,0 +1,261 @@
+# Main class and type relationships
+
+This diagram documents the current public model and service types. Rectangles such as `Widget`, `Style`, and `LayoutResult` are structs, not class hierarchies. The ImGui backend and VSG preview also contain free functions and application integration code; they are not represented as model classes here.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Form {
+        -vector~Widget~ widgets_
+        -optional~ContentSize~ initialSize_
+        +root() WidgetId
+        +find(name) optional~WidgetId~
+        +widget(id) Widget
+        +setText(name, text)
+        +setChecked(name, checked)
+        +resolveStyle(id, theme) Style
+    }
+
+    class Widget {
+        +string name
+        +WidgetValue value
+        +optional~WidgetId~ parent
+        +bool enabled
+        +WidgetSizing sizing
+        +vector~string~ styleClasses
+        +StyleOverride styleOverride
+    }
+
+    class WidgetValue {
+        <<variant>>
+        Container
+        Label
+        Button
+        TextInput
+        Checkbox
+        Spacer
+        VerticalLayout
+        HorizontalLayout
+    }
+
+    class Container {
+        +vector~WidgetId~ children
+    }
+    class Label {
+        +string text
+    }
+    class Button {
+        +string text
+    }
+    class TextInput {
+        +string text
+    }
+    class Checkbox {
+        +string text
+        +bool checked
+    }
+    class VerticalLayout {
+        +vector~WidgetId~ children
+        +Margins margins
+        +int spacing
+    }
+    class HorizontalLayout {
+        +vector~WidgetId~ children
+        +Margins margins
+        +int spacing
+    }
+    class Spacer {
+        +Orientation orientation
+        +float width
+        +float height
+        +SizePolicy policy
+    }
+    class WidgetSizing {
+        +AxisSizing horizontal
+        +AxisSizing vertical
+    }
+    class AxisSizing {
+        +optional~float~ minimum
+        +optional~float~ preferred
+        +optional~float~ maximum
+        +SizePolicy policy
+        +int stretch
+    }
+    class Margins {
+        +int left
+        +int top
+        +int right
+        +int bottom
+    }
+    class ContentSize {
+        +int width
+        +int height
+    }
+    class SizePolicy {
+        <<enumeration>>
+        Fixed
+        Preferred
+        Expanding
+    }
+    class Orientation {
+        <<enumeration>>
+        Horizontal
+        Vertical
+    }
+    class WidgetType {
+        <<enumeration>>
+        Container
+        Label
+        Button
+        TextInput
+        Checkbox
+        Spacer
+        Row
+        Column
+    }
+
+    class Theme {
+        +Style defaults
+        +map~WidgetType, StyleOverride~ types
+        +map~string, StyleOverride~ classes
+        +resolve(type, classes, override) Style
+    }
+    class Style {
+        +Color foreground
+        +Color background
+        +Color hovered
+        +Color active
+        +Padding framePadding
+        +float rounding
+    }
+    class StyleOverride {
+        +optional~Color~ foreground
+        +optional~Color~ background
+        +optional~Color~ hovered
+        +optional~Color~ active
+    }
+    class Color {
+        +float r
+        +float g
+        +float b
+        +float a
+    }
+    class Padding {
+        +float x
+        +float y
+    }
+
+    class ClickEvents {
+        -Form reference
+        -callbackMap callbacks
+        +onClick(name, callback)
+        +queueClick(id)
+        +dispatch()
+    }
+    class TextEvents {
+        -Form reference
+        -callbackMap callbacks
+        +onChanged(name, callback)
+        +userEdit(id, value)
+        +dispatch()
+    }
+    class CheckboxEvents {
+        -Form reference
+        -callbackMap callbacks
+        +onChanged(name, callback)
+        +userToggle(id, value)
+        +dispatch()
+    }
+
+    class ImportResult {
+        +Form form
+        +vector~ImportDiagnostic~ diagnostics
+    }
+    class ImportDiagnostic {
+        +Severity severity
+        +string file
+        +string object
+        +string property
+        +string message
+    }
+    class Severity {
+        <<enumeration>>
+        Warning
+    }
+    class Qt5Import {
+        <<free functions>>
+        +importQt5Form(filename) ImportResult
+        +loadQt5Form(filename) Form
+    }
+
+    class LayoutResult {
+        +vector~PositionedWidget~ children
+        +bool overflow
+    }
+    class PositionedWidget {
+        +WidgetId id
+        +Rect rect
+    }
+    class Rect {
+        +float x
+        +float y
+        +float width
+        +float height
+    }
+    class SizeMeasurement {
+        +Size minimum
+        +Size preferred
+    }
+    class Size {
+        +float width
+        +float height
+    }
+    class LayoutFunctions {
+        <<functions>>
+        measureLayout(form, id, metrics) Size
+        measureConstrainedLayout(form, id, metrics) SizeMeasurement
+        arrangeLayout(form, id, bounds, metrics) LayoutResult
+    }
+
+    Form *-- Widget : owns indexed values
+    Form o-- ContentSize : optional initial size
+    Form ..> Theme : resolves widget styles
+    Form ..> WidgetSizing
+    Widget *-- WidgetValue : stores one variant
+    Widget *-- WidgetSizing
+    Widget *-- StyleOverride
+    WidgetValue ..> Container
+    WidgetValue ..> Label
+    WidgetValue ..> Button
+    WidgetValue ..> TextInput
+    WidgetValue ..> Checkbox
+    WidgetValue ..> Spacer
+    WidgetValue ..> VerticalLayout
+    WidgetValue ..> HorizontalLayout
+    VerticalLayout o-- Margins
+    HorizontalLayout o-- Margins
+    WidgetSizing *-- AxisSizing
+    AxisSizing ..> SizePolicy
+    Spacer ..> Orientation
+    Spacer ..> SizePolicy
+    Theme *-- Style
+    Theme o-- StyleOverride
+    Theme ..> WidgetType
+    Style *-- Color
+    Style *-- Padding
+    StyleOverride ..> Color
+    ImportDiagnostic ..> Severity
+    ClickEvents --> Form : references
+    TextEvents --> Form : updates
+    CheckboxEvents --> Form : updates
+    ImportResult *-- Form
+    ImportResult *-- ImportDiagnostic
+    Qt5Import ..> ImportResult : creates
+    Qt5Import ..> Form : creates
+    LayoutFunctions ..> Form : measures and arranges
+    LayoutFunctions ..> SizeMeasurement
+    LayoutFunctions ..> LayoutResult
+    LayoutResult *-- PositionedWidget
+    PositionedWidget *-- Rect
+```
