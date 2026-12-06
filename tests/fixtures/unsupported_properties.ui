@@ -1,0 +1,6 @@
+<ui version="4.0"><class>Properties</class><widget class="QWidget" name="root">
+ <property name="styleSheet"><string>QWidget { color: red; }</string></property>
+ <layout class="QVBoxLayout" name="column">
+  <property name="sizeConstraint"><enum>QLayout::SetFixedSize</enum></property>
+  <item><widget class="QLineEdit" name="input"><property name="toolTip"><string>Hint</string></property></widget></item>
+ </layout></widget><resources/><connections/></ui>

@@ -960,7 +960,7 @@ If a task contains more than one independently testable change, split it before 
 
 ## T21b — Diagnose unsupported properties and metadata
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T21a
 
 **Goal:** Report unsupported semantic properties as warnings and document intentionally ignored metadata.
@@ -969,7 +969,7 @@ If a task contains more than one independently testable change, split it before 
 
 **Completion tests:** Tests for QSS and other unsupported properties, ignored metadata and diagnostic severity; update compatibility documentation.
 
-**Completion answer:** PENDING
+**Completion answer:** Added structured warnings for unsupported widget, layout and spacer properties, including QSS; the convenience loader prints warnings rather than silently dropping them. Structural failures and malformed supported values remain errors. Documented supported features, intentionally ignored top-level metadata and known limitations in `docs/compatibility.md`. Changed `include/ui/Qt5Import.hpp`, `src/importers/qt5/Import.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/unsupported_properties.ui`, `docs/compatibility.md`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (7/7 preview and 6/6 headless tests). Was the smallest step taken to complete the goal? Yes: warnings are available through an explicit import result while the existing loader remains usable. Remaining: T22 assembles the properties form; broader metadata and attribute coverage remains documented as unaudited.
 
 ---
 

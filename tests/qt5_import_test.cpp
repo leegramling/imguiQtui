@@ -217,5 +217,17 @@ int main(int argc, char** argv)
                 message.find(expected.detail) == std::string::npos) return 47;
         }
     }
+    const auto warnings = ui::importQt5Form(dir + "unsupported_properties.ui");
+    if (warnings.diagnostics.size() != 3 || !warnings.form.find("input")) return 48;
+    const std::string objects[] = {"root", "column", "input"};
+    const std::string properties[] = {"styleSheet", "sizeConstraint", "toolTip"};
+    for (std::size_t i = 0; i < warnings.diagnostics.size(); ++i)
+    {
+        const auto& warning = warnings.diagnostics[i];
+        if (warning.severity != ui::ImportDiagnostic::Severity::Warning ||
+            warning.file != dir + "unsupported_properties.ui" || warning.object != objects[i] ||
+            warning.property != properties[i] || warning.message.empty()) return 49;
+    }
+    if (!ui::importQt5Form(argv[1]).diagnostics.empty()) return 50;
     return 0;
 }

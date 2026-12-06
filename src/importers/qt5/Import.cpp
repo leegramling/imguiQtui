@@ -4,6 +4,7 @@
 
 #include <charconv>
 #include <cctype>
+#include <iostream>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
@@ -20,6 +21,12 @@ namespace
     bool is(const char* value, std::string_view expected)
     {
         return value && value == expected;
+    }
+
+    void warn(std::vector<ui::ImportDiagnostic>& diagnostics, const std::string& file,
+              const std::string& object, const char* property)
+    {
+        diagnostics.push_back({ui::ImportDiagnostic::Severity::Warning, file, object, property, "unsupported property ignored"});
     }
 
     int nonnegative(const XMLElement& element, const std::string& file, const std::string& context)
@@ -99,7 +106,8 @@ namespace
         return true;
     }
 
-    ui::WidgetId addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
+    ui::WidgetId addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file,
+                               std::vector<ui::ImportDiagnostic>& diagnostics)
     {
         const bool label = is(element.Attribute("class"), "QLabel");
         const bool input = is(element.Attribute("class"), "QLineEdit");
@@ -119,6 +127,10 @@ namespace
                 const char* propertyName = property->Attribute("name");
                 const auto* value = property->FirstChildElement();
                 const std::string context = std::string("widget ") + name + ": property " + (propertyName ? propertyName : "<unnamed>");
+                if (is(property->Name(), "property") && propertyName && !is(propertyName, "enabled") &&
+                    !is(propertyName, "text") && !is(propertyName, "checked") && !is(propertyName, "minimumSize") &&
+                    !is(propertyName, "maximumSize") && !is(propertyName, "sizePolicy"))
+                { warn(diagnostics, file, name, propertyName); continue; }
                 if (!is(property->Name(), "property") || !value || value->NextSiblingElement()) fail(file, context + ": invalid value");
                 if (sizeBoundProperty(*property, sizing, seenMin, seenMax, file, context)) {}
                 else if (sizePolicyProperty(*property, sizing, seenPolicy, file, context)) {}
@@ -150,6 +162,9 @@ namespace
             const char* propName = property->Attribute("name");
             const std::string context = std::string("widget ") + name + ": property " + (propName ? propName : "<unnamed>");
             if (!is(property->Name(), "property")) fail(file, context + ": unsupported element");
+            if (propName && !is(propName, "enabled") && !is(propName, "text") && !is(propName, "minimumSize") &&
+                !is(propName, "maximumSize") && !is(propName, "sizePolicy"))
+            { warn(diagnostics, file, name, propName); continue; }
             if (sizeBoundProperty(*property, sizing, seenMin, seenMax, file, context)) {}
             else if (sizePolicyProperty(*property, sizing, seenPolicy, file, context)) {}
             else if (is(propName, "enabled") && !seenEnabled)
@@ -181,7 +196,8 @@ namespace
         catch (const std::invalid_argument& error) { fail(file, std::string("widget ") + name + ": " + error.what()); }
     }
 
-    ui::WidgetId addSpacer(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
+    ui::WidgetId addSpacer(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file,
+                           std::vector<ui::ImportDiagnostic>& diagnostics)
     {
         const char* name = element.Attribute("name");
         if (!name || !*name) fail(file, "unnamed spacer");
@@ -191,6 +207,9 @@ namespace
         {
             const char* propName = property->Attribute("name");
             const std::string context = std::string("spacer ") + name + ": property " + (propName ? propName : "<unnamed>");
+            if (is(property->Name(), "property") && propName && !is(propName, "orientation") &&
+                !is(propName, "sizeType") && !is(propName, "sizeHint"))
+            { warn(diagnostics, file, name, propName); continue; }
             const auto* value = property->FirstChildElement();
             if (!is(property->Name(), "property") || !value || value->NextSiblingElement()) fail(file, context + ": invalid value");
             if (is(propName, "orientation") && !seenOrientation && is(value->Name(), "enum"))
@@ -223,7 +242,8 @@ namespace
         catch (const std::invalid_argument& error) { fail(file, std::string("spacer ") + name + ": " + error.what()); }
     }
 
-    ui::WidgetId addLayout(ui::Form& form, ui::WidgetId parent, const XMLElement& layout, const std::string& file, int defaultMargin, int defaultSpacing)
+    ui::WidgetId addLayout(ui::Form& form, ui::WidgetId parent, const XMLElement& layout, const std::string& file, int defaultMargin, int defaultSpacing,
+                           std::vector<ui::ImportDiagnostic>& diagnostics)
     {
         const bool vertical = is(layout.Attribute("class"), "QVBoxLayout");
         if ((!vertical && !is(layout.Attribute("class"), "QHBoxLayout")) || !layout.Attribute("name"))
@@ -236,6 +256,9 @@ namespace
         {
             if (!is(child->Name(), "property")) continue;
             const char* name = child->Attribute("name");
+            if (name && !is(name, "leftMargin") && !is(name, "topMargin") && !is(name, "rightMargin") &&
+                !is(name, "bottomMargin") && !is(name, "spacing"))
+            { warn(diagnostics, file, layout.Attribute("name"), name); continue; }
             const auto* number = child->FirstChildElement();
             if (!name || !number || !is(number->Name(), "number") || number->NextSiblingElement())
                 fail(file, context + ": invalid layout property");
@@ -263,9 +286,9 @@ namespace
                 fail(file, context + ": expected item containing one widget or layout");
             if (const auto* attr = item->FirstAttribute())
                 fail(file, context + ": unsupported item attribute " + attr->Name());
-            if (is(child->Name(), "layout")) items.push_back(addLayout(form, id, *child, file, defaultMargin, defaultSpacing));
-            else if (is(child->Name(), "spacer")) items.push_back(addSpacer(form, id, *child, file));
-            else items.push_back(addTextWidget(form, id, *child, file));
+            if (is(child->Name(), "layout")) items.push_back(addLayout(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics));
+            else if (is(child->Name(), "spacer")) items.push_back(addSpacer(form, id, *child, file, diagnostics));
+            else items.push_back(addTextWidget(form, id, *child, file, diagnostics));
         }
         if (const char* stretch = layout.Attribute("stretch"))
         {
@@ -300,8 +323,9 @@ namespace
 
 namespace ui
 {
-    Form loadQt5Form(const std::string& filename)
+    ImportResult importQt5Form(const std::string& filename)
     {
+        std::vector<ImportDiagnostic> diagnostics;
         tinyxml2::XMLDocument xml;
         if (xml.LoadFile(filename.c_str()) != tinyxml2::XML_SUCCESS)
             fail(filename, std::string("XML: ") + xml.ErrorStr());
@@ -355,6 +379,7 @@ namespace ui
                 const std::string context = std::string("widget ") + root->Attribute("name") + ": property " + (name ? name : "<unnamed>");
                 if (sizeBoundProperty(*element, rootSizing, seenMin, seenMax, filename, context)) continue;
                 if (sizePolicyProperty(*element, rootSizing, seenPolicy, filename, context)) continue;
+                if (name && !is(name, "enabled")) { warn(diagnostics, filename, root->Attribute("name"), name); continue; }
                 if (!is(element->Attribute("name"), "enabled") || seenEnabled)
                     fail(filename, std::string("widget ") + root->Attribute("name") + ": unsupported or duplicate property");
                 form.setEnabled(form.root(), booleanProperty(*element, filename, std::string("widget ") + root->Attribute("name") + ": property enabled"));
@@ -369,8 +394,16 @@ namespace ui
         try { form.setSizing(form.root(), rootSizing); }
         catch (const std::invalid_argument& error) { fail(filename, std::string("widget ") + root->Attribute("name") + ": " + error.what()); }
         if (!child) fail(filename, "root must contain one widget or layout");
-        if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing);
-        else addTextWidget(form, form.root(), *child, filename);
-        return form;
+        if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
+        else addTextWidget(form, form.root(), *child, filename, diagnostics);
+        return {std::move(form), std::move(diagnostics)};
+    }
+
+    Form loadQt5Form(const std::string& filename)
+    {
+        auto result = importQt5Form(filename);
+        for (const auto& diagnostic : result.diagnostics)
+            std::cerr << diagnostic.file << ": warning: " << diagnostic.object << ": property " << diagnostic.property << ": " << diagnostic.message << '\n';
+        return std::move(result.form);
     }
 }
