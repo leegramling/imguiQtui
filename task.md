@@ -1437,7 +1437,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 ## T39 — Add common builder configuration and style modifiers
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T35
 
 **Goal:** Configure enabled state, sizing constraints, style classes, and per-widget overrides while building forms.
@@ -1446,7 +1446,7 @@ The core `Form` model and Qt importer support more controls than the first `Form
 
 **Completion tests:** Headless tests build and configure a widget, check resolved style and sizing, and compare the configuration with an equivalent imported fixture.
 
-**Completion answer:** PENDING
+**Completion answer:** Builder APIs now configure root and direct child enabled state, sizing, style classes, and per-widget style overrides. Styling continues through the existing Theme resolver and precedence rules. The sizing and enabled model matches `tests/fixtures/size_bounds.ui`; the test also verifies resolved class and widget override styling. All 26 CTest tests pass.
 
 ---
 

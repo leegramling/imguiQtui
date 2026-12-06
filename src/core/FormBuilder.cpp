@@ -30,6 +30,43 @@ namespace ui
         return form_.addSpacer(parent_, std::move(name), spacerValue);
     }
 
+    namespace
+    {
+        void requireDirectChild(const Form& form, WidgetId parent, WidgetId child)
+        {
+            if (form.widget(child).parent != parent)
+                throw std::invalid_argument("configured widget must be a direct child of this layout");
+        }
+    }
+
+    LayoutBuilder& LayoutBuilder::setEnabled(WidgetId child, bool enabled)
+    {
+        requireDirectChild(form_, parent_, child);
+        form_.setEnabled(child, enabled);
+        return *this;
+    }
+
+    LayoutBuilder& LayoutBuilder::setSizing(WidgetId child, WidgetSizing sizing)
+    {
+        requireDirectChild(form_, parent_, child);
+        form_.setSizing(child, std::move(sizing));
+        return *this;
+    }
+
+    LayoutBuilder& LayoutBuilder::addStyleClass(WidgetId child, std::string name)
+    {
+        requireDirectChild(form_, parent_, child);
+        form_.addStyleClass(child, std::move(name));
+        return *this;
+    }
+
+    LayoutBuilder& LayoutBuilder::setStyleOverride(WidgetId child, StyleOverride style)
+    {
+        requireDirectChild(form_, parent_, child);
+        form_.setStyleOverride(child, std::move(style));
+        return *this;
+    }
+
     void LayoutBuilder::stretch(WidgetId child, int factor)
     {
         if (factor < 0) throw std::invalid_argument("layout stretch must be nonnegative");
@@ -67,6 +104,30 @@ namespace ui
     void FormBuilder::initialSize(ContentSize size)
     {
         form_.setInitialSize(size);
+    }
+
+    FormBuilder& FormBuilder::setRootEnabled(bool enabled)
+    {
+        form_.setEnabled(form_.root(), enabled);
+        return *this;
+    }
+
+    FormBuilder& FormBuilder::setRootSizing(WidgetSizing sizing)
+    {
+        form_.setSizing(form_.root(), std::move(sizing));
+        return *this;
+    }
+
+    FormBuilder& FormBuilder::addRootStyleClass(std::string name)
+    {
+        form_.addStyleClass(form_.root(), std::move(name));
+        return *this;
+    }
+
+    FormBuilder& FormBuilder::setRootStyleOverride(StyleOverride style)
+    {
+        form_.setStyleOverride(form_.root(), std::move(style));
+        return *this;
     }
 
     LayoutBuilder FormBuilder::root()

@@ -15,6 +15,10 @@ namespace ui
         WidgetId textInput(std::string name, std::string text = {});
         WidgetId checkbox(std::string name, std::string text, bool checked = false);
         WidgetId spacer(std::string name, Spacer spacer = {});
+        LayoutBuilder& setEnabled(WidgetId child, bool enabled);
+        LayoutBuilder& setSizing(WidgetId child, WidgetSizing sizing);
+        LayoutBuilder& addStyleClass(WidgetId child, std::string name);
+        LayoutBuilder& setStyleOverride(WidgetId child, StyleOverride style);
         void stretch(WidgetId child, int factor);
         WidgetId vertical(std::string name, const std::function<void(LayoutBuilder&)>& content,
                           Margins margins = {}, int spacing = 0);
@@ -36,6 +40,10 @@ namespace ui
         FormBuilder& operator=(const FormBuilder&) = delete;
 
         void initialSize(ContentSize size);
+        FormBuilder& setRootEnabled(bool enabled);
+        FormBuilder& setRootSizing(WidgetSizing sizing);
+        FormBuilder& addRootStyleClass(std::string name);
+        FormBuilder& setRootStyleOverride(StyleOverride style);
         LayoutBuilder root();
         Form build();
 
