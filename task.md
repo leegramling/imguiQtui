@@ -782,14 +782,14 @@ If a task contains more than one independently testable change, split it before 
 
 ## T17d2 — Import Qt size policies
 
-**Status:** NOT STARTED  
+**Status:** PASS  
 **Depends on:** T17d1
 
 **Goal:** Import supported fixed, preferred and expanding size policies.
 
 **Completion tests:** Verify per-axis policies and reject unsupported values.
 
-**Completion answer:** PENDING
+**Completion answer:** Imported Fixed, Preferred and Expanding policies and nonnegative per-axis `horstretch`/`verstretch` values on the supported root and leaf widgets. Unsupported policy values and malformed stretch report the file, widget and property. Changed `src/importers/qt5/Import.cpp`, `tests/qt5_import_test.cpp`, `tests/fixtures/size_policy.ui`, `tests/fixtures/size_policy_invalid.ui`, `tests/fixtures/size_policy_stretch_invalid.ui`, and `task.md`. `cmake --build build`, `ctest --test-dir build --output-on-failure`, `cmake --build /tmp/imguiui-headless-t04`, and `ctest --test-dir /tmp/imguiui-headless-t04 --output-on-failure` passed (5/5 tests each). Was the smallest step taken to complete the goal? Yes: policy parsing is independent of layout-level stretch parsing. Remaining: T17d3 imports layout stretch and verifies allocation.
 
 ---
 

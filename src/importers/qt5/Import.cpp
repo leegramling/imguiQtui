@@ -59,6 +59,44 @@ namespace
         return true;
     }
 
+    bool sizePolicyProperty(const XMLElement& property, ui::WidgetSizing& sizing, bool& seen,
+                            const std::string& file, const std::string& context)
+    {
+        if (!is(property.Attribute("name"), "sizePolicy")) return false;
+        if (seen) fail(file, context + ": duplicate size policy");
+        const auto* policy = property.FirstChildElement();
+        if (!policy || !is(policy->Name(), "sizepolicy") || policy->NextSiblingElement())
+            fail(file, context + ": expected sizepolicy");
+        const auto readPolicy = [&](const char* value) {
+            if (is(value, "Fixed")) return ui::SizePolicy::Fixed;
+            if (is(value, "Preferred")) return ui::SizePolicy::Preferred;
+            if (is(value, "Expanding")) return ui::SizePolicy::Expanding;
+            fail(file, context + ": unsupported size policy " + (value ? value : "<missing>"));
+        };
+        sizing.horizontal.policy = readPolicy(policy->Attribute("hsizetype"));
+        sizing.vertical.policy = readPolicy(policy->Attribute("vsizetype"));
+        for (auto* attr = policy->FirstAttribute(); attr; attr = attr->Next())
+            if (!is(attr->Name(), "hsizetype") && !is(attr->Name(), "vsizetype"))
+                fail(file, context + ": unsupported sizepolicy attribute " + attr->Name());
+        bool horizontal = false, vertical = false;
+        for (auto* child = policy->FirstChildElement(); child; child = child->NextSiblingElement())
+        {
+            if (is(child->Name(), "horstretch") && !horizontal)
+            {
+                sizing.horizontal.stretch = nonnegative(*child, file, context + ": horstretch");
+                horizontal = true;
+            }
+            else if (is(child->Name(), "verstretch") && !vertical)
+            {
+                sizing.vertical.stretch = nonnegative(*child, file, context + ": verstretch");
+                vertical = true;
+            }
+            else fail(file, context + ": unsupported or duplicate sizepolicy element " + child->Name());
+        }
+        seen = true;
+        return true;
+    }
+
     void addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file)
     {
         const bool label = is(element.Attribute("class"), "QLabel");
@@ -68,7 +106,7 @@ namespace
             fail(file, std::string("unsupported or unnamed widget: ") + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
         const char* name = element.Attribute("name");
         ui::WidgetSizing sizing;
-        bool seenMin = false, seenMax = false;
+        bool seenMin = false, seenMax = false, seenPolicy = false;
         if (checkbox)
         {
             std::string text;
@@ -80,6 +118,7 @@ namespace
                 const std::string context = std::string("widget ") + name + ": property " + (propertyName ? propertyName : "<unnamed>");
                 if (!is(property->Name(), "property") || !value || value->NextSiblingElement()) fail(file, context + ": invalid value");
                 if (sizeBoundProperty(*property, sizing, seenMin, seenMax, file, context)) {}
+                else if (sizePolicyProperty(*property, sizing, seenPolicy, file, context)) {}
                 else if (is(propertyName, "enabled") && !seenEnabled)
                 {
                     enabled = booleanProperty(*property, file, context);
@@ -110,6 +149,7 @@ namespace
             const std::string context = std::string("widget ") + name + ": property " + (propName ? propName : "<unnamed>");
             if (!is(property->Name(), "property")) fail(file, context + ": unsupported element");
             if (sizeBoundProperty(*property, sizing, seenMin, seenMax, file, context)) {}
+            else if (sizePolicyProperty(*property, sizing, seenPolicy, file, context)) {}
             else if (is(propName, "enabled") && !seenEnabled)
             {
                 enabled = booleanProperty(*property, file, context);
@@ -220,7 +260,7 @@ namespace ui
             fail(filename, "expected named QWidget root");
         Form form(root->Attribute("name"));
         WidgetSizing rootSizing;
-        bool seenMin = false, seenMax = false;
+        bool seenMin = false, seenMax = false, seenPolicy = false;
         const XMLElement* child = nullptr;
         bool seenEnabled = false;
         for (auto* element = root->FirstChildElement(); element; element = element->NextSiblingElement())
@@ -230,6 +270,7 @@ namespace ui
                 const char* name = element->Attribute("name");
                 const std::string context = std::string("widget ") + root->Attribute("name") + ": property " + (name ? name : "<unnamed>");
                 if (sizeBoundProperty(*element, rootSizing, seenMin, seenMax, filename, context)) continue;
+                if (sizePolicyProperty(*element, rootSizing, seenPolicy, filename, context)) continue;
                 if (!is(element->Attribute("name"), "enabled") || seenEnabled)
                     fail(filename, std::string("widget ") + root->Attribute("name") + ": unsupported or duplicate property");
                 form.setEnabled(form.root(), booleanProperty(*element, filename, std::string("widget ") + root->Attribute("name") + ": property enabled"));

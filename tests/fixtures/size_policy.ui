@@ -1,0 +1,6 @@
+<ui version="4.0"><class>Policies</class><widget class="QWidget" name="root">
+ <property name="sizePolicy"><sizepolicy hsizetype="Preferred" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>2</verstretch></sizepolicy></property>
+ <layout class="QHBoxLayout" name="row">
+  <item><widget class="QLineEdit" name="input"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>3</horstretch><verstretch>0</verstretch></sizepolicy></property></widget></item>
+  <item><widget class="QCheckBox" name="check"><property name="sizePolicy"><sizepolicy hsizetype="Fixed" vsizetype="Preferred"/></property></widget></item>
+ </layout></widget></ui>

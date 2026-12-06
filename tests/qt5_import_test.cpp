@@ -135,5 +135,24 @@ int main(int argc, char** argv)
             if (message.find(filename) == std::string::npos || message.find("widget input") == std::string::npos) return 31;
         }
     }
+    const auto policies = ui::loadQt5Form(dir + "size_policy.ui");
+    const auto policyInput = policies.find("input"), policyCheck = policies.find("check");
+    if (!policyInput || !policyCheck) return 32;
+    const auto& inputSizing = policies.widget(*policyInput).sizing;
+    const auto& checkSizing = policies.widget(*policyCheck).sizing;
+    if (inputSizing.horizontal.policy != ui::SizePolicy::Expanding || inputSizing.horizontal.stretch != 3 ||
+        inputSizing.vertical.policy != ui::SizePolicy::Fixed || checkSizing.horizontal.policy != ui::SizePolicy::Fixed ||
+        checkSizing.vertical.policy != ui::SizePolicy::Preferred ||
+        policies.widget(policies.root()).sizing.vertical.policy != ui::SizePolicy::Expanding ||
+        policies.widget(policies.root()).sizing.vertical.stretch != 2) return 33;
+    for (const auto& filename : {std::string("size_policy_invalid.ui"), std::string("size_policy_stretch_invalid.ui")})
+    {
+        try { ui::loadQt5Form(dir + filename); return 34; }
+        catch (const std::runtime_error& error)
+        {
+            const std::string message = error.what();
+            if (message.find(filename) == std::string::npos || message.find("widget input: property sizePolicy") == std::string::npos) return 35;
+        }
+    }
     return 0;
 }
