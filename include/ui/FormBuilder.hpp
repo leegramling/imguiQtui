@@ -13,6 +13,9 @@ namespace ui
         WidgetId label(std::string name, std::string text);
         WidgetId button(std::string name, std::string text);
         WidgetId textInput(std::string name, std::string text = {});
+        WidgetId checkbox(std::string name, std::string text, bool checked = false);
+        WidgetId spacer(std::string name, Spacer spacer = {});
+        void stretch(WidgetId child, int factor);
         WidgetId vertical(std::string name, const std::function<void(LayoutBuilder&)>& content,
                           Margins margins = {}, int spacing = 0);
         WidgetId horizontal(std::string name, const std::function<void(LayoutBuilder&)>& content,

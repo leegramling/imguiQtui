@@ -43,6 +43,9 @@ classDiagram
         +label(name, text) WidgetId
         +button(name, text) WidgetId
         +textInput(name, text) WidgetId
+        +checkbox(name, text, checked) WidgetId
+        +spacer(name, spacer) WidgetId
+        +stretch(child, factor)
         +vertical(name, content, margins, spacing) WidgetId
         +horizontal(name, content, margins, spacing) WidgetId
     }

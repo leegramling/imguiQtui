@@ -1348,7 +1348,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T34 — Match a builder form to a Qt import
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T33
 
 **Goal:** Verify that C++ construction and `.ui` import create equivalent core forms for the same supported interface.
@@ -1357,7 +1357,9 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Headless parity test builds the C++ form and imports the Qt fixture, then compares their normalized structures. The existing importer test suite still passes without importer changes.
 
-**Completion answer:** PENDING
+**Progress:** Extended `LayoutBuilder` with checkbox, spacer, and orientation-aware stretch support. Added a code-built version of `properties.ui` and a normalized tree comparison test against the existing Qt importer. The parity test passes; the full CTest suite passes (19/19). No importer implementation changes were needed.
+
+**Completion answer:** `FormBuilder` now constructs a code version of `assets/forms/properties.ui`, including checkbox state, spacers, layout sizing and stretch. A headless parity test compares the normalized model tree with the imported fixture. All CTest checks pass (19/19), and the existing importer implementation remains unchanged.
 
 ---
 
