@@ -25,7 +25,7 @@ After building with the preview enabled, launch the separate window-title target
 ./build/uiDesigner --ui assets/forms/uiDesigner.ui
 ```
 
-<p><img src="uiDesigner.png" alt="uiDesigner concept preview" width="90%"></p>
+![uiDesigner concept preview](uiDesigner.png)
 
 This sample reuses the existing `imguiUi` form importer and renderer. It is a screenshot/demo shell, not the functional editor described in the long-term goal.
 
