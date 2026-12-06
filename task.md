@@ -1238,19 +1238,3 @@ These tasks extend the project after the existing MVP comparison and clean-build
 **Completion answer:** PENDING
 
 ---
-
-## T33 — Build a first visual designer application
-
-**Status:** NOT STARTED
-**Depends on:** T25,T29,T30,T31,T32
-
-**Goal:** Build a separate designer application that opens, edits, previews and saves the supported subset of Qt Designer `.ui` forms.
-
-**Notes:** Begin with a minimal editable form canvas, widget selection, property inspector and widget palette; support saving valid `.ui` files that reopen in Qt Designer and the runtime. Define editable structure and stable identity, undo/redo, resource references, diagnostics, project persistence and preview/runtime boundaries before implementation. The designer uses the reusable backend and application binding interfaces; business logic stays in application code. Split design, editing, serialization and interaction into independently testable tasks.
-
-**Completion tests:** Round-trip supported forms through the designer and Qt Designer without losing supported properties; automated editing/serialization tests and manual create, edit, save, reopen and runtime preview checks.
-
-**Completion answer:** PENDING
-
----
-
