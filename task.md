@@ -1109,7 +1109,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 ## T25 — Extract a reusable ImGui wrapper library
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T24
 
 **Goal:** Provide a documented CMake backend target with reusable wrappers for the supported label, button, text input and checkbox controls.
@@ -1118,7 +1118,7 @@ These tasks extend the project after the existing MVP comparison and clean-build
 
 **Completion tests:** Build a separate consumer against the backend target; headless ImGui tests cover rendering, sizing, style restoration and event delivery; verify `imguiUi` regressions.
 
-**Completion answer:** PENDING
+**Completion answer:** Extracted the drawing implementation into the reusable `designerui_imgui` CMake target and exposed `ui::drawForm` through `ui/ImGuiBackend.hpp`. Both `imguiUi` and `uiDesigner` link the target. Updated the ImGui style test to consume the public target and header. Documented that applications own the ImGui context, frame, window, and event queues, and dispatch queued events after drawing. Preview configure/build and CTest passed (10/10); headless configure/build and CTest passed (8/8). Was the smallest step taken? Yes. The renderer was extracted without changing widget behavior or adding a second context. Remaining: T26 QComboBox and T26a button/container styling.
 
 ---
 

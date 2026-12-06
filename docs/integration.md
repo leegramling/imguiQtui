@@ -1,5 +1,9 @@
 # Dependency and integration inventory
 
+## Reusable ImGui backend
+
+When configured with `DESIGNERUI_BUILD_PREVIEW=ON`, CMake provides `designerui_imgui`, which publicly links `designerui_core` and `vsgImGui::vsgImGui`. Consumers include `ui/ImGuiBackend.hpp` and call `ui::drawForm(form, theme, clicks, edits, toggles)` while their ImGui context and frame are active. The consumer owns the context, window, frame lifecycle, and event queue objects. Dispatch queued events after drawing. The backend neither creates a context nor takes ownership of the queues or form.
+
 T00 inventory, 2026-12-05. The repository initially contained planning documents only: no build configuration, application source, or test framework. Git reported `CODEX_PROMPT.md`, `PLAN.md`, `task.md`, and `.gitignore` as untracked. No repository-specific `AGENTS.md` was found.
 
 ## Dependencies

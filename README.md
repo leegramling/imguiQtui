@@ -97,14 +97,14 @@ Optional preview flags select a light theme or style a named widget as the prima
 ./build/imguiUi --ui assets/forms/properties.ui --primary applyButton
 ```
 
-The preview registers example callbacks: button clicks print a `Clicked:` line, text edits print `Changed:`, checkbox changes are reported, and the properties form's Apply and Reset buttons demonstrate application-side behavior. Applications can currently use the `designerui_core` and `designerui_qt5_importer` CMake targets in a parent CMake build, load forms through `ui::loadQt5Form`/`ui::importQt5Form`, and manage named controls and form state through `ui::Form`. The rendering wrapper remains an internal source component rather than an installed reusable backend package; that extraction is planned for a later task.
+The preview registers example callbacks: button clicks print a `Clicked:` line, text edits print `Changed:`, checkbox changes are reported, and the properties form's Apply and Reset buttons demonstrate application-side behavior. Applications can use the `designerui_core`, `designerui_qt5_importer`, and `designerui_imgui` CMake targets in a parent CMake build. Load forms through `ui::loadQt5Form` or `ui::importQt5Form`, manage named controls through `ui::Form`, then include `ui/ImGuiBackend.hpp` and call `ui::drawForm` during the active ImGui frame. The application owns the ImGui context, frame lifecycle, VSG window, and event queues, then dispatches events after drawing. The backend does not create a context or window.
 
 ## Project structure
 
 - `include/ui/` — public form, event, layout, theme and Qt5 import types.
 - `src/core/`, `src/layout/`, `src/style/` — toolkit-independent model, layout and style resolution.
 - `src/importers/qt5/` — Qt Designer XML importer using TinyXML-2.
-- `src/backends/imgui/` — current ImGui drawing implementation.
+- `include/ui/ImGuiBackend.hpp` and `src/backends/imgui/` — reusable ImGui form drawing API and implementation.
 - `examples/preview/` — VSG window, vsgImGui integration and sample callbacks.
 - `assets/forms/` — Qt Designer `.ui` examples.
 - `tests/` — headless model/importer tests and preview backend tests.
