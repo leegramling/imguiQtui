@@ -1561,12 +1561,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T47 — Add a core QProgressBar model
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T46
 
 **Goal:** Store progress value, minimum, maximum, orientation, and enabled state with validated accessors.
 
 **Completion tests:** Headless model tests cover default and custom ranges, clamping or rejected values, orientation, and invalid bounds.
+
+**Completion answer:** Added `ProgressBar` to the core form model with default and custom bounds, horizontal/vertical orientation, clamped value accessors, theme type identification, and the existing inherited enabled state. The focused `form_test` passes, and the full project build succeeds.
 
 ## T48 — Import basic QProgressBar properties
 

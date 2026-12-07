@@ -135,6 +135,32 @@ int main()
     catch (const std::invalid_argument&) {}
     try { form.addSlider(rowLayout, "badOrientation", 0, 0, 10, 1, static_cast<ui::Orientation>(9)); return 61; }
     catch (const std::invalid_argument&) {}
+    const auto defaultProgress = form.addProgressBar(rowLayout, "defaultProgress");
+    const auto progress = form.addProgressBar(rowLayout, "progress", 45, 0, 80);
+    const auto verticalProgress = form.addProgressBar(rowLayout, "verticalProgress", 15, -10, 20,
+                                                       ui::Orientation::Vertical);
+    const auto& defaultProgressModel = std::get<ui::ProgressBar>(form.widget(defaultProgress).value);
+    if (form.getProgressValue("defaultProgress") != 0 || defaultProgressModel.minimum != 0 ||
+        defaultProgressModel.maximum != 100 || defaultProgressModel.orientation != ui::Orientation::Horizontal ||
+        form.getProgressValue("progress") != 45 || form.getProgressValue("verticalProgress") != 15 ||
+        std::get<ui::ProgressBar>(form.widget(progress).value).orientation != ui::Orientation::Horizontal ||
+        std::get<ui::ProgressBar>(form.widget(verticalProgress).value).orientation != ui::Orientation::Vertical ||
+        !form.isEnabled(progress)) return 62;
+    form.setProgressValue("progress", 100);
+    if (form.getProgressValue("progress") != 80) return 63;
+    form.setProgressValue("progress", -10);
+    if (form.getProgressValue("progress") != 0) return 64;
+    form.setEnabled(verticalProgress, false);
+    if (form.isEnabled(verticalProgress)) return 65;
+    try { form.addProgressBar(rowLayout, "badProgressRange", 0, 10, 0); return 66; }
+    catch (const std::invalid_argument&) {}
+    try { form.addProgressBar(rowLayout, "badProgressOrientation", 0, 0, 10,
+                              static_cast<ui::Orientation>(9)); return 67; }
+    catch (const std::invalid_argument&) {}
+    try { form.getProgressValue("first"); return 68; }
+    catch (const std::invalid_argument&) {}
+    try { form.getProgressValue("missing"); return 69; }
+    catch (const std::invalid_argument&) {}
     const auto checked = form.addCheckbox(rowLayout, "visible", "Visible", true);
     const auto unchecked = form.addCheckbox(rowLayout, "defaultCheck", "Default");
     if (!form.getChecked("visible") || form.getChecked("defaultCheck") ||

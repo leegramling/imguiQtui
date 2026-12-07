@@ -97,6 +97,14 @@ namespace ui
         Orientation orientation = Orientation::Horizontal;
     };
 
+    struct ProgressBar
+    {
+        int value = 0;
+        int minimum = 0;
+        int maximum = 100;
+        Orientation orientation = Orientation::Horizontal;
+    };
+
     struct Checkbox
     {
         std::string text;
@@ -158,7 +166,7 @@ namespace ui
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, Button, MenuBar, Menu, MenuAction, StatusBar, TextInput, ComboBox, SpinBox, DoubleSpinBox, Slider, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
+        std::variant<Container, Label, Button, MenuBar, Menu, MenuAction, StatusBar, TextInput, ComboBox, SpinBox, DoubleSpinBox, Slider, ProgressBar, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
         std::optional<WidgetId> parent;
         bool enabled = true;
         WidgetSizing sizing;
@@ -212,6 +220,10 @@ namespace ui
                            int step = 1, Orientation orientation = Orientation::Horizontal);
         int getSliderValue(std::string_view name) const;
         void setSliderValue(std::string_view name, int value);
+        WidgetId addProgressBar(WidgetId parent, std::string name, int value = 0, int minimum = 0, int maximum = 100,
+                                Orientation orientation = Orientation::Horizontal);
+        int getProgressValue(std::string_view name) const;
+        void setProgressValue(std::string_view name, int value);
         int getCurrentIndex(std::string_view name) const;
         void setCurrentIndex(std::string_view name, int currentIndex);
         // References may be invalidated by adding widgets or updating this value.
