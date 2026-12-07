@@ -1697,7 +1697,7 @@ These tasks compose ordinary supported controls into reusable application compon
 
 ## T59 — Bind row actions to record-specific application logic
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T58
 
 **Goal:** Register existing `FormController` lambdas for each generated row action, capturing the record key by value so each button invokes the correct application behavior.
@@ -1705,5 +1705,7 @@ These tasks compose ordinary supported controls into reusable application compon
 **Notes:** Keep lambdas out of the component structure and serialized `.ui`/builder code. Use the same named callback APIs used by imported forms.
 
 **Completion tests:** Dispatch actions from multiple generated rows and verify each callback receives or resolves the matching record key; retain the imported-form callback regression tests.
+
+**Completion answer:** Each generated data row now has a stable named action button. The separate application binding helper registers `FormController` lambdas that capture each key and callback by value; headless dispatch tests verify clicks resolve to the correct record keys.
 
 ---

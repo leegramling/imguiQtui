@@ -63,8 +63,10 @@ namespace ui::components
                 list.horizontal(prefix + ".row", [&](LayoutBuilder& row) {
                     const auto label = row.label(prefix + ".label", record.label);
                     const auto value = row.label(prefix + ".value", record.value);
+                    const auto action = row.button(prefix + ".action", "Open");
                     row.addStyleClass(label, "record-label");
                     row.addStyleClass(value, "record-value");
+                    row.addStyleClass(action, "record-action");
                     row.stretch(value, 1);
                 }, {}, spacing);
             }
