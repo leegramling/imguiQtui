@@ -159,6 +159,7 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_icons.ui"
         "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_modes.ui"
         "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/progress_bars.ui"
         "${CMAKE_CURRENT_BINARY_DIR}/builder_parity_export_")
     if(DESIGNERUI_UIC_EXECUTABLE)
         add_test(NAME form_builder_mainwindow_uic_test COMMAND ${DESIGNERUI_UIC_EXECUTABLE} "${CMAKE_CURRENT_BINARY_DIR}/builder_parity_export_7.ui" -o "${CMAKE_CURRENT_BINARY_DIR}/builder_parity_export_7.h")
@@ -176,10 +177,14 @@ if(BUILD_TESTING)
     if(DESIGNERUI_UIC_EXECUTABLE)
         add_test(NAME form_builder_uic_test COMMAND ${DESIGNERUI_UIC_EXECUTABLE} "${CMAKE_CURRENT_BINARY_DIR}/properties_builder_export.ui" -o "${CMAKE_CURRENT_BINARY_DIR}/properties_builder_export.h")
         set_tests_properties(form_builder_uic_test PROPERTIES DEPENDS form_builder_export_test)
+        add_test(NAME form_builder_progress_uic_test COMMAND ${DESIGNERUI_UIC_EXECUTABLE} "${CMAKE_CURRENT_BINARY_DIR}/builder_parity_export_8.ui" -o "${CMAKE_CURRENT_BINARY_DIR}/builder_parity_export_8.h")
+        set_tests_properties(form_builder_progress_uic_test PROPERTIES DEPENDS form_builder_export_parity_test)
     endif()
     add_executable(form_builder_codegen_test tests/form_builder_codegen_test.cpp)
     target_link_libraries(form_builder_codegen_test PRIVATE designerui_qt5_importer designerui_form_codegen)
-    add_test(NAME form_builder_codegen_test COMMAND form_builder_codegen_test "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/properties.ui")
+    add_test(NAME form_builder_codegen_test COMMAND form_builder_codegen_test
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/properties.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/progress_bars.ui")
 
     set(GENERATED_BUILDER_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/generated_properties_form.cpp")
     add_custom_command(
@@ -200,7 +205,8 @@ if(BUILD_TESTING)
     set(GENERATED_BUILDER_PARITY_SOURCES
         "${CMAKE_CURRENT_BINARY_DIR}/generated_controls.cpp"
         "${CMAKE_CURRENT_BINARY_DIR}/generated_buttons.cpp"
-        "${CMAKE_CURRENT_BINARY_DIR}/generated_main_window.cpp")
+        "${CMAKE_CURRENT_BINARY_DIR}/generated_main_window.cpp"
+        "${CMAKE_CURRENT_BINARY_DIR}/generated_progress_bars.cpp")
     add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated_controls.cpp"
         COMMAND $<TARGET_FILE:uiToBuilder> "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/builder_controls.ui" "${CMAKE_CURRENT_BINARY_DIR}/generated_controls.cpp" buildGeneratedControls
         DEPENDS uiToBuilder "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/builder_controls.ui" VERBATIM)
@@ -210,6 +216,9 @@ if(BUILD_TESTING)
     add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated_main_window.cpp"
         COMMAND $<TARGET_FILE:uiToBuilder> "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui" "${CMAKE_CURRENT_BINARY_DIR}/generated_main_window.cpp" buildGeneratedMainWindow
         DEPENDS uiToBuilder "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui" VERBATIM)
+    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated_progress_bars.cpp"
+        COMMAND $<TARGET_FILE:uiToBuilder> "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/progress_bars.ui" "${CMAKE_CURRENT_BINARY_DIR}/generated_progress_bars.cpp" buildGeneratedProgressBars
+        DEPENDS uiToBuilder "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/progress_bars.ui" VERBATIM)
     add_library(generated_builder_parity_forms STATIC ${GENERATED_BUILDER_PARITY_SOURCES})
     target_compile_features(generated_builder_parity_forms PRIVATE cxx_std_20)
     target_link_libraries(generated_builder_parity_forms PRIVATE designerui_core)
@@ -219,7 +228,8 @@ if(BUILD_TESTING)
     add_test(NAME generated_builder_parity_test COMMAND generated_builder_parity_test
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/builder_controls.ui"
         "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/button_modes.ui"
-        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui")
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/forms/main_window.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/progress_bars.ui")
     if(DESIGNERUI_BUILD_PREVIEW)
         add_executable(window_traits_test tests/window_traits_test.cpp)
         target_include_directories(window_traits_test PRIVATE examples/preview)

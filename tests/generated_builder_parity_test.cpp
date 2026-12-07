@@ -5,15 +5,18 @@
 ui::Form buildGeneratedControls();
 ui::Form buildGeneratedButtons();
 ui::Form buildGeneratedMainWindow();
+ui::Form buildGeneratedProgressBars();
 
 int main(int argc, char** argv)
 {
-    if (argc != 4) return 1;
+    if (argc != 5) return 1;
     const auto controls = ui::importQt5Form(argv[1]);
     const auto buttons = ui::importQt5Form(argv[2]);
     const auto mainWindow = ui::importQt5Form(argv[3]);
+    const auto progressBars = ui::importQt5Form(argv[4]);
     if (!form_test::sameFormByName(buildGeneratedControls(), controls.form)) return 2;
     if (!form_test::sameFormByName(buildGeneratedButtons(), buttons.form)) return 3;
     if (!form_test::sameFormByName(buildGeneratedMainWindow(), mainWindow.form)) return 4;
+    if (!form_test::sameFormByName(buildGeneratedProgressBars(), progressBars.form)) return 5;
     return 0;
 }

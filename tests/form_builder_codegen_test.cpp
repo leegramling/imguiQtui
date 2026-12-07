@@ -6,7 +6,7 @@
 
 int main(int argc, char** argv)
 {
-    if (argc != 2) return 1;
+    if (argc != 3) return 1;
     const auto imported = ui::importQt5Form(argv[1]);
     const auto first = ui::generateFormBuilderCpp(imported.form);
     const auto second = ui::generateFormBuilderCpp(imported.form);
@@ -15,6 +15,11 @@ int main(int argc, char** argv)
         first.source.find("layout_3.textInput") == std::string::npos ||
         first.source.find("nameEdit") == std::string::npos) return 2;
     if (ui::generateFormBuilderCpp(imported.form, "bad-name").ok()) return 3;
+    const auto progressImport = ui::importQt5Form(argv[2]);
+    const auto progressCode = ui::generateFormBuilderCpp(progressImport.form, "buildProgressForm");
+    if (!progressCode.ok() || progressCode.source.find(".progressBar(\"horizontalProgress\", 45, -10, 90, ui::Orientation::Horizontal)") == std::string::npos ||
+        progressCode.source.find(".progressBar(\"verticalProgress\", 10, 0, 10, ui::Orientation::Vertical)") == std::string::npos ||
+        progressCode.source.find("setEnabled(item_4, false)") == std::string::npos) return 6;
 
     ui::Form unsupported("unsupported");
     unsupported.addVerticalLayout(unsupported.root(), "layout");

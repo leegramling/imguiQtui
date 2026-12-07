@@ -314,6 +314,14 @@ namespace ui
                          ", ui::Orientation::" + (slider->orientation == Orientation::Horizontal ? "Horizontal" : "Vertical") + ");");
                     configure();
                 }
+                else if (const auto* progress = std::get_if<ProgressBar>(&widget.value))
+                {
+                    line(indent, "const auto " + variable + " = " + parent + ".progressBar(" + cppString(name) + ", " +
+                         std::to_string(progress->value) + ", " + std::to_string(progress->minimum) + ", " +
+                         std::to_string(progress->maximum) + ", ui::Orientation::" +
+                         (progress->orientation == Orientation::Horizontal ? "Horizontal" : "Vertical") + ");");
+                    configure();
+                }
                 else diagnostics_.push_back({name, "widget type is outside the builder generator subset"});
             }
 

@@ -175,6 +175,7 @@ namespace ui
             else if (std::holds_alternative<SpinBox>(widget.value)) className = "QSpinBox";
             else if (std::holds_alternative<DoubleSpinBox>(widget.value)) className = "QDoubleSpinBox";
             else if (std::holds_alternative<Slider>(widget.value)) className = "QSlider";
+            else if (std::holds_alternative<ProgressBar>(widget.value)) className = "QProgressBar";
             else
             {
                 diagnostics.push_back({name, "widget type is not supported by Qt .ui export"});
@@ -248,6 +249,13 @@ namespace ui
                 integerProperty(doc, element, "singleStep", "number", slider->step);
                 integerProperty(doc, element, "value", "number", slider->value);
                 property(doc, element, "orientation", "enum", slider->orientation == Orientation::Horizontal ? "Qt::Horizontal" : "Qt::Vertical");
+            }
+            if (const auto* progress = std::get_if<ProgressBar>(&widget.value))
+            {
+                integerProperty(doc, element, "minimum", "number", progress->minimum);
+                integerProperty(doc, element, "maximum", "number", progress->maximum);
+                integerProperty(doc, element, "value", "number", progress->value);
+                property(doc, element, "orientation", "enum", progress->orientation == Orientation::Horizontal ? "Qt::Horizontal" : "Qt::Vertical");
             }
             writeSizing(doc, element, widget, name, diagnostics);
             if (const auto* container = std::get_if<Container>(&widget.value))

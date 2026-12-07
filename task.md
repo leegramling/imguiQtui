@@ -1605,12 +1605,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T51 — Export and generate QProgressBar forms
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T50
 
 **Goal:** Add progress bars to Qt `.ui` export and deterministic builder code generation.
 
 **Completion tests:** Round-trip with `uic`, re-import and compare models, and compile generated code against `designerui_core` only.
+
+**Completion answer:** Qt `.ui` export now writes QProgressBar class, range, value, orientation, and enabled state. Builder code generation emits deterministic `progressBar` calls and enabled configuration. Export round-trip, `uic`, code generation, and generated-source parity tests all pass; generated code compiles linked to `designerui_core` only.
 
 ## T52 — Add a titled container model for QGroupBox
 
