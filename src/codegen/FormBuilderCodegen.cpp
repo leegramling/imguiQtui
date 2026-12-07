@@ -252,6 +252,14 @@ namespace ui
                     line(indent, "});");
                     configure();
                 }
+                else if (const auto* group = std::get_if<GroupBox>(&widget.value))
+                {
+                    const std::string nested = "group_" + std::to_string(id);
+                    line(indent, "const auto " + variable + " = " + parent + ".groupBox(" + cppString(name) + ", " + cppString(group->title) + ", [&](ui::LayoutBuilder& " + nested + ") {");
+                    for (const auto child : group->children) emitNode(child, nested, indent + "    ");
+                    line(indent, "});");
+                    configure();
+                }
                 else if (const auto* label = std::get_if<Label>(&widget.value))
                 {
                     line(indent, "const auto " + variable + " = " + parent + ".label(" + cppString(name) + ", " + cppString(label->text) + ");");

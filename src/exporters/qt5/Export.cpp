@@ -167,6 +167,7 @@ namespace ui
 
             const char* className = nullptr;
             if (std::holds_alternative<Container>(widget.value)) className = "QWidget";
+            else if (std::holds_alternative<GroupBox>(widget.value)) className = "QGroupBox";
             else if (std::holds_alternative<Label>(widget.value)) className = "QLabel";
             else if (std::holds_alternative<Button>(widget.value)) className = "QPushButton";
             else if (std::holds_alternative<TextInput>(widget.value)) className = "QLineEdit";
@@ -186,6 +187,7 @@ namespace ui
             element->SetAttribute("name", name.c_str());
             parent->InsertEndChild(element);
             if (!widget.enabled) property(doc, element, "enabled", "bool", "false");
+            if (const auto* group = std::get_if<GroupBox>(&widget.value)) property(doc, element, "title", "string", group->title.c_str());
             if (const auto* label = std::get_if<Label>(&widget.value)) property(doc, element, "text", "string", label->text.c_str());
             if (const auto* input = std::get_if<TextInput>(&widget.value)) property(doc, element, "text", "string", input->text.c_str());
             if (const auto* button = std::get_if<Button>(&widget.value))
@@ -258,6 +260,12 @@ namespace ui
                 property(doc, element, "orientation", "enum", progress->orientation == Orientation::Horizontal ? "Qt::Horizontal" : "Qt::Vertical");
             }
             writeSizing(doc, element, widget, name, diagnostics);
+            if (const auto* group = std::get_if<GroupBox>(&widget.value))
+            {
+                if (group->children.size() > 1)
+                { diagnostics.push_back({name, "group box with multiple direct children is not representable in Qt .ui export"}); return false; }
+                if (!group->children.empty()) return writeNode(form, group->children.front(), element, doc, diagnostics);
+            }
             if (const auto* container = std::get_if<Container>(&widget.value))
             {
                 if (container->children.size() > 1)

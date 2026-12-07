@@ -8,7 +8,7 @@
 
 int main(int argc, char** argv)
 {
-    if (argc != 10) return 1;
+    if (argc != 11) return 1;
     for (int index = 1; index < argc - 1; ++index)
     {
         const auto form = ui::loadQt5Form(argv[index]);

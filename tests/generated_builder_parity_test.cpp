@@ -6,10 +6,11 @@ ui::Form buildGeneratedControls();
 ui::Form buildGeneratedButtons();
 ui::Form buildGeneratedMainWindow();
 ui::Form buildGeneratedProgressBars();
+ui::Form buildGeneratedGroupBoxes();
 
 int main(int argc, char** argv)
 {
-    if (argc != 5) return 1;
+    if (argc != 6) return 1;
     const auto controls = ui::importQt5Form(argv[1]);
     const auto buttons = ui::importQt5Form(argv[2]);
     const auto mainWindow = ui::importQt5Form(argv[3]);
@@ -18,5 +19,7 @@ int main(int argc, char** argv)
     if (!form_test::sameFormByName(buildGeneratedButtons(), buttons.form)) return 3;
     if (!form_test::sameFormByName(buildGeneratedMainWindow(), mainWindow.form)) return 4;
     if (!form_test::sameFormByName(buildGeneratedProgressBars(), progressBars.form)) return 5;
+    const auto groups = ui::importQt5Form(argv[5]);
+    if (!form_test::sameFormByName(buildGeneratedGroupBoxes(), groups.form)) return 6;
     return 0;
 }

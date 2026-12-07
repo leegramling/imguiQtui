@@ -1660,12 +1660,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T56 — Export and generate QGroupBox forms
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T55
 
 **Goal:** Add non-checkable group boxes to Qt `.ui` export and deterministic builder code generation.
 
 **Completion tests:** Round-trip with `uic`, re-import and compare models, and compile generated code against `designerui_core` only.
+
+**Completion answer:** The Qt exporter writes QGroupBox title, enabled state, sizing, and nested content; unsupported multiple direct children produce a diagnostic. Builder generation emits deterministic nested `groupBox` calls using the existing configuration emission. Extended the existing round-trip, code-generation and compiled-model parity tests with `group_box.ui`, and added a `uic` check for its exported file. `cmake --build build --parallel 4` passed, including generated group-box source in the target linked only to `designerui_core`. `ctest --test-dir build -R 'group_box|form_builder_export_parity|form_builder_codegen|generated_builder_parity|form_builder_.*uic' --output-on-failure` passed (10/10). Changed files: `src/exporters/qt5/Export.cpp`, `src/codegen/FormBuilderCodegen.cpp`, `CMakeLists.txt`, `tests/form_builder_export_parity_test.cpp`, `tests/form_builder_codegen_test.cpp`, `tests/generated_builder_parity_test.cpp`, `task.md`. Was the smallest step taken to complete the goal? Yes: added group-box handling to the existing exporter/generator and reused their parity test infrastructure. Remaining: T57–T59 are already complete; no later unfinished task is listed.
 
 ---
 
