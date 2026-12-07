@@ -65,6 +65,12 @@ namespace ui
         return form_.addSlider(parent_, std::move(name), value, minimum, maximum, step, orientation);
     }
 
+    WidgetId LayoutBuilder::progressBar(std::string name, int value, int minimum, int maximum,
+                                        Orientation orientation)
+    {
+        return form_.addProgressBar(parent_, std::move(name), value, minimum, maximum, orientation);
+    }
+
     WidgetId LayoutBuilder::checkbox(std::string name, std::string text, bool checked)
     {
         return form_.addCheckbox(parent_, std::move(name), std::move(text), checked);

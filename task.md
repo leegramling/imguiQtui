@@ -1594,12 +1594,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T50 — Add QProgressBar to the C++ builder
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T49
 
 **Goal:** Add a builder method that constructs the existing progress model without adding another style or event system.
 
 **Completion tests:** Build a progress fixture in C++, compare it with `.ui` import, and verify its resolved theme style.
+
+**Completion answer:** Added `LayoutBuilder::progressBar` with range and orientation arguments. The builder fixture matches `.ui` import, including clamping and disabled state, and confirms the dark theme resolves the progress bar track, accent fill, and border. `form_builder_progress_test` passes.
 
 ## T51 — Export and generate QProgressBar forms
 

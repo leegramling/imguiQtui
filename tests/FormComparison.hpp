@@ -44,6 +44,9 @@ namespace form_test
             else if constexpr (std::is_same_v<T, ui::Slider>)
                 return left.value == right->value && left.minimum == right->minimum && left.maximum == right->maximum &&
                        left.step == right->step && left.orientation == right->orientation;
+            else if constexpr (std::is_same_v<T, ui::ProgressBar>)
+                return left.value == right->value && left.minimum == right->minimum && left.maximum == right->maximum &&
+                       left.orientation == right->orientation;
             else if constexpr (std::is_same_v<T, ui::Button>)
                 return left.text == right->text && left.iconPath == right->iconPath && left.iconWidth == right->iconWidth &&
                        left.iconHeight == right->iconHeight && left.content == right->content &&

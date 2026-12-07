@@ -49,6 +49,8 @@ namespace ui
                                double maximum = 99, double step = 1, int decimals = 2);
         WidgetId slider(std::string name, int value = 0, int minimum = 0, int maximum = 99,
                         int step = 1, Orientation orientation = Orientation::Horizontal);
+        WidgetId progressBar(std::string name, int value = 0, int minimum = 0, int maximum = 100,
+                             Orientation orientation = Orientation::Horizontal);
         WidgetId checkbox(std::string name, std::string text, bool checked = false);
         WidgetId spacer(std::string name, Spacer spacer = {});
         WidgetId container(std::string name, const std::function<void(LayoutBuilder&)>& content);
