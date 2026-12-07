@@ -92,7 +92,7 @@ The generated factory uses `ui::FormBuilder` and links against `designerui_core`
 
 ## Themes and styling
 
-Built-in light and dark themes provide semantic colors for surfaces, text, borders, accents, selection, hover, active, and disabled states. The dark theme uses blue-gray slate colors inspired by the `vsgCefPanel.png` reference. Theme colors are authored in sRGB and converted to linear values when passed to Dear ImGui for VSG's sRGB render path.
+Built-in light and dark themes provide semantic colors for surfaces, text, borders, accents, selection, hover, active, and disabled states. The dark theme uses a deep blue-gray slate palette. Theme colors are authored in sRGB and converted to linear values when passed to Dear ImGui for VSG's sRGB render path.
 
 The core can also load and save the project's constrained CSS-like theme format. It supports semantic color variables, light and dark variants, widget type selectors, ordered style classes, and per-widget overrides. This is not browser CSS or Qt QSS. Preview a supplied theme with:
 
