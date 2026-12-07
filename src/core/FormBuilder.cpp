@@ -89,6 +89,15 @@ namespace ui
         return id;
     }
 
+    WidgetId LayoutBuilder::groupBox(std::string name, std::string title,
+                                     const std::function<void(LayoutBuilder&)>& content)
+    {
+        const auto id = form_.addGroupBox(parent_, std::move(name), std::move(title));
+        LayoutBuilder child(form_, id);
+        if (content) content(child);
+        return id;
+    }
+
     namespace
     {
         void requireDirectChild(const Form& form, WidgetId parent, WidgetId child)

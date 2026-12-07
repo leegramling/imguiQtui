@@ -1649,12 +1649,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T55 — Add QGroupBox to the C++ builder
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T54
 
 **Goal:** Add a nested group-box builder method that preserves object names and supports the existing configuration modifiers.
 
 **Completion tests:** Build the group-box fixture in C++, compare it with `.ui` import, and check theme resolution.
+
+**Completion answer:** Added `LayoutBuilder::groupBox(name, title, content)`, returning the existing group model's ID and passing a nested builder scope to the content callback. The new headless test builds the existing `group_box.ui` fixture and compares its full model with import, including names, hierarchy, sizing, initial window size and disabled state. It also verifies theme resolution, style-class and per-widget overrides, and empty content callbacks. `cmake --build build --parallel 4` passed; `ctest --test-dir build -R 'group_box|form_builder_(containers|modifiers|progress)_test|theme_test' --output-on-failure` passed (7/7). Changed files: `include/ui/FormBuilder.hpp`, `src/core/FormBuilder.cpp`, `tests/form_builder_group_box_test.cpp`, `CMakeLists.txt`, `task.md`. Was the smallest step taken to complete the goal? Yes: one builder method reuses the existing model and configuration modifiers. Remaining: T56 exports and generates group-box forms.
 
 ## T56 — Export and generate QGroupBox forms
 
