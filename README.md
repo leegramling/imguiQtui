@@ -6,14 +6,16 @@ The same form model also supports a C++ builder workflow for new interfaces. App
 
 <table>
   <tr>
-    <td align="center"><strong>Qt Designer</strong></td>
-    <td align="center"><strong>imguiQtui</strong></td>
+    <td align="center"><strong>Qt Designer preview (light palette)</strong></td>
+    <td align="center"><strong>imguiQtui preview (dark theme)</strong></td>
   </tr>
   <tr>
     <td><img src="qtdesigner.png" alt="Properties form in Qt Designer" width="100%"></td>
     <td><img src="imguiproperty.png" alt="Properties form rendered by imguiQtui" width="100%"></td>
   </tr>
 </table>
+
+The sample form has a vertical expanding spacer after its action buttons. It keeps the controls at the top and leaves the remaining area open below; `imguiQtui` preserves that layout spacing. The current Qt Designer screenshot still uses the light palette, while the ImGui screenshot shows the dark theme.
 
 ## Two ways to create a form
 
@@ -27,7 +29,7 @@ Author or edit the form in Qt Designer, then run it through `imguiUi`:
 
 The importer maps supported widgets, properties, and layouts into the common `ui::Form` model. Applications can then bind business logic to named controls using the existing `FormController` lambda APIs. The `.ui` workflow remains optional and does not add a Qt runtime dependency.
 
-The current supported set includes QWidget containers, QMainWindow menus and status bars, QLabel, QPushButton, QToolButton, QLineEdit, QComboBox, QCheckBox, QSpinBox, QDoubleSpinBox, QSlider, horizontal and vertical layouts, and spacers. See [Qt Designer compatibility](docs/compatibility.md) for supported properties and widgets not yet implemented.
+The current supported set includes QWidget containers, QMainWindow menus and status bars, QLabel, QPushButton, QToolButton, QLineEdit, QComboBox, QCheckBox, QSpinBox, QDoubleSpinBox, QSlider, QProgressBar, horizontal and vertical layouts, and fixed or expanding horizontal and vertical spacers. See [Qt Designer compatibility](docs/compatibility.md) for supported properties and widgets not yet implemented.
 
 ### Build a new form in C++
 
