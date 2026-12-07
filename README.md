@@ -1,10 +1,19 @@
-# DesignerUI: a Qt `.ui` bridge for VSG and Dear ImGui
+# Qt2Imgui: a Qt `.ui` bridge for VSG and Dear ImGui
 
-DesignerUI helps teams move existing Qt Designer forms into applications built with VulkanSceneGraph (VSG) and Dear ImGui. It reads supported Qt `.ui` files into a small C++ form model and renders them through `vsgImGui`. The importer uses TinyXML-2; the application does not need the Qt runtime.
+Qt2Imgui helps teams move existing Qt Designer forms into applications built with VulkanSceneGraph (VSG) and Dear ImGui. It reads supported Qt `.ui` files into a small C++ form model and renders them through `vsgImGui`. The importer uses TinyXML-2; the application does not need the Qt runtime.
 
 The same form model also supports a C++ builder workflow for new interfaces. Applications can construct forms directly in C++, export supported forms back to `.ui`, or generate C++ builder code from an existing `.ui` file. This makes the project a bridge for migrating Qt interfaces and a way to develop new VSG/ImGui forms without maintaining a second UI description format.
 
-![imguiUi showing the Properties form](docs/imguiUi-preview.png)
+<table>
+  <tr>
+    <td align="center"><strong>Qt Designer</strong></td>
+    <td align="center"><strong>Qt2Imgui</strong></td>
+  </tr>
+  <tr>
+    <td><img src="qtdesigner.png" alt="Properties form in Qt Designer" width="100%"></td>
+    <td><img src="imguiproperty.png" alt="Properties form rendered by Qt2Imgui" width="100%"></td>
+  </tr>
+</table>
 
 ## Two ways to create a form
 
@@ -100,7 +109,7 @@ sudo apt update
 sudo apt install build-essential cmake git pkg-config libvulkan-dev libxcb1-dev
 ```
 
-A working Vulkan driver/ICD is required to run the preview. Qt is not needed to build or run DesignerUI. Install Qt Designer separately if you want to edit or preview `.ui` files; on Ubuntu/Debian the tools are available from `qttools5-dev-tools`.
+A working Vulkan driver/ICD is required to run the preview. Qt is not needed to build or run Qt2Imgui. Install Qt Designer separately if you want to edit or preview `.ui` files; on Ubuntu/Debian the tools are available from `qttools5-dev-tools`.
 
 ## Build VSG dependencies
 
@@ -119,7 +128,7 @@ The script installs to `../vsg_deps/install` by default. To use another checkout
 
 The helper builds VSG before vsgImGui and initializes vsgImGui's Dear ImGui/ImPlot submodules. Optional vsgXchange support enables common image formats such as PNG; ASCII PPM icons are supported directly. Run `./setup_vsg_deps.sh --help` for build options.
 
-## Build DesignerUI
+## Build Qt2Imgui
 
 Initialize the pinned TinyXML-2 submodule:
 
