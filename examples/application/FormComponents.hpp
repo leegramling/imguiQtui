@@ -8,16 +8,29 @@
 
 namespace ui::components
 {
-    inline WidgetId labeledTextInput(LayoutBuilder& parent, std::string prefix,
-                                     std::string labelText, std::string value, int spacing = 8)
+    struct LabeledTextInput
     {
+        WidgetId row = 0;
+        WidgetId label = 0;
         WidgetId input = 0;
-        parent.horizontal(prefix + "Row", [&](LayoutBuilder& row) {
-            row.label(prefix + "Label", std::move(labelText));
-            input = row.textInput(prefix + "Edit", std::move(value));
-            row.stretch(input, 1);
+    };
+
+    inline LabeledTextInput labeledTextInput(LayoutBuilder& parent, std::string prefix,
+                                             std::string labelText, std::string value, int spacing = 8)
+    {
+        LabeledTextInput field;
+        const std::string rowName = prefix + "Row";
+        const std::string labelName = prefix + "Label";
+        const std::string inputName = prefix + "Edit";
+        field.row = parent.horizontal(rowName, [&](LayoutBuilder& row) {
+            field.label = row.label(labelName, std::move(labelText));
+            field.input = row.textInput(inputName, std::move(value));
+            row.addStyleClass(field.label, "form-label");
+            row.addStyleClass(field.input, "form-control");
+            row.stretch(field.input, 1);
         }, {}, spacing);
-        return input;
+        parent.addStyleClass(field.row, "form-field");
+        return field;
     }
 
     inline void actionRow(LayoutBuilder& parent, std::string rowName,

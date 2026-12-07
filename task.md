@@ -1671,7 +1671,7 @@ These tasks compose ordinary supported controls into reusable application compon
 
 ## T57 — Create reusable composite builder components
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T46
 
 **Goal:** Provide reusable component functions that accept builder scope, data, and a stable name prefix, then compose existing controls and return IDs or a small handle for application binding.
@@ -1679,6 +1679,8 @@ These tasks compose ordinary supported controls into reusable application compon
 **Notes:** Keep components independent of rendering and Qt. Preserve existing Theme and FormController APIs; register application callbacks outside the component function.
 
 **Completion tests:** Build two instances of the same component, verify distinct stable names, hierarchy, values and style classes, and bind each returned control through the existing controller.
+
+**Completion answer:** The reusable labeled text-input component now returns row, label, and input IDs, applies reusable style classes, and retains deterministic names from its prefix. The headless component test builds two instances, checks their data and hierarchy, then binds and dispatches changes through `FormController`.
 
 ## T58 — Build repeated rows from runtime data
 
