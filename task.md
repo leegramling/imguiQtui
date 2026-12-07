@@ -1650,3 +1650,42 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 **Completion tests:** Round-trip with `uic`, re-import and compare models, and compile generated code against `designerui_core` only.
 
 ---
+
+# Reusable and data-driven builder components
+
+These tasks compose ordinary supported controls into reusable application components. A component is a C++ function that receives a `LayoutBuilder`; it does not require Qt Designer custom-widget plugins, a new core widget type, or changes to `.ui` import. Build each form from its current data snapshot; live add/remove updates can be planned separately if needed.
+
+## T57 — Create reusable composite builder components
+
+**Status:** NOT STARTED
+**Depends on:** T46
+
+**Goal:** Provide reusable component functions that accept builder scope, data, and a stable name prefix, then compose existing controls and return IDs or a small handle for application binding.
+
+**Notes:** Keep components independent of rendering and Qt. Preserve existing Theme and FormController APIs; register application callbacks outside the component function.
+
+**Completion tests:** Build two instances of the same component, verify distinct stable names, hierarchy, values and style classes, and bind each returned control through the existing controller.
+
+## T58 — Build repeated rows from runtime data
+
+**Status:** NOT STARTED
+**Depends on:** T57
+
+**Goal:** Demonstrate a data-driven form by iterating over a supplied collection and calling `vertical()` or `horizontal()` once per record to build ordered rows.
+
+**Notes:** Derive object names from stable record keys rather than display text or current row index. An empty collection creates an empty list container. The form represents one snapshot of the supplied collection.
+
+**Completion tests:** A headless example/test covers empty, single-record and multi-record collections, verifies row order and contents, and confirms stable names for repeated builds with reordered data.
+
+## T59 — Bind row actions to record-specific application logic
+
+**Status:** NOT STARTED
+**Depends on:** T58
+
+**Goal:** Register existing `FormController` lambdas for each generated row action, capturing the record key by value so each button invokes the correct application behavior.
+
+**Notes:** Keep lambdas out of the component structure and serialized `.ui`/builder code. Use the same named callback APIs used by imported forms.
+
+**Completion tests:** Dispatch actions from multiple generated rows and verify each callback receives or resolves the matching record key; retain the imported-form callback regression tests.
+
+---
