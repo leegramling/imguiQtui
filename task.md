@@ -1715,3 +1715,256 @@ These tasks compose ordinary supported controls into reusable application compon
 **Completion answer:** Each generated data row now has a stable named action button. The separate application binding helper registers `FormController` lambdas that capture each key and callback by value; headless dispatch tests verify clicks resolve to the correct record keys.
 
 ---
+
+# Simplify the ImGui renderer
+
+Refactor `src/backends/imgui/Draw.cpp` in small steps. Preserve the public `drawForm` overloads, stable IDs, cursor-based direct-child placement, arranged rectangles, popup behavior, image handling, and deferred callback dispatch. Keep backend helpers private and the core free of ImGui dependencies. Resolve style and effective enabled state once per widget draw where practical. Use the existing value model and typed helpers; do not introduce a widget class hierarchy, runtime registration system, persistent style cache, or performance claims without measurements.
+
+Keep intentional behavior corrections separate from mechanical extraction. Test observable drawing, geometry, interaction, and state restoration rather than helper names or branch counts. Reuse existing tests and add focused coverage only where it protects the change. Each task requires a completion answer after execution, including “Was the smallest step taken to complete the goal?” Record unrelated baseline failures separately; never describe an unrun or failed check as passing.
+
+## T60 — Establish renderer behavior coverage
+
+**Status:** NOT STARTED
+**Depends on:** T56
+
+**Goal:** Identify and cover the behavior that must survive the refactor.
+
+**Notes:** Inspect current renderer tests first. Use representative direct and arranged forms, recording their intended sizing differences. Document existing failures, including the properties builder export failure, without fixing unrelated code.
+
+**Completion tests:** Run existing renderer, layout and event tests. Fill only meaningful gaps for direct/arranged IDs, clipping, disabled controls, edit events, combo popups and style restoration; distinguish observed behavior from intended corrections.
+
+---
+
+## T61 — Extract shared group-box frame drawing
+
+**Status:** NOT STARTED
+**Depends on:** T60
+
+**Goal:** Replace the two group-frame drawing blocks with one private helper.
+
+**Notes:** Pass the resolved style and final frame rectangle. Preserve the current distinction between direct-child outer-margin calculation and already arranged group rectangles. Preserve title placement, background, border and clipping.
+
+**Completion tests:** Direct and arranged groups retain their frame/title geometry and colors, including empty titles, custom styles and nested groups. Run group layout and renderer regressions.
+
+---
+
+## T62 — Apply disabled styling to group titles
+
+**Status:** NOT STARTED
+**Depends on:** T61
+
+**Goal:** Use effective enabled state when choosing the group title color.
+
+**Notes:** Use the existing disabled foreground color and inherited enabled state. Keep geometry and enabled-group colors unchanged.
+
+**Completion tests:** A group disabled directly or through an ancestor uses the resolved disabled title color in both placement modes; enabled titles and following widgets retain their own colors.
+
+---
+
+## T63 — Handle empty group-frame rectangles
+
+**Status:** NOT STARTED
+**Depends on:** T62
+
+**Goal:** Avoid drawing group frames with zero, negative or insufficient height.
+
+**Notes:** Guard and clamp frame geometry before emitting draw-list primitives, including the title-height offset. Preserve ancestor clipping and avoid inverted border rectangles.
+
+**Completion tests:** Render zero-width, zero-height and shorter-than-title groups in both placement modes. Verify valid geometry, no draw output for empty bounds, clipping and successful drawing of the next widget.
+
+---
+
+## T64 — Scope widget IDs, clipping and disabled state
+
+**Status:** NOT STARTED
+**Depends on:** T63
+
+**Goal:** Use small private scope helpers to balance widget drawing state.
+
+**Notes:** Extend the existing StyleScope/FrameBorderScope approach. Preserve progress bars’ explicit disabled-color handling and stack order. Keep Begin/End rules appropriate to each ImGui API; menu and child-window extraction follows later.
+
+**Completion tests:** Verify state restoration after normal drawing, early exits and a controlled exception after scopes are entered. A subsequent widget/frame must draw successfully with the original state.
+
+---
+
+## T65 — Extract widget measurement
+
+**Status:** NOT STARTED
+**Depends on:** T64
+
+**Goal:** Move the leaf-metrics lambda out of drawForm into a private measurement helper.
+
+**Notes:** Preserve current font/style metrics and dimensions. Replace the implicit final std::get<Button> fallback with explicit supported-type handling and a clear error for unsupported measurement requests.
+
+**Completion tests:** Existing layout rectangles remain unchanged for text, icon buttons, inputs, combos, spin boxes, sliders and progress bars; measurement restores style. Unsupported types are diagnosed deterministically.
+
+---
+
+## T66 — Share label drawing between placement modes
+
+**Status:** NOT STARTED
+**Depends on:** T65
+
+**Goal:** Introduce the private drawing context and placement description while unifying label rendering.
+
+**Notes:** The context holds references to the form, theme, event queues and optional textures. Placement distinguishes normal ImGui flow from an assigned rectangle. Keep the public API unchanged; retain existing implementations for other controls until their own tasks.
+
+**Completion tests:** Direct and arranged labels retain text, stable IDs, clipping, disabled styling and cursor behavior; style and state restoration remain correct.
+
+---
+
+## T67 — Share button drawing between placement modes
+
+**Status:** NOT STARTED
+**Depends on:** T66
+
+**Goal:** Route both button branches through one typed drawing helper.
+
+**Notes:** Reuse existing button wrappers. Keep sizing differences explicit in placement and keep click/checkable-button event submission next to the button implementation.
+
+**Completion tests:** Verify identical visible labels have distinct IDs, icons and content modes retain geometry, selected/disabled colors remain correct, and a click queues the expected events once for later dispatch.
+
+---
+
+## T68 — Share text-input drawing between placement modes
+
+**Status:** NOT STARTED
+**Depends on:** T67
+
+**Goal:** Route text inputs through one typed drawing helper.
+
+**Notes:** Keep the temporary editable string local to the text-input helper. Preserve the string adapter, direct sizing, arranged width, stable focus and deferred change notifications.
+
+**Completion tests:** Direct and arranged inputs retain edited UTF-8/long values and focus across frames, suppress unchanged notifications, respect disabled state and dispatch callbacks after drawing.
+
+---
+
+## T69 — Share checkbox drawing between placement modes
+
+**Status:** NOT STARTED
+**Depends on:** T68
+
+**Goal:** Route checkboxes through one typed drawing helper.
+
+**Notes:** Keep checked-state temporaries and toggle-event submission local to the helper; preserve existing sizing and layout spacing.
+
+**Completion tests:** In both placement modes, toggling updates the intended named checkbox once, identical labels remain independent, disabled controls do not change and style is restored.
+
+---
+
+## T70 — Share combo-box drawing between placement modes
+
+**Status:** NOT STARTED
+**Depends on:** T69
+
+**Goal:** Route combo boxes through one typed drawing helper.
+
+**Notes:** Preserve popup Begin/End behavior, selected-item focus and arranged width. Compare the final selected index with the initial value so selecting the current item retains existing unchanged-event semantics.
+
+**Completion tests:** Cover empty items, initial selection, choosing another item and choosing the current item in both modes. Verify popup selection is usable with arranged clipping and notifications occur only for actual changes.
+
+---
+
+## T71 — Share integer spin-box drawing between placement modes
+
+**Status:** NOT STARTED
+**Depends on:** T70
+
+**Goal:** Route integer spin boxes through one typed drawing helper.
+
+**Notes:** Keep the editable integer and event submission local; preserve range/step handling, direct sizing and arranged width.
+
+**Completion tests:** Edits and step actions in both modes preserve bounds and event behavior; disabled values remain unchanged and state is restored.
+
+---
+
+## T72 — Share double spin-box drawing between placement modes
+
+**Status:** NOT STARTED
+**Depends on:** T71
+
+**Goal:** Route double spin boxes through one typed drawing helper.
+
+**Notes:** Preserve decimal formatting, normal/fast steps and the overflow-safe fastStep helper. Keep temporary values local.
+
+**Completion tests:** Both modes retain precision, range and step behavior, disabled handling and event semantics; the subsequent control inherits no temporary style or ID state.
+
+---
+
+## T73 — Share slider drawing between placement modes
+
+**Status:** NOT STARTED
+**Depends on:** T72
+
+**Goal:** Route sliders through one typed drawing helper.
+
+**Notes:** Preserve horizontal/vertical dimensions, the existing keyboard-focus behavior and local edited values. Use slider-specific event handling rather than the shared spinChanged flag.
+
+**Completion tests:** Both orientations and placement modes retain mouse/keyboard editing, single-step behavior, focus isolation, disabled state and change notifications.
+
+---
+
+## T74 — Share progress-bar drawing between placement modes
+
+**Status:** NOT STARTED
+**Depends on:** T73
+
+**Goal:** Route progress bars through one typed drawing helper.
+
+**Notes:** Preserve direct default sizes, arranged vertical centering, fractions and explicit disabled palette handling. Progress bars emit no edit events.
+
+**Completion tests:** Verify fractional fill bounds, both orientations, vertical centering, disabled colors, clipping and style restoration for both placement modes.
+
+---
+
+## T75 — Replace repeated type probes with exhaustive dispatch
+
+**Status:** NOT STARTED
+**Depends on:** T74
+
+**Goal:** Use one std::visit dispatch to select the typed drawing helper for each widget.
+
+**Notes:** Remove obsolete direct/arranged branches, pointer collections and shared edit flags. Explicitly handle structural, menu and spacer variants according to their traversal role. Avoid a generic silent fallback so new variant alternatives require an intentional handler.
+
+**Completion tests:** Build all variant handlers and run renderer, event and layout regressions. Verify intentional non-rendering nodes remain harmless and unexpected use is diagnosed; public API and event timing remain unchanged.
+
+---
+
+## T76 — Extract menu-bar rendering
+
+**Status:** NOT STARTED
+**Depends on:** T75
+
+**Goal:** Move menu traversal and action drawing into a private helper.
+
+**Notes:** Keep action IDs, ordering, separators, enabled inheritance and deferred clicks intact. Balance menu scopes correctly, including when a menu does not open.
+
+**Completion tests:** Menu fixtures retain ordering, disabled actions and single deferred action callbacks; menu/style stacks are restored when menus are closed or open.
+
+---
+
+## T77 — Extract status-bar and central-area handling
+
+**Status:** NOT STARTED
+**Depends on:** T76
+
+**Goal:** Move status-bar discovery/drawing and central-area lifetime handling into private helpers.
+
+**Notes:** Leave drawForm responsible for orchestration: menus, central content, then status bar. Preserve status-height reservation and ImGui child-window Begin/End semantics, including cleanup on exceptions.
+
+**Completion tests:** Forms with and without status bars retain central bounds, status position, clipping and message text across resize. Child-window and style state restore on normal and exceptional exits.
+
+---
+
+## T78 — Validate the complete renderer refactor
+
+**Status:** NOT STARTED
+**Depends on:** T77
+
+**Goal:** Confirm preserved rendering and interaction across the supported widget set.
+
+**Notes:** Use the same imported and builder-created forms as the baseline. Review remaining conditions for actual behavioral decisions; do not pursue a numerical limit on if statements. Record the intentional disabled-title and empty-frame corrections separately.
+
+**Completion tests:** Run the applicable renderer, layout, event, importer and builder suites and a headless build with preview disabled. Compare actual previews for properties, group boxes, numeric controls, progress bars, icon/checkable buttons and menus/status bars; exercise edits, callbacks and resize. Record visual evidence and any unrelated failures before marking PASS.
+
+---
