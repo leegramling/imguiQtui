@@ -1684,7 +1684,7 @@ These tasks compose ordinary supported controls into reusable application compon
 
 ## T58 — Build repeated rows from runtime data
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T57
 
 **Goal:** Demonstrate a data-driven form by iterating over a supplied collection and calling `vertical()` or `horizontal()` once per record to build ordered rows.
@@ -1692,6 +1692,8 @@ These tasks compose ordinary supported controls into reusable application compon
 **Notes:** Derive object names from stable record keys rather than display text or current row index. An empty collection creates an empty list container. The form represents one snapshot of the supplied collection.
 
 **Completion tests:** A headless example/test covers empty, single-record and multi-record collections, verifies row order and contents, and confirms stable names for repeated builds with reordered data.
+
+**Completion answer:** Added `namedValueRows`, which builds a vertical snapshot list and one horizontal row per record using its stable key in generated object names. Headless coverage checks empty, single and multiple records, data/order, style classes, and stable names after reordering.
 
 ## T59 — Bind row actions to record-specific application logic
 

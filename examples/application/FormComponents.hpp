@@ -3,6 +3,7 @@
 #include <ui/FormBuilder.hpp>
 
 #include <string>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -40,6 +41,33 @@ namespace ui::components
         parent.horizontal(std::move(rowName), [&](LayoutBuilder& row) {
             for (auto& [name, text] : actions) row.button(std::move(name), std::move(text));
             row.spacer(std::move(spacerName), {Orientation::Horizontal, 0, 0, SizePolicy::Expanding});
+        }, {}, spacing);
+    }
+
+    struct NamedValue
+    {
+        std::string key;
+        std::string label;
+        std::string value;
+    };
+
+    inline WidgetId namedValueRows(LayoutBuilder& parent, std::string listName,
+                                   const std::vector<NamedValue>& records, int spacing = 4)
+    {
+        const std::string rowPrefix = listName + ".record.";
+        return parent.vertical(std::move(listName), [&](LayoutBuilder& list) {
+            for (const auto& record : records)
+            {
+                if (record.key.empty()) throw std::invalid_argument("record key must not be empty");
+                const std::string prefix = rowPrefix + record.key;
+                list.horizontal(prefix + ".row", [&](LayoutBuilder& row) {
+                    const auto label = row.label(prefix + ".label", record.label);
+                    const auto value = row.label(prefix + ".value", record.value);
+                    row.addStyleClass(label, "record-label");
+                    row.addStyleClass(value, "record-value");
+                    row.stretch(value, 1);
+                }, {}, spacing);
+            }
         }, {}, spacing);
     }
 }
