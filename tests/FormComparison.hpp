@@ -26,6 +26,7 @@ namespace form_test
             const auto* right = std::get_if<T>(&b.value);
             if (!right) return false;
             if constexpr (std::is_same_v<T, ui::Container>) return left.children == right->children;
+            else if constexpr (std::is_same_v<T, ui::GroupBox>) return left.title == right->title && left.children == right->children;
             else if constexpr (std::is_same_v<T, ui::MenuBar>) return left.menus == right->menus;
             else if constexpr (std::is_same_v<T, ui::Menu>) return left.text == right->text && left.actions == right->actions;
             else if constexpr (std::is_same_v<T, ui::MenuAction>) return left.text == right->text && left.separator == right->separator;
@@ -98,6 +99,11 @@ namespace form_test
             if (const auto* value = std::get_if<ui::Container>(&left.value))
             {
                 if (childNames(a, value->children) != childNames(b, std::get<ui::Container>(right.value).children)) return false;
+            }
+            else if (const auto* value = std::get_if<ui::GroupBox>(&left.value))
+            {
+                const auto& other = std::get<ui::GroupBox>(right.value);
+                if (value->title != other.title || childNames(a, value->children) != childNames(b, other.children)) return false;
             }
             else if (const auto* value = std::get_if<ui::MenuBar>(&left.value))
             {

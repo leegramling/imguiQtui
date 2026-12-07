@@ -46,6 +46,12 @@ namespace ui
                     throw std::invalid_argument("container requires at most one child layout or widget");
                 if (!container->children.empty()) result = measureConstrainedNode(form, container->children.front(), metrics, cache);
             }
+            else if (const auto* group = std::get_if<GroupBox>(&widget.value))
+            {
+                if (group->children.size() > 1)
+                    throw std::invalid_argument("group box requires at most one child layout or widget");
+                if (!group->children.empty()) result = measureConstrainedNode(form, group->children.front(), metrics, cache);
+            }
             else if (std::holds_alternative<Label>(widget.value) || std::holds_alternative<Button>(widget.value) ||
                 std::holds_alternative<TextInput>(widget.value) || std::holds_alternative<ComboBox>(widget.value) ||
                 std::holds_alternative<SpinBox>(widget.value) || std::holds_alternative<DoubleSpinBox>(widget.value) ||
@@ -113,6 +119,14 @@ namespace ui
                 if (cache) cache->emplace(id, size);
                 return size;
             }
+            if (const auto* group = std::get_if<GroupBox>(&value))
+            {
+                if (group->children.size() > 1)
+                    throw std::invalid_argument("group box requires at most one child layout or widget");
+                const Size size = group->children.empty() ? Size{} : measureNode(form, group->children.front(), metrics, cache);
+                if (cache) cache->emplace(id, size);
+                return size;
+            }
             if (const auto* spacer = std::get_if<Spacer>(&value))
             {
                 const Size size{spacer->width, spacer->height};
@@ -168,6 +182,26 @@ namespace ui
                 if (container->children.size() > 1)
                     throw std::invalid_argument("container requires at most one child layout or widget");
                 const auto child = container->children.front();
+                const auto& size = sizes.at(child);
+                const auto& childWidget = form.widget(child);
+                const auto horizontal = effectiveAxis(childWidget, true);
+                const auto verticalAxis = effectiveAxis(childWidget, false);
+                const float widthLimit = horizontal.policy == SizePolicy::Fixed ? size.preferred.width :
+                                         horizontal.maximum.value_or(std::numeric_limits<float>::infinity());
+                const float heightLimit = verticalAxis.policy == SizePolicy::Fixed ? size.preferred.height :
+                                          verticalAxis.maximum.value_or(std::numeric_limits<float>::infinity());
+                const Rect rect{bounds.x, bounds.y, std::min(bounds.width, widthLimit), std::min(bounds.height, heightLimit)};
+                result.children.push_back({child, rect});
+                if (rect.width < size.minimum.width || rect.height < size.minimum.height) result.overflow = true;
+                arrangeNode(form, child, rect, sizes, result);
+                return;
+            }
+            if (const auto* group = std::get_if<GroupBox>(&value))
+            {
+                if (group->children.empty()) return;
+                if (group->children.size() > 1)
+                    throw std::invalid_argument("group box requires at most one child layout or widget");
+                const auto child = group->children.front();
                 const auto& size = sizes.at(child);
                 const auto& childWidget = form.widget(child);
                 const auto horizontal = effectiveAxis(childWidget, true);
@@ -279,7 +313,7 @@ namespace ui
     {
         const auto& value = form.widget(id).value;
         if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value) &&
-            !std::holds_alternative<Container>(value))
+            !std::holds_alternative<Container>(value) && !std::holds_alternative<GroupBox>(value))
             throw std::invalid_argument("widget is not a layout or container");
         if (!metrics) throw std::invalid_argument("leaf metrics are required");
         return measureNode(form, id, metrics);
@@ -289,7 +323,7 @@ namespace ui
     {
         const auto& value = form.widget(id).value;
         if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value) &&
-            !std::holds_alternative<Container>(value))
+            !std::holds_alternative<Container>(value) && !std::holds_alternative<GroupBox>(value))
             throw std::invalid_argument("widget is not a layout or container");
         if (!metrics) throw std::invalid_argument("leaf metrics are required");
         return measureConstrainedNode(form, id, metrics);
@@ -302,7 +336,7 @@ namespace ui
             throw std::invalid_argument("layout bounds must be finite");
         const auto& value = form.widget(id).value;
         if (!std::holds_alternative<VerticalLayout>(value) && !std::holds_alternative<HorizontalLayout>(value) &&
-            !std::holds_alternative<Container>(value))
+            !std::holds_alternative<Container>(value) && !std::holds_alternative<GroupBox>(value))
             throw std::invalid_argument("widget is not a layout or container");
         if (!metrics) throw std::invalid_argument("leaf metrics are required");
         bounds.width = std::max(0.0f, bounds.width);

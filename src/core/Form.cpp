@@ -105,6 +105,7 @@ namespace ui
         const auto& value = target.value;
         WidgetType type;
         if (std::holds_alternative<Container>(value)) type = WidgetType::Container;
+        else if (std::holds_alternative<GroupBox>(value)) type = WidgetType::GroupBox;
         else if (std::holds_alternative<StatusBar>(value)) type = WidgetType::StatusBar;
         else if (std::holds_alternative<Label>(value)) type = WidgetType::Label;
         else if (std::holds_alternative<Button>(value)) type = WidgetType::Button;
@@ -126,6 +127,11 @@ namespace ui
     WidgetId Form::addContainer(WidgetId parent, std::string name)
     {
         return add(parent, {std::move(name), Container{}});
+    }
+
+    WidgetId Form::addGroupBox(WidgetId parent, std::string name, std::string title)
+    {
+        return add(parent, {std::move(name), GroupBox{std::move(title), {}}});
     }
 
     WidgetId Form::addLabel(WidgetId parent, std::string name, std::string text)
@@ -432,7 +438,8 @@ namespace ui
     WidgetId Form::add(WidgetId parent, Widget child)
     {
         const auto& parentValue = widgets_.at(parent).value;
-        if (!std::holds_alternative<Container>(parentValue) && !std::holds_alternative<VerticalLayout>(parentValue) &&
+        if (!std::holds_alternative<Container>(parentValue) && !std::holds_alternative<GroupBox>(parentValue) &&
+            !std::holds_alternative<VerticalLayout>(parentValue) &&
             !std::holds_alternative<HorizontalLayout>(parentValue) && !std::holds_alternative<MenuBar>(parentValue) &&
             !std::holds_alternative<Menu>(parentValue))
             throw std::invalid_argument("parent cannot contain children");
@@ -445,6 +452,7 @@ namespace ui
         {
             auto& value = widgets_[parent].value;
             if (auto* container = std::get_if<Container>(&value)) container->children.push_back(id);
+            else if (auto* group = std::get_if<GroupBox>(&value)) group->children.push_back(id);
             else if (auto* vertical = std::get_if<VerticalLayout>(&value)) vertical->children.push_back(id);
             else if (auto* horizontal = std::get_if<HorizontalLayout>(&value)) horizontal->children.push_back(id);
             else if (auto* menuBar = std::get_if<MenuBar>(&value)) menuBar->menus.push_back(id);

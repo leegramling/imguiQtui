@@ -18,6 +18,12 @@ namespace ui
         std::vector<WidgetId> children;
     };
 
+    struct GroupBox
+    {
+        std::string title;
+        std::vector<WidgetId> children;
+    };
+
     struct Label
     {
         std::string text;
@@ -166,7 +172,7 @@ namespace ui
     struct Widget
     {
         std::string name;
-        std::variant<Container, Label, Button, MenuBar, Menu, MenuAction, StatusBar, TextInput, ComboBox, SpinBox, DoubleSpinBox, Slider, ProgressBar, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
+        std::variant<Container, GroupBox, Label, Button, MenuBar, Menu, MenuAction, StatusBar, TextInput, ComboBox, SpinBox, DoubleSpinBox, Slider, ProgressBar, Checkbox, Spacer, VerticalLayout, HorizontalLayout> value;
         std::optional<WidgetId> parent;
         bool enabled = true;
         WidgetSizing sizing;
@@ -192,6 +198,7 @@ namespace ui
         void setStyleOverride(WidgetId id, StyleOverride style);
         Style resolveStyle(WidgetId id, const Theme& theme) const;
         WidgetId addContainer(WidgetId parent, std::string name);
+        WidgetId addGroupBox(WidgetId parent, std::string name, std::string title);
         WidgetId addLabel(WidgetId parent, std::string name, std::string text);
         WidgetId addButton(WidgetId parent, std::string name, std::string text, std::string iconPath = {},
                            int iconWidth = 16, int iconHeight = 16, ButtonContent content = ButtonContent::TextAndIcon,

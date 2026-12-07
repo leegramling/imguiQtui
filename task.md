@@ -1616,12 +1616,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T52 — Add a titled container model for QGroupBox
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T46
 
 **Goal:** Represent a non-checkable group box title and ordered child widgets using the existing form tree.
 
 **Completion tests:** Headless model tests cover title, parent/child order, enabled inheritance, and invalid IDs.
+
+**Completion answer:** Added a titled `GroupBox` node with ordered children and form insertion support. Layout measurement and arrangement traverse its nested layout, and headless tests cover title, hierarchy, enabled inheritance, invalid IDs/parents, and layout traversal.
 
 ## T53 — Import non-checkable QGroupBox containers
 
