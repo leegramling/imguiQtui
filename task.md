@@ -1627,12 +1627,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T53 — Import non-checkable QGroupBox containers
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T52
 
 **Goal:** Import QGroupBox title, enabled state, sizing, and nested layout while diagnosing checkable group boxes and unsupported properties.
 
 **Completion tests:** Qt Designer fixtures cover title, nested controls, disabled state, and unsupported checkable mode.
+
+**Completion answer:** The Qt importer now creates group-box model nodes, preserves title, enabled state and sizing, and imports nested layouts and controls. Checkable group boxes emit an explicit unsupported-feature diagnostic. Import fixtures and headless assertions pass.
 
 ## T54 — Render QGroupBox with theme styling
 

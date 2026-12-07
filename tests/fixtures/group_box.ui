@@ -1,0 +1,20 @@
+<ui version="4.0"><class>GroupBoxForm</class><widget class="QWidget" name="root">
+ <property name="geometry"><rect><x>0</x><y>0</y><width>320</width><height>180</height></rect></property>
+ <layout class="QVBoxLayout" name="rootLayout">
+  <item><widget class="QGroupBox" name="accountGroup">
+   <property name="title"><string>&amp;Account</string></property>
+   <property name="minimumSize"><size><width>100</width><height>40</height></size></property>
+   <layout class="QVBoxLayout" name="accountLayout">
+    <item><widget class="QLineEdit" name="accountName"><property name="text"><string>Example</string></property></widget></item>
+    <item><widget class="QCheckBox" name="enabledCheck"><property name="text"><string>Enabled</string></property></widget></item>
+   </layout>
+  </widget></item>
+  <item><widget class="QGroupBox" name="lockedGroup">
+   <property name="title"><string>Locked</string></property>
+   <property name="enabled"><bool>false</bool></property>
+   <layout class="QHBoxLayout" name="lockedLayout">
+    <item><widget class="QLabel" name="lockedLabel"><property name="text"><string>Read only</string></property></widget></item>
+   </layout>
+  </widget></item>
+ </layout>
+</widget><layoutdefault spacing="0" margin="0"/></ui>

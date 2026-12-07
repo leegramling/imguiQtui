@@ -99,6 +99,11 @@ if(BUILD_TESTING)
     add_executable(group_box_test tests/group_box_test.cpp)
     target_link_libraries(group_box_test PRIVATE designerui_core)
     add_test(NAME group_box_test COMMAND group_box_test)
+    add_executable(group_box_import_test tests/group_box_import_test.cpp)
+    target_link_libraries(group_box_import_test PRIVATE designerui_qt5_importer)
+    add_test(NAME group_box_import_test COMMAND group_box_import_test
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/group_box.ui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/group_box_checkable.ui")
     add_executable(event_test tests/event_test.cpp)
     target_link_libraries(event_test PRIVATE designerui_core)
     add_test(NAME event_test COMMAND event_test)

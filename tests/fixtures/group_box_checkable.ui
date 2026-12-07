@@ -1,0 +1,6 @@
+<ui version="4.0"><class>CheckableGroup</class><widget class="QWidget" name="root">
+ <layout class="QVBoxLayout" name="rootLayout"><item><widget class="QGroupBox" name="advancedGroup">
+  <property name="title"><string>Advanced</string></property><property name="checkable"><bool>true</bool></property>
+  <layout class="QVBoxLayout" name="advancedLayout"><item><widget class="QLabel" name="detail"><property name="text"><string>Detail</string></property></widget></item></layout>
+ </widget></item></layout>
+</widget></ui>

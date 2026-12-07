@@ -790,9 +790,12 @@ namespace
                                     int defaultMargin, int defaultSpacing, std::vector<ui::ImportDiagnostic>& diagnostics)
     {
         const char* name = element.Attribute("name");
-        if (!name || !*name) fail(file, "unnamed QWidget container");
+        const bool groupBox = is(element.Attribute("class"), "QGroupBox");
+        if (!name || !*name) fail(file, groupBox ? "unnamed QGroupBox" : "unnamed QWidget container");
         ui::WidgetSizing sizing;
         bool enabled = true, seenEnabled = false, seenMin = false, seenMax = false, seenPolicy = false;
+        bool seenTitle = false, seenCheckable = false;
+        std::string title;
         const XMLElement* child = nullptr;
         for (auto* entry = element.FirstChildElement(); entry; entry = entry->NextSiblingElement())
         {
@@ -807,7 +810,20 @@ namespace
                 const std::string context = std::string("widget ") + name + ": property " + (property ? property : "<unnamed>");
                 if (sizeBoundProperty(*entry, sizing, seenMin, seenMax, file, context)) continue;
                 if (sizePolicyProperty(*entry, sizing, seenPolicy, file, context)) continue;
-                if (is(property, "enabled"))
+                if (groupBox && is(property, "title"))
+                {
+                    if (seenTitle) fail(file, context + ": duplicate property");
+                    title = qtDisplayText(stringProperty(*entry, file, context));
+                    seenTitle = true;
+                }
+                else if (groupBox && is(property, "checkable"))
+                {
+                    if (seenCheckable) fail(file, context + ": duplicate property");
+                    const bool checkable = booleanProperty(*entry, file, context);
+                    if (checkable) warn(diagnostics, file, name, "checkable QGroupBox");
+                    seenCheckable = true;
+                }
+                else if (is(property, "enabled"))
                 {
                     if (seenEnabled) fail(file, context + ": duplicate property");
                     enabled = booleanProperty(*entry, file, context);
@@ -825,7 +841,7 @@ namespace
         ui::WidgetId id;
         try
         {
-            id = form.addContainer(parent, name);
+            id = groupBox ? form.addGroupBox(parent, name, std::move(title)) : form.addContainer(parent, name);
             form.setEnabled(id, enabled);
             form.setSizing(id, sizing);
         }
@@ -834,6 +850,8 @@ namespace
         {
             if (is(child->Name(), "layout")) addLayout(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics);
             else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QWidget"))
+                addContainerWidget(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics);
+            else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QGroupBox"))
                 addContainerWidget(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics);
             else addTextWidget(form, id, *child, file, diagnostics);
         }
@@ -887,6 +905,8 @@ namespace
             if (is(child->Name(), "layout")) items.push_back(addLayout(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics));
             else if (is(child->Name(), "spacer")) items.push_back(addSpacer(form, id, *child, file, diagnostics));
             else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QWidget"))
+                items.push_back(addContainerWidget(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics));
+            else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QGroupBox"))
                 items.push_back(addContainerWidget(form, id, *child, file, defaultMargin, defaultSpacing, diagnostics));
             else items.push_back(addTextWidget(form, id, *child, file, diagnostics));
         }
@@ -1072,6 +1092,8 @@ namespace ui
             if (!child) fail(filename, "root must contain one widget or layout");
             if (is(child->Name(), "layout")) addLayout(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
             else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QWidget"))
+                addContainerWidget(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
+            else if (is(child->Name(), "widget") && is(child->Attribute("class"), "QGroupBox"))
                 addContainerWidget(form, form.root(), *child, filename, defaultMargin, defaultSpacing, diagnostics);
             else addTextWidget(form, form.root(), *child, filename, diagnostics);
         }
