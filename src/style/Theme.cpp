@@ -60,6 +60,10 @@ namespace ui
                 style.rounding = 4.0f;
             }
             theme.types[WidgetType::Label].foreground = palette.text;
+            theme.types[WidgetType::GroupBox].foreground = palette.text;
+            theme.types[WidgetType::GroupBox].borderColor = palette.border;
+            theme.types[WidgetType::GroupBox].borderWidth = 1.0f;
+            theme.types[WidgetType::GroupBox].containerBackground = palette.windowBackground;
             theme.types[WidgetType::Container].containerBackground = palette.windowBackground;
             theme.types[WidgetType::MenuBar].background = palette.surfaceBackground;
             theme.types[WidgetType::MenuBar].borderColor = palette.border;

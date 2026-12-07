@@ -429,6 +429,28 @@ namespace ui
 
             const ImVec2 origin = ImGui::GetCursorScreenPos();
             const ImVec2 available = ImGui::GetContentRegionAvail();
+            if (const auto* group = std::get_if<GroupBox>(&form.widget(id).value))
+            {
+                const auto groupStyle = form.resolveStyle(id, theme);
+                const float sideInset = std::min(12.0f, available.x * 0.5f);
+                const ImVec2 minimum{origin.x + sideInset, origin.y + ImGui::GetFrameHeight() * 0.5f};
+                const ImVec2 maximum{origin.x + available.x - sideInset, origin.y + available.y};
+                auto* drawList = ImGui::GetWindowDrawList();
+                drawList->PushClipRect(origin, maximum, true);
+                if (groupStyle.containerBackground)
+                    drawList->AddRectFilled(minimum, maximum, ImGui::GetColorU32(color(*groupStyle.containerBackground)));
+                if (groupStyle.borderWidth > 0.0f)
+                    drawList->AddRect(minimum, maximum, ImGui::GetColorU32(color(groupStyle.borderColor)),
+                                      groupStyle.rounding, ImDrawFlags_RoundCornersAll, groupStyle.borderWidth);
+                const ImVec2 titleSize = ImGui::CalcTextSize(group->title.c_str());
+                const ImVec2 titlePosition{minimum.x + 8.0f, origin.y};
+                if (groupStyle.containerBackground)
+                    drawList->AddRectFilled({titlePosition.x - 3.0f, titlePosition.y},
+                        {titlePosition.x + titleSize.x + 3.0f, titlePosition.y + titleSize.y},
+                        ImGui::GetColorU32(color(*groupStyle.containerBackground)));
+                drawList->AddText(titlePosition, ImGui::GetColorU32(color(groupStyle.foreground)), group->title.c_str());
+                drawList->PopClipRect();
+            }
             if (std::holds_alternative<Container>(form.widget(id).value))
             {
                 const auto style = form.resolveStyle(id, theme);
@@ -478,7 +500,30 @@ namespace ui
                 const auto* doubleSpin = std::get_if<DoubleSpinBox>(&form.widget(positioned.id).value);
                 const auto* sliderModel = std::get_if<Slider>(&form.widget(positioned.id).value);
                 const auto* progress = std::get_if<ProgressBar>(&form.widget(positioned.id).value);
+                const auto* groupBox = std::get_if<GroupBox>(&form.widget(positioned.id).value);
                 const auto& rect = positioned.rect;
+                if (groupBox)
+                {
+                    const auto groupStyle = form.resolveStyle(positioned.id, theme);
+                    const ImVec2 minimum{rect.x, rect.y + ImGui::GetFrameHeight() * 0.5f};
+                    const ImVec2 maximum{rect.x + rect.width, rect.y + rect.height};
+                    auto* drawList = ImGui::GetWindowDrawList();
+                    drawList->PushClipRect({rect.x, rect.y}, maximum, true);
+                    if (groupStyle.containerBackground)
+                        drawList->AddRectFilled(minimum, maximum, ImGui::GetColorU32(color(*groupStyle.containerBackground)));
+                    if (groupStyle.borderWidth > 0.0f)
+                        drawList->AddRect(minimum, maximum, ImGui::GetColorU32(color(groupStyle.borderColor)),
+                                          groupStyle.rounding, ImDrawFlags_RoundCornersAll, groupStyle.borderWidth);
+                    const ImVec2 titleSize = ImGui::CalcTextSize(groupBox->title.c_str());
+                    const ImVec2 titlePosition{rect.x + 8.0f, rect.y};
+                    if (groupStyle.containerBackground)
+                        drawList->AddRectFilled({titlePosition.x - 3.0f, titlePosition.y},
+                            {titlePosition.x + titleSize.x + 3.0f, titlePosition.y + titleSize.y},
+                            ImGui::GetColorU32(color(*groupStyle.containerBackground)));
+                    drawList->AddText(titlePosition, ImGui::GetColorU32(color(groupStyle.foreground)), groupBox->title.c_str());
+                    drawList->PopClipRect();
+                    continue;
+                }
                 if (std::holds_alternative<Container>(form.widget(positioned.id).value))
                 {
                     const auto style = form.resolveStyle(positioned.id, theme);

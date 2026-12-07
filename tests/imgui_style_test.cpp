@@ -68,6 +68,9 @@ int main()
     const auto verticalProgress = nested.addProgressBar(progressColumn, "verticalProgressBar", 75, 0, 100,
                                                          ui::Orientation::Vertical);
     nested.setEnabled(verticalProgress, false);
+    const auto groupBox = nested.addGroupBox(nested.root(), "settingsGroup", "Settings");
+    const auto groupLayout = nested.addVerticalLayout(groupBox, "settingsLayout");
+    nested.addLabel(groupLayout, "groupLabel", "Inside group");
     ui::StyleOverride nestedProgressStyle;
     nestedProgressStyle.background = ui::Color{0.12f, 0.25f, 0.80f, 1};
     nestedProgressStyle.selected = ui::Color{0.95f, 0.65f, 0.05f, 1};
@@ -82,6 +85,9 @@ int main()
     verticalProgressStyle.borderWidth = 1.0f;
     verticalProgressStyle.rounding = 0.0f;
     nested.setStyleOverride(verticalProgress, verticalProgressStyle);
+    theme.types[ui::WidgetType::GroupBox].borderColor = ui::Color{0.95f, 0.05f, 0.85f, 1};
+    theme.types[ui::WidgetType::GroupBox].borderWidth = 2.0f;
+    theme.types[ui::WidgetType::GroupBox].foreground = ui::Color{0.05f, 0.85f, 0.95f, 1};
     ui::ClickEvents nestedClicks(nested);
     ui::TextEvents nestedEdits(nested);
     ui::CheckboxEvents nestedToggles(nested);
@@ -120,8 +126,11 @@ int main()
     const ImU32 verticalDisabledFill = packedSrgb({0.05f, 0.05f, 0.95f, 1});
     const ImU32 nestedTrack = packedSrgb({0.12f, 0.25f, 0.80f, 1});
     const ImU32 nestedFill = packedSrgb({0.95f, 0.65f, 0.05f, 1});
+    const ImU32 groupBorder = packedSrgb({0.95f, 0.05f, 0.85f, 1});
+    const ImU32 groupTitle = packedSrgb({0.05f, 0.85f, 0.95f, 1});
     bool foundPrimary = false, foundNormal = false;
     bool foundButtonBorder = false, foundContainerFill = false;
+    bool foundGroupBorder = false, foundGroupTitle = false;
     const auto* data = ImGui::GetDrawData();
     struct Bounds { bool found = false; float minX = std::numeric_limits<float>::max();
                     float minY = std::numeric_limits<float>::max(); float maxX = std::numeric_limits<float>::lowest();
@@ -147,6 +156,8 @@ int main()
             foundNormal |= vertex.col == normal;
             foundButtonBorder |= vertex.col == buttonBorder;
             foundContainerFill |= vertex.col == containerFill;
+            foundGroupBorder |= vertex.col == groupBorder;
+            foundGroupTitle |= vertex.col == groupTitle;
         }
     const bool restoredStyle = restored.x == oldColor.x && restored.y == oldColor.y && restored.z == oldColor.z &&
                                restored.w == oldColor.w && padding.x == oldPadding.x && padding.y == oldPadding.y && border == oldBorder;
@@ -205,6 +216,11 @@ int main()
     if (!foundNormal) return 2;
     if (!foundButtonBorder) return 3;
     if (!foundContainerFill) return 4;
+    if (!foundGroupBorder || !foundGroupTitle)
+    {
+        std::cerr << "group colors: border=" << foundGroupBorder << " title=" << foundGroupTitle << '\n';
+        return 10;
+    }
     if (!restoredStyle) return 5;
     if (!steppedBySingleStep) return 6;
     if (!horizontalFraction) return 7;

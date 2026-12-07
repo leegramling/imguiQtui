@@ -10,9 +10,31 @@ namespace ui
 {
     namespace
     {
+        constexpr float groupInsetX = 12.0f;
+        constexpr float groupOuterMarginX = 12.0f;
+        constexpr float groupInsetTop = 24.0f;
+        constexpr float groupInsetBottom = 8.0f;
+        constexpr int groupDefaultSpacing = 6;
+        constexpr float groupTrailingSpace = 12.0f;
+
+        int effectiveSpacing(const Form& form, WidgetId id, int spacing)
+        {
+            const auto parent = form.widget(id).parent;
+            return spacing == 0 && parent && std::holds_alternative<GroupBox>(form.widget(*parent).value)
+                ? groupDefaultSpacing : spacing;
+        }
+
+        Size groupContentSize(Size content)
+        {
+            return {content.width + 2.0f * (groupInsetX + groupOuterMarginX),
+                    content.height + groupInsetTop + groupInsetBottom};
+        }
+
         AxisSizing effectiveAxis(const Widget& widget, bool horizontal)
         {
             AxisSizing axis = horizontal ? widget.sizing.horizontal : widget.sizing.vertical;
+            if (!horizontal && std::holds_alternative<GroupBox>(widget.value) && axis.policy == SizePolicy::Preferred)
+                axis.policy = SizePolicy::Expanding;
             if (const auto* spacer = std::get_if<Spacer>(&widget.value))
             {
                 const bool primary = (spacer->orientation == Orientation::Horizontal) == horizontal;
@@ -51,6 +73,8 @@ namespace ui
                 if (group->children.size() > 1)
                     throw std::invalid_argument("group box requires at most one child layout or widget");
                 if (!group->children.empty()) result = measureConstrainedNode(form, group->children.front(), metrics, cache);
+                result.minimum = groupContentSize(result.minimum);
+                result.preferred = groupContentSize(result.preferred);
             }
             else if (std::holds_alternative<Label>(widget.value) || std::holds_alternative<Button>(widget.value) ||
                 std::holds_alternative<TextInput>(widget.value) || std::holds_alternative<ComboBox>(widget.value) ||
@@ -71,7 +95,7 @@ namespace ui
                 if (!vertical && !horizontal) throw std::invalid_argument("expected a layout or supported leaf");
                 const auto& children = vertical ? vertical->children : horizontal->children;
                 const auto& margins = vertical ? vertical->margins : horizontal->margins;
-                const int spacing = vertical ? vertical->spacing : horizontal->spacing;
+                const int spacing = effectiveSpacing(form, id, vertical ? vertical->spacing : horizontal->spacing);
                 Size minContent{}, prefContent{};
                 bool first = true;
                 for (const auto child : children)
@@ -123,7 +147,7 @@ namespace ui
             {
                 if (group->children.size() > 1)
                     throw std::invalid_argument("group box requires at most one child layout or widget");
-                const Size size = group->children.empty() ? Size{} : measureNode(form, group->children.front(), metrics, cache);
+                const Size size = groupContentSize(group->children.empty() ? Size{} : measureNode(form, group->children.front(), metrics, cache));
                 if (cache) cache->emplace(id, size);
                 return size;
             }
@@ -151,7 +175,7 @@ namespace ui
             if (!vertical && !horizontal) throw std::invalid_argument("expected a layout or supported leaf");
             const auto& children = vertical ? vertical->children : horizontal->children;
             const auto& margins = vertical ? vertical->margins : horizontal->margins;
-            const int spacing = vertical ? vertical->spacing : horizontal->spacing;
+            const int spacing = effectiveSpacing(form, id, vertical ? vertical->spacing : horizontal->spacing);
             Size result{static_cast<float>(margins.left) + margins.right,
                         static_cast<float>(margins.top) + margins.bottom};
             float primary = 0, cross = 0;
@@ -190,7 +214,13 @@ namespace ui
                                          horizontal.maximum.value_or(std::numeric_limits<float>::infinity());
                 const float heightLimit = verticalAxis.policy == SizePolicy::Fixed ? size.preferred.height :
                                           verticalAxis.maximum.value_or(std::numeric_limits<float>::infinity());
-                const Rect rect{bounds.x, bounds.y, std::min(bounds.width, widthLimit), std::min(bounds.height, heightLimit)};
+                Rect rect{bounds.x, bounds.y, std::min(bounds.width, widthLimit), std::min(bounds.height, heightLimit)};
+                if (std::holds_alternative<GroupBox>(childWidget.value))
+                {
+                    const float inset = std::min(groupOuterMarginX, rect.width * 0.5f);
+                    rect.x += inset;
+                    rect.width = std::max(0.0f, rect.width - 2.0f * inset);
+                }
                 result.children.push_back({child, rect});
                 if (rect.width < size.minimum.width || rect.height < size.minimum.height) result.overflow = true;
                 arrangeNode(form, child, rect, sizes, result);
@@ -210,10 +240,22 @@ namespace ui
                                          horizontal.maximum.value_or(std::numeric_limits<float>::infinity());
                 const float heightLimit = verticalAxis.policy == SizePolicy::Fixed ? size.preferred.height :
                                           verticalAxis.maximum.value_or(std::numeric_limits<float>::infinity());
-                const Rect rect{bounds.x, bounds.y, std::min(bounds.width, widthLimit), std::min(bounds.height, heightLimit)};
-                result.children.push_back({child, rect});
-                if (rect.width < size.minimum.width || rect.height < size.minimum.height) result.overflow = true;
-                arrangeNode(form, child, rect, sizes, result);
+                const float xInset = std::min(bounds.width * 0.5f, groupInsetX);
+                const float topInset = std::min(bounds.height, groupInsetTop);
+                const float bottomInset = std::min(std::max(0.0f, bounds.height - topInset), groupInsetBottom);
+                const Rect rect{bounds.x + xInset, bounds.y + topInset,
+                                std::min(std::max(0.0f, bounds.width - 2.0f * xInset), widthLimit),
+                                std::min(std::max(0.0f, bounds.height - topInset - bottomInset), heightLimit)};
+                Rect childRect = rect;
+                if (std::holds_alternative<GroupBox>(childWidget.value))
+                {
+                    const float inset = std::min(groupOuterMarginX, childRect.width * 0.5f);
+                    childRect.x += inset;
+                    childRect.width = std::max(0.0f, childRect.width - 2.0f * inset);
+                }
+                result.children.push_back({child, childRect});
+                if (childRect.width < size.minimum.width || childRect.height < size.minimum.height) result.overflow = true;
+                arrangeNode(form, child, childRect, sizes, result);
                 return;
             }
             const auto* vertical = std::get_if<VerticalLayout>(&value);
@@ -221,14 +263,17 @@ namespace ui
             if (!vertical && !horizontal) return;
             const auto& children = vertical ? vertical->children : horizontal->children;
             const auto& margins = vertical ? vertical->margins : horizontal->margins;
-            const int spacing = vertical ? vertical->spacing : horizontal->spacing;
+            const int spacing = effectiveSpacing(form, id, vertical ? vertical->spacing : horizontal->spacing);
             const float left = std::min(bounds.width, static_cast<float>(margins.left));
             const float top = std::min(bounds.height, static_cast<float>(margins.top));
             const float right = std::max(left, bounds.width - static_cast<float>(margins.right));
             const float bottom = std::max(top, bounds.height - static_cast<float>(margins.bottom));
             const float available = vertical ? bottom - top : right - left;
             const float gaps = children.empty() ? 0.0f : static_cast<float>(spacing) * (children.size() - 1);
-            const float usable = std::max(0.0f, available - gaps);
+            const bool leavesGroupAtBottom = vertical && !children.empty() &&
+                std::holds_alternative<GroupBox>(form.widget(children.back()).value);
+            const float trailingSpace = leavesGroupAtBottom ? groupTrailingSpace : 0.0f;
+            const float usable = std::max(0.0f, available - gaps - trailingSpace);
             std::vector<float> allocated;
             float preferredTotal = 0, minimumTotal = 0;
             for (auto child : children)
@@ -298,8 +343,14 @@ namespace ui
                 const float crossPreferred = vertical ? size.preferred.width : size.preferred.height;
                 const float crossExtent = std::min(crossAvailable, crossAxis.policy == SizePolicy::Fixed ? crossPreferred :
                                                    crossAxis.maximum.value_or(std::numeric_limits<float>::infinity()));
-                const Rect rect = vertical ? Rect{bounds.x + left, bounds.y + cursor, crossExtent, extent}
-                                           : Rect{bounds.x + cursor, bounds.y + top, extent, crossExtent};
+                Rect rect = vertical ? Rect{bounds.x + left, bounds.y + cursor, crossExtent, extent}
+                                     : Rect{bounds.x + cursor, bounds.y + top, extent, crossExtent};
+                if (std::holds_alternative<GroupBox>(form.widget(child).value))
+                {
+                    const float inset = std::min(groupOuterMarginX, rect.width * 0.5f);
+                    rect.x += inset;
+                    rect.width = std::max(0.0f, rect.width - 2.0f * inset);
+                }
                 result.children.push_back({child, rect});
                 if (rect.width < size.minimum.width || rect.height < size.minimum.height) result.overflow = true;
                 arrangeNode(form, child, rect, sizes, result);
@@ -341,6 +392,12 @@ namespace ui
         if (!metrics) throw std::invalid_argument("leaf metrics are required");
         bounds.width = std::max(0.0f, bounds.width);
         bounds.height = std::max(0.0f, bounds.height);
+        if (std::holds_alternative<GroupBox>(value))
+        {
+            const float inset = std::min(groupOuterMarginX, bounds.width * 0.5f);
+            bounds.x += inset;
+            bounds.width = std::max(0.0f, bounds.width - 2.0f * inset);
+        }
         std::unordered_map<WidgetId, SizeMeasurement> sizes;
         const auto measured = measureConstrainedNode(form, id, metrics, &sizes);
         LayoutResult result;
@@ -357,6 +414,7 @@ namespace ui
 
         Size result{static_cast<float>(layout->margins.left) + layout->margins.right,
                     static_cast<float>(layout->margins.top) + layout->margins.bottom};
+        const int spacing = effectiveSpacing(form, id, layout->spacing);
         float widest = 0;
         bool first = true;
         for (const WidgetId child : layout->children)
@@ -367,7 +425,7 @@ namespace ui
             if (!std::isfinite(size.width) || !std::isfinite(size.height) || size.width < 0 || size.height < 0)
                 throw std::invalid_argument("leaf metrics must be finite and nonnegative");
             widest = std::max(widest, size.width);
-            if (!first) result.height += layout->spacing;
+            if (!first) result.height += spacing;
             result.height += size.height;
             first = false;
         }
@@ -392,6 +450,7 @@ namespace ui
             return size;
         });
         const auto& layout = std::get<VerticalLayout>(form.widget(id).value);
+        const int spacing = effectiveSpacing(form, id, layout.spacing);
 
         LayoutResult result;
         result.overflow = measured.width > bounds.width || measured.height > bounds.height;
@@ -406,7 +465,7 @@ namespace ui
             const float height = std::min(sizes[index].height, bottom - clippedY);
             result.children.push_back({layout.children[index], {bounds.x + left, bounds.y + clippedY, right - left, height}});
             y = clippedY + height;
-            if (index + 1 < layout.children.size()) y = std::min(bottom, y + static_cast<float>(layout.spacing));
+            if (index + 1 < layout.children.size()) y = std::min(bottom, y + static_cast<float>(spacing));
         }
         return result;
     }

@@ -1638,12 +1638,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T54 — Render QGroupBox with theme styling
 
-**Status:** NOT STARTED
+**Status:** PASS
 **Depends on:** T53
 
 **Goal:** Draw a titled, bordered group container around its children using existing theme colors and layout behavior.
 
 **Completion tests:** Headless tests cover child layout, border and title styling, clipping, and style restoration; manually compare a preview fixture.
+
+**Completion answer:** Added theme colors for group-box title, frame, and background. Group frames receive a 12 px outer horizontal margin inside their parent; child content has a further 12 px horizontal inset, a 24 px title band, and an 8 px bottom inset. If the group's immediate child layout has no spacing, its stacked controls receive a 6 px gap; configured nonzero spacing is preserved. Group boxes with preferred vertical sizing share extra height in their parent vertical layout while leaving a 12 px bottom gutter after the last group. Headless tests check group dimensions, exact child positions, default and explicit spacing, nonnegative clipped bounds, extra-height distribution, and the bottom gutter. The ImGui style test verifies title and border colors and style restoration. After reviewing `t54.png` and iterating on the requested padding and trailing space, the user confirmed the final visual result looks good. Commands: `cmake --build build --parallel 4` passed; `ctest --test-dir build -R 'group_box|layout_test|imgui_style_test' --output-on-failure` passed (4/4). An earlier full CTest run had 40/41 passing; `form_builder_export_test` reports existing unsupported style classes on `nameRow`, `nameLabel`, and `nameEdit`. Changed files: `src/layout/Layout.cpp`, `src/style/Theme.cpp`, `src/backends/imgui/Draw.cpp`, `tests/group_box_test.cpp`, `tests/imgui_style_test.cpp`, `task.md`. Was the smallest step taken? Yes: the change uses the existing layout solver and tests its shared group-box sizing and spacing behavior. Remaining: T55.
 
 ## T55 — Add QGroupBox to the C++ builder
 

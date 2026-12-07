@@ -1,6 +1,7 @@
 #include <ui/Form.hpp>
 #include <ui/Layout.hpp>
 
+#include <algorithm>
 #include <stdexcept>
 #include <vector>
 
@@ -39,10 +40,51 @@ int main()
         throw std::invalid_argument("unexpected widget");
     };
     const auto measured = ui::measureConstrainedLayout(form, group, metrics);
-    const auto arranged = ui::arrangeLayout(form, group, {0, 0, 100, 40}, metrics);
-    if (measured.preferred.width != 64 || measured.preferred.height != 32 || arranged.overflow ||
+    const auto arranged = ui::arrangeLayout(form, group, {0, 0, 140, 110}, metrics);
+    if (measured.preferred.width != 112 || measured.preferred.height != 70 || arranged.overflow ||
         arranged.children.size() != 3 || arranged.children[0].id != layout ||
-        arranged.children[1].id != label || arranged.children[2].id != button)
+        arranged.children[0].rect.x != 24 || arranged.children[0].rect.y != 24 ||
+        arranged.children[0].rect.width != 92 || arranged.children[0].rect.height != 78 ||
+        arranged.children[1].id != label || arranged.children[1].rect.x != 24 || arranged.children[1].rect.y != 24 ||
+        arranged.children[2].id != button || arranged.children[2].rect.x != 24 || arranged.children[2].rect.y != 42)
         return 7;
+    const auto clipped = ui::arrangeLayout(form, group, {0, 0, 20, 20}, metrics);
+    if (!clipped.overflow || clipped.children.size() != 3) return 8;
+    for (const auto& child : clipped.children)
+        if (child.rect.width < 0 || child.rect.height < 0 || child.rect.x < 0 || child.rect.y < 0 ||
+            child.rect.x + child.rect.width > 20 || child.rect.y + child.rect.height > 20)
+            return 9;
+    const auto explicitGroup = form.addGroupBox(form.root(), "explicitSpacingGroup", "Explicit");
+    const auto explicitLayout = form.addVerticalLayout(explicitGroup, "explicitSpacingLayout", {}, 10);
+    const auto explicitFirst = form.addLabel(explicitLayout, "explicitFirst", "First");
+    const auto explicitSecond = form.addLabel(explicitLayout, "explicitSecond", "Second");
+    const auto explicitMetrics = [=](ui::WidgetId id) -> ui::Size {
+        if (id == explicitFirst || id == explicitSecond) return {20, 10};
+        throw std::invalid_argument("unexpected widget");
+    };
+    const auto explicitArrangement = ui::arrangeLayout(form, explicitGroup, {0, 0, 100, 100}, explicitMetrics);
+    if (explicitArrangement.children.size() != 3 || explicitArrangement.children[1].rect.y != 24 ||
+        explicitArrangement.children[2].rect.y != 44) return 10;
+
+    ui::Form page("page");
+    const auto pageLayout = page.addVerticalLayout(page.root(), "pageLayout");
+    const auto firstGroup = page.addGroupBox(pageLayout, "firstGroup", "First");
+    const auto firstGroupLayout = page.addVerticalLayout(firstGroup, "firstGroupLayout");
+    const auto firstGroupLabel = page.addLabel(firstGroupLayout, "firstGroupLabel", "First content");
+    const auto lastGroup = page.addGroupBox(pageLayout, "lastGroup", "Last");
+    const auto lastGroupLayout = page.addVerticalLayout(lastGroup, "lastGroupLayout");
+    const auto lastGroupLabel = page.addLabel(lastGroupLayout, "lastGroupLabel", "Last content");
+    const auto pageMetrics = [=](ui::WidgetId id) -> ui::Size {
+        if (id == firstGroupLabel || id == lastGroupLabel) return {80, 12};
+        throw std::invalid_argument("unexpected widget");
+    };
+    const auto pageArrangement = ui::arrangeLayout(page, pageLayout, {0, 0, 200, 200}, pageMetrics);
+    const auto firstPosition = std::find_if(pageArrangement.children.begin(), pageArrangement.children.end(),
+        [=](const ui::PositionedWidget& child) { return child.id == firstGroup; });
+    const auto lastPosition = std::find_if(pageArrangement.children.begin(), pageArrangement.children.end(),
+        [=](const ui::PositionedWidget& child) { return child.id == lastGroup; });
+    if (pageArrangement.overflow || firstPosition == pageArrangement.children.end() ||
+        lastPosition == pageArrangement.children.end() || firstPosition->rect.height != 94 ||
+        lastPosition->rect.y != 94 || lastPosition->rect.y + lastPosition->rect.height != 188) return 11;
     return 0;
 }
