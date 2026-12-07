@@ -6,16 +6,16 @@ The same form model also supports a C++ builder workflow for new interfaces. App
 
 <table>
   <tr>
-    <td align="center"><strong>Qt Designer preview (light palette)</strong></td>
-    <td align="center"><strong>imguiQtui preview (dark theme)</strong></td>
+    <td align="center"><strong>Qt Designer preview (dark palette)</strong></td>
+    <td align="center"><strong>imguiQtui preview</strong></td>
   </tr>
   <tr>
-    <td><img src="qtdesigner.png" alt="Properties form in Qt Designer" width="100%"></td>
+    <td><img src="uiDesigner.png" alt="Properties form in Qt Designer with a dark palette" width="100%"></td>
     <td><img src="imguiproperty.png" alt="Properties form rendered by imguiQtui" width="100%"></td>
   </tr>
 </table>
 
-The sample form has a vertical expanding spacer after its action buttons. It keeps the controls at the top and leaves the remaining area open below; `imguiQtui` preserves that layout spacing. The current Qt Designer screenshot still uses the light palette, while the ImGui screenshot shows the dark theme.
+The sample form has a vertical expanding spacer after its action buttons. It keeps the controls at the top and leaves the remaining area open below; `imguiQtui` preserves that layout spacing.
 
 ## Two ways to create a form
 
@@ -29,9 +29,83 @@ Author or edit the form in Qt Designer, then run it through `imguiUi`:
 
 The importer maps supported widgets, properties, and layouts into the common `ui::Form` model. Applications can then bind business logic to named controls using the existing `FormController` lambda APIs. The `.ui` workflow remains optional and does not add a Qt runtime dependency.
 
+Load the `.ui` file, then create a controller that refers to the loaded form:
+
+```cpp
+#include <ui/FormController.hpp>
+#include <ui/Qt5Import.hpp>
+
+auto form = ui::loadQt5Form("assets/forms/properties.ui");
+ui::FormController controller(form);
+bindPropertiesCallbacks(controller);
+```
+
+### Build the same form in C++
+
+The builder creates the same named controls, so the same callback function can be used with either workflow:
+
+```cpp
+ui::FormBuilder builder("PropertiesForm");
+builder.initialSize({480, 240});
+builder.root().vertical("mainLayout", [](ui::LayoutBuilder& column) {
+    column.label("titleLabel", "Properties");
+    column.horizontal("nameRow", [](ui::LayoutBuilder& row) {
+        row.label("nameLabel", "Name");
+        row.textInput("nameEdit", "Example");
+    }, {}, 8);
+    column.checkbox("visibleCheckBox", "Visible", true);
+    column.horizontal("buttonRow", [](ui::LayoutBuilder& row) {
+        row.button("applyButton", "Apply");
+        row.button("resetButton", "Reset");
+        row.spacer("buttonSpacer", {ui::Orientation::Horizontal, 0, 0, ui::SizePolicy::Expanding});
+    }, {}, 8);
+    column.spacer("bottomSpacer", {ui::Orientation::Vertical, 0, 0, ui::SizePolicy::Expanding});
+}, {12, 12, 12, 12}, 8);
+
+auto form = builder.build();
+ui::FormController controller(form);
+bindPropertiesCallbacks(controller);
+```
+
+Both forms use the same callback bindings. The Apply lambda reads the current text and checkbox value. Reset uses `Form::setText` and `Form::setChecked` to update both controls:
+
+```cpp
+#include <iostream>
+#include <string>
+
+void bindPropertiesCallbacks(ui::FormController& controller)
+{
+    auto& form = controller.form();
+    const std::string originalName = form.getText("nameEdit");
+    const bool originalVisible = form.getChecked("visibleCheckBox");
+
+    controller.clicks().onClick("applyButton", [&controller] {
+        const auto& current = controller.form();
+        std::cout << "Apply: name=" << current.getText("nameEdit")
+                  << " visible=" << (current.getChecked("visibleCheckBox") ? "true" : "false")
+                  << '\n';
+    });
+
+    controller.clicks().onClick("resetButton", [&controller, originalName, originalVisible] {
+        auto& current = controller.form();
+        current.setText("nameEdit", originalName);
+        current.setChecked("visibleCheckBox", originalVisible);
+    });
+}
+```
+
+Draw with the controller's event queues and dispatch after rendering. Programmatic setters update the form silently and do not invoke user-change callbacks:
+
+```cpp
+ui::drawForm(form, theme, controller.clicks(), controller.textEdits(),
+             controller.checkboxes(), controller.comboBoxes(),
+             controller.spinBoxes(), controller.sliders());
+controller.dispatchEvents();
+```
+
 The current supported set includes QWidget containers, QMainWindow menus and status bars, QLabel, QPushButton, QToolButton, QLineEdit, QComboBox, QCheckBox, QSpinBox, QDoubleSpinBox, QSlider, QProgressBar, horizontal and vertical layouts, and fixed or expanding horizontal and vertical spacers. See [Qt Designer compatibility](docs/compatibility.md) for supported properties and widgets not yet implemented.
 
-### Build a new form in C++
+### Build another form in C++
 
 `FormBuilder` and `LayoutBuilder` compose the same `ui::Form` model used by the importer and renderer. The builder lives in `designerui_core`, so a code-built application does not need the Qt importer.
 
