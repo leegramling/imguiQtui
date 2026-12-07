@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>UnsupportedProgress</class><widget class="QWidget" name="UnsupportedProgress">
+ <widget class="QProgressBar" name="progress">
+  <property name="textVisible"><bool>true</bool></property>
+ </widget>
+</widget><layoutdefault spacing="0" margin="0"/></ui>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>InvalidProgress</class><widget class="QWidget" name="InvalidProgress">
+ <widget class="QProgressBar" name="badProgress">
+  <property name="minimum"><number>30</number></property>
+  <property name="maximum"><number>10</number></property>
+ </widget>
+</widget><layoutdefault spacing="0" margin="0"/></ui>

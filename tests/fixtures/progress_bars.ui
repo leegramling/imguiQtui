@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>ProgressBars</class><widget class="QWidget" name="ProgressBars">
+ <layout class="QVBoxLayout" name="progressLayout">
+  <item><widget class="QProgressBar" name="defaultProgress"/></item>
+  <item><widget class="QProgressBar" name="horizontalProgress">
+   <property name="minimum"><number>-10</number></property>
+   <property name="maximum"><number>90</number></property>
+   <property name="value"><number>45</number></property>
+  </widget></item>
+  <item><widget class="QProgressBar" name="verticalProgress">
+   <property name="minimum"><number>0</number></property>
+   <property name="maximum"><number>10</number></property>
+   <property name="value"><number>15</number></property>
+   <property name="orientation"><enum>Qt::Vertical</enum></property>
+   <property name="enabled"><bool>false</bool></property>
+  </widget></item>
+ </layout>
+</widget><layoutdefault spacing="0" margin="0"/></ui>

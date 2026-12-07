@@ -1572,12 +1572,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T48 — Import basic QProgressBar properties
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T47
 
 **Goal:** Import value, minimum, maximum, orientation, and enabled state; diagnose unsupported progress-bar properties.
 
 **Completion tests:** Fixtures cover defaults, custom horizontal/vertical ranges, disabled state, and malformed bounds.
+
+**Completion answer:** Qt `.ui` import now handles QProgressBar defaults, value/range, orientation, enabled state, clamps out-of-range values, and warns for unsupported properties. Fixtures cover horizontal/vertical and disabled bars, invalid orientation/ranges, and unsupported properties. `qt5_import_test` passes.
 
 ## T49 — Render QProgressBar with theme styling
 

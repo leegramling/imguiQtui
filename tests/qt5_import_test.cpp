@@ -139,6 +139,37 @@ int main(int argc, char** argv)
     const auto unsupportedSlider = ui::importQt5Form(dir + "slider_unsupported.ui");
     if (unsupportedSlider.diagnostics.size() != 1 || unsupportedSlider.diagnostics.front().object != "slider" ||
         unsupportedSlider.diagnostics.front().property != "pageStep") return 64;
+    const auto progressImport = ui::importQt5Form(dir + "progress_bars.ui");
+    const auto& progressForm = progressImport.form;
+    const auto defaultProgress = progressForm.find("defaultProgress");
+    const auto horizontalProgress = progressForm.find("horizontalProgress");
+    const auto verticalProgress = progressForm.find("verticalProgress");
+    if (!defaultProgress || !horizontalProgress || !verticalProgress || !progressImport.diagnostics.empty() ||
+        progressForm.getProgressValue("defaultProgress") != 0 ||
+        progressForm.getProgressValue("horizontalProgress") != 45 ||
+        progressForm.getProgressValue("verticalProgress") != 10 || progressForm.isEnabled(*verticalProgress)) return 70;
+    const auto& defaultProgressModel = std::get<ui::ProgressBar>(progressForm.widget(*defaultProgress).value);
+    const auto& horizontalProgressModel = std::get<ui::ProgressBar>(progressForm.widget(*horizontalProgress).value);
+    const auto& verticalProgressModel = std::get<ui::ProgressBar>(progressForm.widget(*verticalProgress).value);
+    if (defaultProgressModel.minimum != 0 || defaultProgressModel.maximum != 100 ||
+        defaultProgressModel.orientation != ui::Orientation::Horizontal ||
+        horizontalProgressModel.minimum != -10 || horizontalProgressModel.maximum != 90 ||
+        horizontalProgressModel.orientation != ui::Orientation::Horizontal ||
+        verticalProgressModel.minimum != 0 || verticalProgressModel.maximum != 10 ||
+        verticalProgressModel.orientation != ui::Orientation::Vertical) return 71;
+    try { ui::loadQt5Form(dir + "progress_invalid_range.ui"); return 72; }
+    catch (const std::runtime_error& error)
+    {
+        if (std::string(error.what()).find("progress bar range must be ordered") == std::string::npos) return 73;
+    }
+    try { ui::loadQt5Form(dir + "progress_invalid_orientation.ui"); return 74; }
+    catch (const std::runtime_error& error)
+    {
+        if (std::string(error.what()).find("unsupported orientation") == std::string::npos) return 75;
+    }
+    const auto unsupportedProgress = ui::importQt5Form(dir + "progress_unsupported.ui");
+    if (unsupportedProgress.diagnostics.size() != 1 || unsupportedProgress.diagnostics.front().object != "progress" ||
+        unsupportedProgress.diagnostics.front().property != "textVisible") return 76;
     const auto checks = ui::loadQt5Form(dir + "checkboxes.ui");
     const auto visible = checks.find("visible"), hidden = checks.find("hidden"), defaultCheck = checks.find("defaultCheck");
     if (!visible || !hidden || !defaultCheck || !checks.getChecked("visible") || checks.getChecked("hidden") ||

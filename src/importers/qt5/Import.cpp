@@ -528,6 +528,60 @@ namespace
         catch (const std::exception& error) { fail(file, std::string("slider ") + name + ": " + error.what()); }
     }
 
+    ui::WidgetId addProgressBar(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file,
+                                std::vector<ui::ImportDiagnostic>& diagnostics)
+    {
+        const char* name = element.Attribute("name");
+        if (!name || !*name) fail(file, "unnamed QProgressBar");
+        int value = 0, minimum = 0, maximum = 100;
+        bool enabled = true, seenEnabled = false, seenValue = false, seenMinimum = false;
+        bool seenMaximum = false, seenOrientation = false;
+        ui::Orientation orientation = ui::Orientation::Horizontal;
+        for (auto* property = element.FirstChildElement(); property; property = property->NextSiblingElement())
+        {
+            const char* propName = property->Attribute("name");
+            const std::string context = std::string("progress bar ") + name + ": property " + (propName ? propName : "<unnamed>");
+            if (!is(property->Name(), "property") || !propName) fail(file, context + ": expected named property");
+            const bool recognized = is(propName, "enabled") || is(propName, "value") || is(propName, "minimum") ||
+                                    is(propName, "maximum") || is(propName, "orientation");
+            if (!recognized) { warn(diagnostics, file, name, propName); continue; }
+            const auto* typedValue = property->FirstChildElement();
+            if (!typedValue || typedValue->NextSiblingElement()) fail(file, context + ": invalid value");
+            if (is(propName, "enabled"))
+            {
+                if (seenEnabled) fail(file, context + ": duplicate property");
+                enabled = booleanProperty(*property, file, context);
+                seenEnabled = true;
+            }
+            else if (is(propName, "orientation"))
+            {
+                if (seenOrientation || !is(typedValue->Name(), "enum")) fail(file, context + ": expected orientation enum");
+                if (is(typedValue->GetText(), "Qt::Horizontal")) orientation = ui::Orientation::Horizontal;
+                else if (is(typedValue->GetText(), "Qt::Vertical")) orientation = ui::Orientation::Vertical;
+                else fail(file, context + ": unsupported orientation");
+                seenOrientation = true;
+            }
+            else
+            {
+                bool* seen = is(propName, "value") ? &seenValue : is(propName, "minimum") ? &seenMinimum : &seenMaximum;
+                int parsed = 0;
+                if (*seen || !is(typedValue->Name(), "number") || typedValue->QueryIntText(&parsed) != tinyxml2::XML_SUCCESS)
+                    fail(file, context + ": expected an integer value");
+                if (is(propName, "value")) value = parsed;
+                else if (is(propName, "minimum")) minimum = parsed;
+                else maximum = parsed;
+                *seen = true;
+            }
+        }
+        try
+        {
+            const auto id = form.addProgressBar(parent, name, value, minimum, maximum, orientation);
+            form.setEnabled(id, enabled);
+            return id;
+        }
+        catch (const std::exception& error) { fail(file, std::string("progress bar ") + name + ": " + error.what()); }
+    }
+
     ui::WidgetId addTextWidget(ui::Form& form, ui::WidgetId parent, const XMLElement& element, const std::string& file,
                                std::vector<ui::ImportDiagnostic>& diagnostics)
     {
@@ -538,14 +592,16 @@ namespace
         const bool spinBox = is(element.Attribute("class"), "QSpinBox");
         const bool doubleSpinBox = is(element.Attribute("class"), "QDoubleSpinBox");
         const bool slider = is(element.Attribute("class"), "QSlider");
+        const bool progressBar = is(element.Attribute("class"), "QProgressBar");
         const bool pushButton = is(element.Attribute("class"), "QPushButton");
         const bool toolButton = is(element.Attribute("class"), "QToolButton");
-        if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !comboBox && !spinBox && !doubleSpinBox && !slider && !pushButton && !toolButton) || !element.Attribute("name"))
+        if (!is(element.Name(), "widget") || (!label && !input && !checkbox && !comboBox && !spinBox && !doubleSpinBox && !slider && !progressBar && !pushButton && !toolButton) || !element.Attribute("name"))
             fail(file, std::string("unsupported or unnamed widget ") + (element.Attribute("name") ? element.Attribute("name") : "<missing name>") +
                        ": class " + (element.Attribute("class") ? element.Attribute("class") : "<missing class>"));
         if (comboBox) return addComboBox(form, parent, element, file, diagnostics);
         if (spinBox || doubleSpinBox) return addSpinBox(form, parent, element, file, diagnostics, doubleSpinBox);
         if (slider) return addSlider(form, parent, element, file, diagnostics);
+        if (progressBar) return addProgressBar(form, parent, element, file, diagnostics);
         const char* name = element.Attribute("name");
         ui::WidgetSizing sizing;
         bool seenMin = false, seenMax = false, seenPolicy = false;
