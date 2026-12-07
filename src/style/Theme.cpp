@@ -74,6 +74,10 @@ namespace ui
             theme.types[WidgetType::StatusBar].borderColor = palette.border;
             theme.types[WidgetType::StatusBar].borderWidth = 1.0f;
             theme.types[WidgetType::StatusBar].containerBackground = palette.surfaceBackground;
+            theme.types[WidgetType::ProgressBar].background = palette.surfaceBackground;
+            theme.types[WidgetType::ProgressBar].selected = palette.accent;
+            theme.types[WidgetType::ProgressBar].borderColor = palette.border;
+            theme.types[WidgetType::ProgressBar].borderWidth = 1.0f;
             return theme;
         }
     }
@@ -92,12 +96,13 @@ namespace ui
     Theme Theme::dark()
     {
         return paletteTheme("dark", {
-            {0.05f, 0.06f, 0.09f, 1}, {0.09f, 0.11f, 0.16f, 1},
-            {0.90f, 0.92f, 0.96f, 1}, {0.62f, 0.67f, 0.76f, 1},
-            {0.24f, 0.28f, 0.36f, 1}, {0.34f, 0.52f, 0.92f, 1},
-            {0.18f, 0.28f, 0.48f, 1}, {0.16f, 0.20f, 0.29f, 1},
-            {0.22f, 0.30f, 0.45f, 1}, {0.43f, 0.47f, 0.55f, 1},
-            {0.11f, 0.13f, 0.18f, 1}});
+            // Deep blue-gray slate palette with brighter text and borders for contrast.
+            {0.105f, 0.137f, 0.169f, 1}, {0.141f, 0.184f, 0.224f, 1},
+            {0.902f, 0.925f, 0.949f, 1}, {0.690f, 0.745f, 0.788f, 1},
+            {0.365f, 0.463f, 0.529f, 1}, {0.361f, 0.749f, 0.902f, 1},
+            {0.184f, 0.329f, 0.412f, 1}, {0.161f, 0.235f, 0.290f, 1},
+            {0.224f, 0.337f, 0.404f, 1}, {0.490f, 0.557f, 0.604f, 1},
+            {0.094f, 0.129f, 0.161f, 1}});
     }
 
     Style Theme::resolve(WidgetType type, const std::vector<std::string>& classNames,

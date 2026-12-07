@@ -44,6 +44,20 @@ int main()
     catch (const std::invalid_argument&) {}
     try { ui::arrangeVerticalLayout(form, layout, {0, 0, std::numeric_limits<float>::infinity(), 1}, metrics); return 10; }
     catch (const std::invalid_argument&) {}
+    ui::Form progressForm("progress-root");
+    const auto progressColumn = progressForm.addVerticalLayout(progressForm.root(), "progressColumn", {}, 4);
+    const auto progressBar = progressForm.addProgressBar(progressColumn, "loadProgress", 25, 0, 100);
+    const auto progressMetrics = [progressBar](ui::WidgetId id) -> ui::Size {
+        if (id == progressBar) return {120, 16};
+        throw std::invalid_argument("unexpected progress widget");
+    };
+    const auto progressSize = ui::measureLayout(progressForm, progressColumn, progressMetrics);
+    const auto progressConstrained = ui::measureConstrainedLayout(progressForm, progressColumn, progressMetrics);
+    const auto progressArrangement = ui::arrangeLayout(progressForm, progressColumn, {0, 0, 200, 40}, progressMetrics);
+    if (progressSize.width != 120 || progressSize.height != 16 || progressConstrained.preferred.width != 120 ||
+        progressConstrained.preferred.height != 16 || progressArrangement.overflow || progressArrangement.children.size() != 1 ||
+        progressArrangement.children.front().id != progressBar || progressArrangement.children.front().rect.width != 200 ||
+        progressArrangement.children.front().rect.height != 16) return 16;
     ui::Form nested("nested-root");
     const auto column = nested.addVerticalLayout(nested.root(), "column", {1, 1, 1, 1}, 2);
     const auto top = nested.addLabel(column, "top", "top");

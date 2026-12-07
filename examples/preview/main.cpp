@@ -1,4 +1,5 @@
 #include <vsg/all.h>
+#include <vsg/utils/CoordinateSpace.h>
 #include <vsgImGui/RenderImGui.h>
 #include <vsgImGui/SendEventsToImGui.h>
 #include <ui/ImageTextures.hpp>
@@ -233,10 +234,12 @@ int main(int argc, char** argv)
             ImGui::SetNextWindowPos({0, 0});
             ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-            ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(theme.palette.windowBackground.r,
-                                                            theme.palette.windowBackground.g,
-                                                            theme.palette.windowBackground.b,
-                                                            theme.palette.windowBackground.a));
+            // WindowBg is pushed directly, so convert the sRGB theme color for VSG's linear render path.
+            ImGui::PushStyleColor(ImGuiCol_WindowBg,
+                                  vsg::sRGB_to_linear<float>(ImVec4(theme.palette.windowBackground.r,
+                                                                    theme.palette.windowBackground.g,
+                                                                    theme.palette.windowBackground.b,
+                                                                    theme.palette.windowBackground.a)));
             ImGui::Begin("Form preview", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                                                        ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_MenuBar);
             try

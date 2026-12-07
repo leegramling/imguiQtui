@@ -1583,12 +1583,14 @@ Keep each widget addition small and layered: core model, import, rendering, buil
 
 ## T49 — Render QProgressBar with theme styling
 
-**Status:** NOT STARTED
+**Status:** COMPLETE
 **Depends on:** T48
 
 **Goal:** Draw the progress fraction and track through the existing ImGui backend and theme.
 
 **Completion tests:** Headless tests cover fraction, orientation, disabled styling, and style restoration; manually compare a preview fixture.
+
+**Completion answer:** Progress bars now render horizontal and vertical tracks with fractional fills, theme accent, borders, and disabled colors. Layout measurement and drawing both handle progress bars inside nested layouts. The headless renderer, layout, and importer tests pass; the preview in `progress.png` confirms the bars are visible.
 
 ## T50 — Add QProgressBar to the C++ builder
 

@@ -50,6 +50,7 @@ namespace ui
                 std::holds_alternative<TextInput>(widget.value) || std::holds_alternative<ComboBox>(widget.value) ||
                 std::holds_alternative<SpinBox>(widget.value) || std::holds_alternative<DoubleSpinBox>(widget.value) ||
                 std::holds_alternative<Slider>(widget.value) ||
+                std::holds_alternative<ProgressBar>(widget.value) ||
                 std::holds_alternative<Checkbox>(widget.value))
             {
                 const Size size = metrics(id);
@@ -122,6 +123,7 @@ namespace ui
                 std::holds_alternative<TextInput>(value) || std::holds_alternative<ComboBox>(value) ||
                 std::holds_alternative<SpinBox>(value) || std::holds_alternative<DoubleSpinBox>(value) ||
                 std::holds_alternative<Slider>(value) ||
+                std::holds_alternative<ProgressBar>(value) ||
                 std::holds_alternative<Checkbox>(value))
             {
                 const Size size = metrics(id);

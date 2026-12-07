@@ -4,6 +4,7 @@
 #include <ui/Layout.hpp>
 #include <vsgImGui/imgui.h>
 #include <vsgImGui/imgui_stdlib.h>
+#include <vsg/utils/CoordinateSpace.h>
 
 #include <algorithm>
 #include <cstdint>
@@ -12,7 +13,12 @@
 
 namespace
 {
-    ImVec4 color(const ui::Color& value) { return {value.r, value.g, value.b, value.a}; }
+    ImVec4 color(const ui::Color& value)
+    {
+        // vsgImGui converts the default ImGuiStyle colors for an sRGB render pass.
+        // Theme colors are pushed directly and need the same sRGB-to-linear conversion here.
+        return vsg::sRGB_to_linear<float>(ImVec4{value.r, value.g, value.b, value.a});
+    }
     double fastStep(double step) { return step <= std::numeric_limits<double>::max() / 10.0 ? step * 10.0 : step; }
 
     bool slider(const ui::Slider& model, int& value, bool enabled, ImVec2 size = {})
@@ -60,6 +66,34 @@ namespace
                                                 ImGui::GetStyle().FrameRounding, 0, 1.0f);
         }
         return valueChanged;
+    }
+
+    void drawProgressBar(const ui::ProgressBar& model, const ui::Style& style, bool enabled, ImVec2 size)
+    {
+        ImGui::Dummy(size);
+        const ImVec2 minimum = ImGui::GetItemRectMin();
+        const ImVec2 maximum = ImGui::GetItemRectMax();
+        const double range = static_cast<double>(model.maximum) - static_cast<double>(model.minimum);
+        const double fraction = range > 0.0
+            ? std::clamp((static_cast<double>(model.value) - static_cast<double>(model.minimum)) / range, 0.0, 1.0)
+            : 0.0;
+        const auto track = enabled ? style.background : style.disabledBackground;
+        const auto fill = enabled ? style.selected : style.disabledForeground;
+        auto* drawList = ImGui::GetWindowDrawList();
+        drawList->AddRectFilled(minimum, maximum, ImGui::GetColorU32(color(track)), style.rounding);
+        if (fraction > 0.0)
+        {
+            ImVec2 fillMinimum = minimum;
+            ImVec2 fillMaximum = maximum;
+            if (model.orientation == ui::Orientation::Horizontal)
+                fillMaximum.x = minimum.x + (maximum.x - minimum.x) * static_cast<float>(fraction);
+            else
+                fillMinimum.y = maximum.y - (maximum.y - minimum.y) * static_cast<float>(fraction);
+            drawList->AddRectFilled(fillMinimum, fillMaximum, ImGui::GetColorU32(color(fill)), style.rounding);
+        }
+        if (style.borderWidth > 0.0f)
+            drawList->AddRect(minimum, maximum, ImGui::GetColorU32(color(style.borderColor)), style.rounding,
+                              ImDrawFlags_RoundCornersAll, style.borderWidth);
     }
 
     class FrameBorderScope
@@ -379,6 +413,19 @@ namespace ui
                 if (changed) sliders.userChange(id, value);
                 continue;
             }
+            if (const auto* progress = std::get_if<ProgressBar>(&form.widget(id).value))
+            {
+                const auto style = form.resolveStyle(id, theme);
+                StyleScope styleScope(style, form.isEnabled(id));
+                const auto stableId = std::to_string(id);
+                ImGui::PushID(stableId.c_str());
+                const ImVec2 size = progress->orientation == Orientation::Horizontal
+                    ? ImVec2(200.0f, ImGui::GetFrameHeight())
+                    : ImVec2(ImGui::GetFrameHeight(), 120.0f);
+                drawProgressBar(*progress, style, form.isEnabled(id), size);
+                ImGui::PopID();
+                continue;
+            }
 
             const ImVec2 origin = ImGui::GetCursorScreenPos();
             const ImVec2 available = ImGui::GetContentRegionAvail();
@@ -400,6 +447,9 @@ namespace ui
                     return {200.0f, ImGui::GetFrameHeight()};
                 if (const auto* sliderModel = std::get_if<Slider>(&value))
                     return sliderModel->orientation == Orientation::Horizontal
+                        ? Size{200.0f, ImGui::GetFrameHeight()} : Size{ImGui::GetFrameHeight(), 120.0f};
+                if (const auto* progress = std::get_if<ProgressBar>(&value))
+                    return progress->orientation == Orientation::Horizontal
                         ? Size{200.0f, ImGui::GetFrameHeight()} : Size{ImGui::GetFrameHeight(), 120.0f};
                 if (const auto* combo = std::get_if<ComboBox>(&value))
                 {
@@ -427,6 +477,7 @@ namespace ui
                 const auto* spin = std::get_if<SpinBox>(&form.widget(positioned.id).value);
                 const auto* doubleSpin = std::get_if<DoubleSpinBox>(&form.widget(positioned.id).value);
                 const auto* sliderModel = std::get_if<Slider>(&form.widget(positioned.id).value);
+                const auto* progress = std::get_if<ProgressBar>(&form.widget(positioned.id).value);
                 const auto& rect = positioned.rect;
                 if (std::holds_alternative<Container>(form.widget(positioned.id).value))
                 {
@@ -434,7 +485,7 @@ namespace ui
                     if (style.containerBackground) fillRect(rect, *style.containerBackground);
                     continue;
                 }
-                if ((!label && !button && !input && !checkbox && !combo && !spin && !doubleSpin && !sliderModel) || rect.width <= 0 || rect.height <= 0) continue;
+                if ((!label && !button && !input && !checkbox && !combo && !spin && !doubleSpin && !sliderModel && !progress) || rect.width <= 0 || rect.height <= 0) continue;
                 StyleScope style(form.resolveStyle(positioned.id, theme), form.isEnabled(positioned.id));
                 std::string text = input ? input->text : std::string{};
                 bool checked = checkbox && checkbox->checked;
@@ -443,7 +494,8 @@ namespace ui
                 ImGui::PushID(stableId.c_str());
                 ImGui::PushClipRect({rect.x, rect.y}, {rect.x + rect.width, rect.y + rect.height}, true);
                 ImGui::SetCursorScreenPos({rect.x, rect.y});
-                ImGui::BeginDisabled(!form.isEnabled(positioned.id));
+                const bool usesDisabledScope = progress == nullptr;
+                if (usesDisabledScope) ImGui::BeginDisabled(!form.isEnabled(positioned.id));
                 bool clicked = false;
                 bool changed = false;
                 bool toggled = false;
@@ -504,13 +556,23 @@ namespace ui
                     ImGui::SetNextItemWidth(rect.width);
                     spinChanged = slider(*sliderModel, sliderValue, form.isEnabled(positioned.id), {rect.width, rect.height});
                 }
+                else if (progress)
+                {
+                    ImVec2 size{rect.width, rect.height};
+                    if (progress->orientation == Orientation::Vertical)
+                    {
+                        size.x = std::min(rect.width, ImGui::GetFrameHeight());
+                        ImGui::SetCursorScreenPos({rect.x + (rect.width - size.x) * 0.5f, rect.y});
+                    }
+                    drawProgressBar(*progress, form.resolveStyle(positioned.id, theme), form.isEnabled(positioned.id), size);
+                }
                 else
                 {
                     FrameBorderScope border(form.resolveStyle(positioned.id, theme));
                     ImGui::SetNextItemWidth(rect.width);
                     changed = ImGui::InputText("##input", &text);
                 }
-                ImGui::EndDisabled();
+                if (usesDisabledScope) ImGui::EndDisabled();
                 ImGui::PopClipRect();
                 ImGui::PopID();
                 if (clicked)

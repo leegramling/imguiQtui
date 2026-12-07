@@ -1,7 +1,12 @@
 #include <ui/ImGuiBackend.hpp>
 
 #include <vsgImGui/imgui.h>
+#include <vsg/utils/CoordinateSpace.h>
 
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <limits>
 #include <tuple>
 
 int main()
@@ -37,6 +42,14 @@ int main()
     form.addDoubleSpinBox(form.root(), "ratio", 1.25, -10.0, 10.0, 0.25, 2);
     form.addSlider(form.root(), "progress", 50, 0, 100);
     form.addSlider(form.root(), "verticalProgress", 25, 0, 100, 5, ui::Orientation::Vertical);
+    const auto horizontalProgress = form.addProgressBar(form.root(), "horizontalProgress", 15, -10, 90);
+    ui::StyleOverride horizontalProgressStyle;
+    horizontalProgressStyle.background = ui::Color{0.25f, 0.30f, 0.35f, 1};
+    horizontalProgressStyle.selected = ui::Color{0.95f, 0.05f, 0.05f, 1};
+    horizontalProgressStyle.borderColor = ui::Color{0.9f, 0.9f, 0.9f, 1};
+    horizontalProgressStyle.borderWidth = 1.0f;
+    horizontalProgressStyle.rounding = 0.0f;
+    form.setStyleOverride(horizontalProgress, horizontalProgressStyle);
     ui::ClickEvents clicks(form);
     ui::TextEvents edits(form);
     ui::CheckboxEvents toggles(form);
@@ -50,6 +63,25 @@ int main()
     nested.setStyleOverride(panel, panelStyle);
     const auto row = nested.addHorizontalLayout(panel, "row");
     nested.addLabel(row, "label", "Nested label");
+    const auto progressColumn = nested.addVerticalLayout(nested.root(), "progressColumn");
+    const auto nestedProgress = nested.addProgressBar(progressColumn, "nestedProgress", 30, 0, 100);
+    const auto verticalProgress = nested.addProgressBar(progressColumn, "verticalProgressBar", 75, 0, 100,
+                                                         ui::Orientation::Vertical);
+    nested.setEnabled(verticalProgress, false);
+    ui::StyleOverride nestedProgressStyle;
+    nestedProgressStyle.background = ui::Color{0.12f, 0.25f, 0.80f, 1};
+    nestedProgressStyle.selected = ui::Color{0.95f, 0.65f, 0.05f, 1};
+    nestedProgressStyle.rounding = 0.0f;
+    nested.setStyleOverride(nestedProgress, nestedProgressStyle);
+    ui::StyleOverride verticalProgressStyle;
+    verticalProgressStyle.background = ui::Color{0.25f, 0.30f, 0.35f, 1};
+    verticalProgressStyle.selected = ui::Color{0.05f, 0.95f, 0.05f, 1};
+    verticalProgressStyle.disabledBackground = ui::Color{0.2f, 0.2f, 0.2f, 1};
+    verticalProgressStyle.disabledForeground = ui::Color{0.05f, 0.05f, 0.95f, 1};
+    verticalProgressStyle.borderColor = ui::Color{0.9f, 0.9f, 0.9f, 1};
+    verticalProgressStyle.borderWidth = 1.0f;
+    verticalProgressStyle.rounding = 0.0f;
+    nested.setStyleOverride(verticalProgress, verticalProgressStyle);
     ui::ClickEvents nestedClicks(nested);
     ui::TextEvents nestedEdits(nested);
     ui::CheckboxEvents nestedToggles(nested);
@@ -65,20 +97,49 @@ int main()
     ui::ComboBoxEvents nestedCombos(nested);
     ui::SpinBoxEvents nestedSpins(nested);
     ui::SliderEvents nestedSliders(nested);
-    ui::drawForm(nested, theme, nestedClicks, nestedEdits, nestedToggles, nestedCombos, nestedSpins, nestedSliders);
     const auto restored = ImGui::GetStyle().Colors[ImGuiCol_Button];
     const auto padding = ImGui::GetStyle().FramePadding;
     const auto border = ImGui::GetStyle().FrameBorderSize;
     ImGui::End();
+    ImGui::SetNextWindowPos({0, 0});
+    ImGui::SetNextWindowSize({300, 300});
+    ImGui::Begin("nested-test");
+    ui::drawForm(nested, theme, nestedClicks, nestedEdits, nestedToggles, nestedCombos, nestedSpins, nestedSliders);
+    ImGui::End();
     ImGui::Render();
 
-    const ImU32 primary = ImGui::ColorConvertFloat4ToU32({0.7f, 0.2f, 0.1f, 1});
-    const ImU32 normal = ImGui::ColorConvertFloat4ToU32({0.1f, 0.2f, 0.3f, 1});
-    const ImU32 buttonBorder = ImGui::ColorConvertFloat4ToU32({0.9f, 0.8f, 0.1f, 1});
-    const ImU32 containerFill = ImGui::ColorConvertFloat4ToU32({0.12f, 0.34f, 0.56f, 1});
+    const auto packedSrgb = [](ui::Color value) {
+        return ImGui::ColorConvertFloat4ToU32({vsg::sRGB_to_linear(value.r), vsg::sRGB_to_linear(value.g),
+                                                vsg::sRGB_to_linear(value.b), value.a});
+    };
+    const ImU32 primary = packedSrgb({0.7f, 0.2f, 0.1f, 1});
+    const ImU32 normal = packedSrgb({0.1f, 0.2f, 0.3f, 1});
+    const ImU32 buttonBorder = packedSrgb({0.9f, 0.8f, 0.1f, 1});
+    const ImU32 containerFill = packedSrgb({0.12f, 0.34f, 0.56f, 1});
+    const ImU32 horizontalFill = packedSrgb({0.95f, 0.05f, 0.05f, 1});
+    const ImU32 verticalDisabledFill = packedSrgb({0.05f, 0.05f, 0.95f, 1});
+    const ImU32 nestedTrack = packedSrgb({0.12f, 0.25f, 0.80f, 1});
+    const ImU32 nestedFill = packedSrgb({0.95f, 0.65f, 0.05f, 1});
     bool foundPrimary = false, foundNormal = false;
     bool foundButtonBorder = false, foundContainerFill = false;
     const auto* data = ImGui::GetDrawData();
+    struct Bounds { bool found = false; float minX = std::numeric_limits<float>::max();
+                    float minY = std::numeric_limits<float>::max(); float maxX = std::numeric_limits<float>::lowest();
+                    float maxY = std::numeric_limits<float>::lowest(); };
+    const auto findBounds = [data](ImU32 target) {
+        Bounds bounds;
+        for (int list = 0; list < data->CmdListsCount; ++list)
+            for (const auto& vertex : data->CmdLists[list]->VtxBuffer)
+                if (vertex.col == target)
+                {
+                    bounds.found = true;
+                    bounds.minX = std::min(bounds.minX, vertex.pos.x);
+                    bounds.minY = std::min(bounds.minY, vertex.pos.y);
+                    bounds.maxX = std::max(bounds.maxX, vertex.pos.x);
+                    bounds.maxY = std::max(bounds.maxY, vertex.pos.y);
+                }
+        return bounds;
+    };
     for (int i = 0; i < data->CmdListsCount; ++i)
         for (const auto& vertex : data->CmdLists[i]->VtxBuffer)
         {
@@ -89,6 +150,20 @@ int main()
         }
     const bool restoredStyle = restored.x == oldColor.x && restored.y == oldColor.y && restored.z == oldColor.z &&
                                restored.w == oldColor.w && padding.x == oldPadding.x && padding.y == oldPadding.y && border == oldBorder;
+    const auto horizontalFillBounds = findBounds(horizontalFill);
+    const auto verticalFillBounds = findBounds(verticalDisabledFill);
+    const auto nestedTrackBounds = findBounds(nestedTrack);
+    const auto nestedFillBounds = findBounds(nestedFill);
+    const bool horizontalFraction = horizontalFillBounds.found &&
+        std::abs((horizontalFillBounds.maxX - horizontalFillBounds.minX) - 50.0f) < 1.5f &&
+        std::abs((horizontalFillBounds.maxY - horizontalFillBounds.minY) - ImGui::GetFrameHeight()) < 1.5f;
+    const bool verticalFraction = verticalFillBounds.found &&
+        std::abs((verticalFillBounds.maxX - verticalFillBounds.minX) - ImGui::GetFrameHeight()) < 1.5f &&
+        std::abs((verticalFillBounds.maxY - verticalFillBounds.minY) - 90.0f) < 1.5f;
+    const float nestedTrackWidth = nestedTrackBounds.maxX - nestedTrackBounds.minX;
+    const float nestedFillWidth = nestedFillBounds.maxX - nestedFillBounds.minX;
+    const bool nestedFraction = nestedTrackBounds.found && nestedFillBounds.found && nestedTrackWidth > 0.0f &&
+        std::abs(nestedFillWidth / nestedTrackWidth - 0.3f) < 0.01f;
 
     ui::Form keyboardForm("keyboard-root");
     const auto otherSlider = keyboardForm.addSlider(keyboardForm.root(), "otherSlider", 10, 0, 100, 10);
@@ -132,5 +207,20 @@ int main()
     if (!foundContainerFill) return 4;
     if (!restoredStyle) return 5;
     if (!steppedBySingleStep) return 6;
+    if (!horizontalFraction) return 7;
+    if (!verticalFraction)
+    {
+        std::cerr << "vertical progress fill bounds: found=" << verticalFillBounds.found
+                  << " size=" << (verticalFillBounds.maxX - verticalFillBounds.minX) << 'x'
+                  << (verticalFillBounds.maxY - verticalFillBounds.minY) << '\n';
+        return 8;
+    }
+    if (!nestedFraction)
+    {
+        std::cerr << "nested progress fill bounds: track=" << nestedTrackBounds.found
+                  << " fill=" << nestedFillBounds.found << " ratio="
+                  << (nestedTrackWidth > 0.0f ? nestedFillWidth / nestedTrackWidth : 0.0f) << '\n';
+        return 9;
+    }
     return 0;
 }
