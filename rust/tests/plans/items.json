@@ -1,0 +1,27 @@
+{
+  "name": "items",
+  "window_size": [1100, 700],
+  "steps": [
+    { "event": "assert_text", "target": "items.table.1.name", "value": "Shelf" },
+    { "event": "assert_bool", "target": "items.table.1.enabled", "value": true },
+    { "event": "assert_bool", "target": "items.table.2.enabled", "value": false },
+    { "event": "assert_missing", "target": "items.table.3.name" },
+
+    { "event": "click", "target": "items.add" },
+    { "event": "pointer_click", "target": "items.add" },
+    { "event": "assert_text", "target": "items.table.3.name", "value": "Item 3" },
+    { "event": "assert_text", "target": "items.table.4.name", "value": "Item 4" },
+    { "event": "capture", "name": "added" },
+
+    { "event": "set_bool", "target": "items.table.2.enabled", "value": true },
+    { "event": "pointer_click", "target": "items.table.3.enabled" },
+    { "event": "assert_bool", "target": "items.table.2.enabled", "value": true },
+    { "event": "assert_bool", "target": "items.table.3.enabled", "value": false },
+
+    { "event": "pointer_click", "target": "items.table.1.remove" },
+    { "event": "assert_missing", "target": "items.table.1.name" },
+    { "event": "assert_text", "target": "items.table.2.name", "value": "Door" },
+    { "event": "assert_text", "target": "status.text", "value": "RemoveItem(1)" },
+    { "event": "capture", "name": "removed" }
+  ]
+}

@@ -100,9 +100,18 @@ fn the_real_pointer_and_keyboard_work() {
     assert!(matches!(output.commands.as_slice(), [Command::SetTitle(t)] if t.contains('!')));
 }
 
-#[test]
-fn the_settings_plan_passes() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/plans/settings.json");
+fn passes(plan_file: &str) {
+    let path = format!("{}/tests/plans/{plan_file}", env!("CARGO_MANIFEST_DIR"));
     let report = plan::run_headless(&mut session(), plan::TestPlan::load(path).unwrap());
     assert!(report.passed, "{report:?}");
+}
+
+#[test]
+fn the_settings_plan_passes() {
+    passes("settings.json");
+}
+
+#[test]
+fn the_items_plan_passes() {
+    passes("items.json");
 }

@@ -4,6 +4,8 @@ imguiQtui helps teams move existing Qt Designer forms into applications built wi
 
 The same form model also supports a C++ builder workflow for new interfaces. Applications can construct forms directly in C++, export supported forms back to `.ui`, or generate C++ builder code from an existing `.ui` file. This makes the project a bridge for migrating Qt interfaces and a way to develop new VSG/ImGui forms without maintaining a second UI description format.
 
+A separate Rust library for egui applications, with testing by widget name, is described in [Rust: uipanel](#rust-uipanel).
+
 <table>
   <tr>
     <td align="center"><strong>Qt Designer preview (dark palette)</strong></td>
@@ -176,6 +178,144 @@ The core can also load and save the project's constrained CSS-like theme format.
 
 See the [theme guide](docs/themes.md) for the supported syntax and [application integration guide](docs/integration.md) for the builder, renderer, exporter, and callback APIs.
 
+## Rust: uipanel
+
+[`rust/`](rust/README.md) holds `uipanel`, a Rust UI library on [egui](https://github.com/emilk/egui). It is separate from the C++ build and does not read `.ui` files. The aim is for the C++ and Rust libraries to line up, starting with widget names and testing.
+
+### The builder pattern
+
+A panel declares its rows and controls once, in `build`. The library keeps them in a retained layout tree and draws them every frame.
+
+```rust
+use uipanel::{Builder, Control, UiLayoutTree, UiPanel};
+
+pub struct PropertiesPanel;
+
+impl UiPanel for PropertiesPanel {
+    type Model = Model;     // your data
+    type Command = Command; // your enum of edits and actions
+
+    fn build(&mut self, layout: &mut UiLayoutTree<Model, Command>) {
+        let mut column = Builder::root(layout, "properties");
+        column.field(
+            "properties.name",
+            "Name",
+            Control::text_field(|m: &Model| m.name.clone(), Command::SetName),
+        );
+        column.field(
+            "properties.visible",
+            "Visible",
+            Control::checkbox(|m: &Model| m.visible, Command::SetVisible),
+        );
+        column.row("properties.buttons", |row| {
+            row.widget("properties.apply", Control::button("Apply", |_| Command::Apply));
+            row.widget("properties.reset", Control::button("Reset", |_| Command::Reset));
+        });
+    }
+}
+```
+
+- **Names.** Every control has a unique, stable name. Tests find widgets by it.
+- **Values.** The tree holds no copy of a value. A control reads it from the model and turns an edit into a command. `UiApp::update` applies the commands and is the only place that changes the model.
+- **Layout.** `row`, `column`, `field`, `share` (percentage width), `table`, `tabs` and `section` (collapsible).
+- **Controls.** Label, muted text, heading, divider, button, checkbox, sliders, drag numbers, text field, combo, color, progress and custom. `.enabled_if(..)` disables any of them.
+- **Changing rows.** A panel with rows that follow the data returns `true` from `needs_rebuild`, and names those rows after a record key.
+- **Placement.** Panels go on any edge, in the middle or in a floating window with minimize and close.
+
+### egui wrappers and testing
+
+Panels never call egui. Each widget is drawn by a wrapper in [`rust/src/widgets.rs`](rust/src/widgets.rs), which also reports the widget's name, type, value, enabled state and rectangle to the test harness, and takes the value a test gives it. The same panel code therefore runs in the application and in tests.
+
+Headless tests need no window or GPU:
+
+```rust
+let mut ui = UiSession::new(DemoApp::default());
+ui.harness.set_bool("settings.visible", false);
+assert_eq!(ui.run().unwrap(), [Command::SetVisible(false)]);
+ui.harness.assert_bool("settings.visible", false).unwrap();
+```
+
+- Each frame performs at most one queued action.
+- An action fails if no widget takes it, or the widget is disabled or of the wrong type. Two widgets with one name also fail.
+- Named actions bypass the mouse. `pointer_click` sends real pointer events, to check that the drawn widget reacts.
+- A widget scrolled out of view still counts as present, so a passing test does not show that it can be seen.
+
+### JSON test files
+
+A test plan is a list of steps that refer to widgets by name. Nothing in the format is specific to Rust or egui, so the C++ libraries can adopt it.
+
+```json
+{
+  "name": "rename",
+  "window_size": [1100, 700],
+  "steps": [
+    { "event": "set_text", "target": "settings.title", "value": "Kitchen" },
+    { "event": "assert_text", "target": "settings.title", "value": "Kitchen" },
+    { "event": "pointer_click", "target": "settings.visible" },
+    { "event": "assert_bool", "target": "settings.visible", "value": false },
+    { "event": "capture", "name": "renamed" }
+  ]
+}
+```
+
+| Purpose | Events |
+|---|---|
+| Set a value by name | `set_bool`, `set_u32`, `set_f32`, `set_text`, `set_color` |
+| Click | `click` (by name), `pointer_click` (real pointer) |
+| Keyboard and timing | `type_text`, `wait_frames` |
+| Check | `assert_bool`, `assert_u32`, `assert_f32`, `assert_text`, `assert_exists`, `assert_missing` |
+| Screenshot | `capture` (skipped in headless runs) |
+
+A run stops at the first failing step and reports it. Runs in the window ignore your mouse and keyboard, write `result.json` and screenshots to `test-results/<name>/` (or the plan's `output_dir`), and exit with a failure status if the plan fails. The full format and rules are in [Test plan format](rust/docs/test-plans.md).
+
+### Build and run the Rust demo
+
+You need a Rust toolchain with edition 2024 support. The library has been built and run with Rust 1.96 on macOS; other platforms are untested. The C++ prerequisites below are not needed. Run these from the `rust/` directory, since plan and result paths are relative to it:
+
+```sh
+cd rust
+cargo build --example demo
+cargo run --example demo
+```
+
+Run a JSON test in the demo window:
+
+```sh
+cargo run --example demo -- --test-plan tests/plans/settings.json
+cat test-results/settings/result.json
+```
+
+A second test adds, toggles and removes rows in the Items panel:
+
+```sh
+cargo run --example demo -- --test-plan tests/plans/items.json
+```
+
+Add `--keep-open` to leave the window open after the test. The second example is wgpuRender's Demo window:
+
+```sh
+cargo run --example demo_window
+cargo run --example demo_window -- --test-plan tests/plans/demo_window.json
+```
+
+Run all headless tests, including the JSON plans, with `cargo test`.
+
+### Lining up C++ and Rust
+
+| Area | C++ (`ui::FormBuilder`) | Rust (`uipanel`) |
+|---|---|---|
+| Layout | `vertical`, `horizontal`, `container` | `column`, `row` |
+| Grouping | `groupBox` | `section` (collapsible) |
+| Text and choices | `textInput`, `comboBox` | `text_field`, `combo` |
+| Numbers | `spinBox`, `doubleSpinBox`, `slider` (integer) | `drag_u32`, `drag_f32`, `slider_u32`, `slider_f32` (no signed integers) |
+| Progress | integer range | fraction from 0 to 1, with text |
+| Values | stored in the `Form` | read from your model |
+| Events | callbacks on a `FormController` | commands applied by `UiApp::update` |
+| Only on one side | spacers, menu bar, status bar, button icons, styles, `.ui` import and export | tabs, tables, color, floating windows |
+| Testing by widget name | not yet | headless tests and JSON plans |
+
+The first step towards alignment is for the C++ Dear ImGui backend to report widgets by name and run the same JSON plans.
+
 ## Install prerequisites
 
 On Ubuntu or Debian, install the compiler, CMake, Vulkan development files, and XCB headers used by VSG's Linux windowing and clipboard support:
@@ -239,6 +379,7 @@ Run the preview from the project root:
 
 ## Project structure
 
+- `rust/` — the `uipanel` Rust library, its examples and tests.
 - `include/ui/` — public model, builder, events, theme, importer, exporter, and backend APIs.
 - `src/core/`, `src/layout/`, `src/style/` — toolkit-independent form model, builders, layout, and theme handling.
 - `src/importers/qt5/` — Qt Designer XML importer using TinyXML-2.
