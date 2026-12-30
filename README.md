@@ -315,6 +315,14 @@ To watch the slow run, from `rust/`:
 cargo run --example demo_window -- --test-plan tests/plans/demo_window_slow.json
 ```
 
+### Desktop testing in wgpuRender
+
+`uipanel` follows the design of wgpuRender, a separate application whose desktop tests also drive the 3D view. This is part of its `showcase_testing.json` plan: the steps click controls and change them by name, then the mouse turns the view.
+
+![A wgpuRender desktop test clicking controls and turning the 3D view](rust/docs/wgpu_desktop_test.gif)
+
+The plan checks its own results. `assert_f32` confirms the position of the moved object, and `assert_image_difference` confirms that the pictures from before and after the drag differ. These mouse and image events belong to wgpuRender and are not part of `uipanel`.
+
 ### Lining up C++ and Rust
 
 | Area | C++ (`ui::FormBuilder`) | Rust (`uipanel`) |
