@@ -1,7 +1,8 @@
 # Test plan format
 
 A plan is a JSON file of steps that name widgets. It contains nothing specific
-to Rust or egui, so the C++ ImGui libraries can run the same files.
+to Rust or egui, and the C++ ImGui library runs the same files (see the root
+README for where it differs).
 
 ```json
 {

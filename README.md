@@ -312,9 +312,31 @@ Run all headless tests, including the JSON plans, with `cargo test`.
 | Values | stored in the `Form` | read from your model |
 | Events | callbacks on a `FormController` | commands applied by `UiApp::update` |
 | Only on one side | spacers, menu bar, status bar, button icons, styles, `.ui` import and export | tabs, tables, color, floating windows |
-| Testing by widget name | not yet | headless tests and JSON plans |
+| Testing by widget name | harness and JSON plans | harness and JSON plans |
+| Screenshots in a test | not yet (`capture` is skipped) | in the window |
 
-The first step towards alignment is for the C++ Dear ImGui backend to report widgets by name and run the same JSON plans.
+## Testing the C++ Dear ImGui forms
+
+`ui::Widgets` ([`ui/Widgets.hpp`](include/ui/Widgets.hpp)) wraps each Dear ImGui widget, and `drawForm` draws through it. Given a `ui::TestHarness`, every widget is reported by its form name and takes scripted input, under the rules of the [test plan format](rust/docs/test-plans.md). Pass the harness as the last argument of `drawForm`.
+
+The C++ Demo window matches the Rust `demo_window` example and runs the same plan file. Build it with the preview option (see [Build imguiQtui](#build-imguiqtui)):
+
+```sh
+cmake --build build --target demoWindow demo_window_plan_test
+./build/demoWindow
+./build/demoWindow --test-plan rust/tests/plans/demo_window.json
+ctest --test-dir build -R 'demo_window|test_harness' --output-on-failure
+```
+
+A run writes `test-results/demo_window/result.json` and ignores your mouse and keyboard until the plan ends; `--keep-open` leaves the window open. Configuring downloads [nlohmann/json](https://github.com/nlohmann/json) for reading plans.
+
+Differences from Rust:
+
+- `capture` steps are skipped and listed in `skipped_captures`.
+- `set_color` is refused, since there is no color widget.
+- `set_u32` cannot give a signed spin box a negative value.
+- A progress bar is read as its percentage, such as `80%`.
+- A double spin box with the style class `slider` is drawn as a slider, a label with `divider` as a line, and a progress bar with `percent` shows its value.
 
 ## Install prerequisites
 

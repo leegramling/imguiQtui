@@ -4,7 +4,7 @@ project(DesignerUI LANGUAGES CXX)
 option(DESIGNERUI_BUILD_PREVIEW "Build the VSG preview application" OFF)
 include(CTest)
 
-add_library(designerui_core STATIC src/core/Form.cpp src/core/FormBuilder.cpp src/core/Event.cpp src/core/FormController.cpp src/layout/Layout.cpp src/style/Theme.cpp src/style/ThemeCss.cpp)
+add_library(designerui_core STATIC src/core/Form.cpp src/core/FormBuilder.cpp src/core/Event.cpp src/core/FormController.cpp src/testing/Testing.cpp src/layout/Layout.cpp src/style/Theme.cpp src/style/ThemeCss.cpp)
 target_compile_features(designerui_core PUBLIC cxx_std_20)
 target_include_directories(designerui_core PUBLIC include)
 
@@ -27,6 +27,17 @@ target_compile_features(designerui_form_codegen PUBLIC cxx_std_20)
 target_include_directories(designerui_form_codegen PUBLIC include)
 target_link_libraries(designerui_form_codegen PUBLIC designerui_core)
 
+# JSON test plans.
+include(FetchContent)
+set(JSON_BuildTests OFF CACHE INTERNAL "")
+FetchContent_Declare(nlohmann_json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+    URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d)
+FetchContent_MakeAvailable(nlohmann_json)
+add_library(designerui_testing STATIC src/testing/TestPlan.cpp)
+target_compile_features(designerui_testing PUBLIC cxx_std_20)
+target_link_libraries(designerui_testing PUBLIC designerui_core PRIVATE nlohmann_json::nlohmann_json)
+
 add_executable(uiToBuilder tools/uiToBuilder.cpp)
 target_compile_features(uiToBuilder PRIVATE cxx_std_20)
 target_link_libraries(uiToBuilder PRIVATE designerui_qt5_importer designerui_form_codegen)
@@ -43,10 +54,16 @@ if(DESIGNERUI_BUILD_PREVIEW)
     find_package(vsg 1.1.14 CONFIG REQUIRED)
     find_package(vsgImGui 0.7.0 CONFIG REQUIRED)
     find_package(vsgXchange 1.1.9 CONFIG QUIET)
-    add_library(designerui_imgui STATIC src/backends/imgui/Draw.cpp src/backends/imgui/ImageTextures.cpp)
+    add_library(designerui_imgui STATIC src/backends/imgui/Draw.cpp src/backends/imgui/ImageTextures.cpp src/backends/imgui/Widgets.cpp src/backends/imgui/Testing.cpp)
     target_compile_features(designerui_imgui PUBLIC cxx_std_20)
     target_include_directories(designerui_imgui PUBLIC include)
-    target_link_libraries(designerui_imgui PUBLIC designerui_core vsgImGui::vsgImGui)
+    target_link_libraries(designerui_imgui PUBLIC designerui_core designerui_testing vsgImGui::vsgImGui)
+
+    add_library(demo_window_form STATIC examples/demo_window/DemoWindow.cpp)
+    target_include_directories(demo_window_form PUBLIC examples/demo_window)
+    target_link_libraries(demo_window_form PUBLIC designerui_imgui)
+    add_executable(demoWindow examples/demo_window/main.cpp)
+    target_link_libraries(demoWindow PRIVATE demo_window_form)
 
     set(DESIGNERUI_PREVIEW_SOURCES
         examples/preview/main.cpp
@@ -90,6 +107,9 @@ if(DESIGNERUI_BUILD_PREVIEW)
 endif()
 
 if(BUILD_TESTING)
+    add_executable(test_harness_test tests/test_harness_test.cpp)
+    target_link_libraries(test_harness_test PRIVATE designerui_testing)
+    add_test(NAME test_harness_test COMMAND test_harness_test)
     add_executable(core_smoke tests/core_smoke.cpp)
     target_link_libraries(core_smoke PRIVATE designerui_core)
     add_test(NAME core_smoke COMMAND core_smoke)
@@ -264,6 +284,10 @@ if(BUILD_TESTING)
         target_include_directories(window_traits_test PRIVATE examples/preview)
         target_link_libraries(window_traits_test PRIVATE designerui_core vsg::vsg)
         add_test(NAME window_traits_test COMMAND window_traits_test)
+        add_executable(demo_window_plan_test tests/demo_window_plan_test.cpp)
+        target_link_libraries(demo_window_plan_test PRIVATE demo_window_form)
+        add_test(NAME demo_window_plan_test COMMAND demo_window_plan_test
+            "${CMAKE_CURRENT_SOURCE_DIR}/rust/tests/plans/demo_window.json")
         add_executable(imgui_style_test tests/imgui_style_test.cpp)
         target_link_libraries(imgui_style_test PRIVATE designerui_imgui)
         add_test(NAME imgui_style_test COMMAND imgui_style_test)

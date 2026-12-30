@@ -8,6 +8,7 @@
 /CTestTestfile.cmake
 /Makefile
 /Testing/
+/test-results/
 
 # Compiled objects, libraries, executables and debug symbols
 *.o
