@@ -1,0 +1,22 @@
+{
+  "name": "settings",
+  "window_size": [1100, 700],
+  "steps": [
+    { "event": "assert_text", "target": "status.text", "value": "Ready" },
+    { "event": "set_text", "target": "settings.title", "value": "Kitchen" },
+    { "event": "assert_text", "target": "settings.title", "value": "Kitchen" },
+    { "event": "pointer_click", "target": "settings.visible" },
+    { "event": "assert_bool", "target": "settings.visible", "value": false },
+    { "event": "click", "target": "settings.tabs.render" },
+    { "event": "set_f32", "target": "settings.exposure", "value": 1.5 },
+    { "event": "assert_f32", "target": "settings.exposure", "value": 1.5 },
+    { "event": "pointer_click", "target": "items.add" },
+    { "event": "assert_text", "target": "items.table.3.name", "value": "Item 3" },
+    { "event": "capture", "name": "after_edits" },
+    { "event": "click", "target": "settings.reset" },
+    { "event": "assert_missing", "target": "items.table.3.name" },
+    { "event": "click", "target": "settings.tabs.general" },
+    { "event": "assert_text", "target": "settings.title", "value": "Untitled" },
+    { "event": "capture", "name": "after_reset" }
+  ]
+}

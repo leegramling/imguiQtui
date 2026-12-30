@@ -1,0 +1,35 @@
+[package]
+name = "uipanel"
+version = "0.1.0"
+edition = "2024"
+description = "Retained-mode UI panels on egui with named, testable widget wrappers"
+
+[features]
+default = ["shell"]
+# The winit + wgpu window runner. Headless tests do not need it.
+shell = ["dep:egui-winit", "dep:egui-wgpu", "dep:wgpu", "dep:winit", "dep:png"]
+
+[dependencies]
+egui = "0.36.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+log = "0.4"
+egui-winit = { version = "0.36.1", optional = true }
+egui-wgpu = { version = "0.36.1", default-features = false, optional = true }
+wgpu = { version = "30.0.1", optional = true }
+winit = { version = "0.30.13", optional = true }
+png = { version = "0.17", optional = true }
+
+[dev-dependencies]
+egui = "0.36.1"
+
+[[example]]
+name = "demo"
+required-features = ["shell"]
+
+[[example]]
+name = "demo_window"
+required-features = ["shell"]
+
+# A workspace of its own, apart from anything above it.
+[workspace]
