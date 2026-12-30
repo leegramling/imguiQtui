@@ -4,7 +4,7 @@ imguiQtui helps teams move existing Qt Designer forms into applications built wi
 
 The same form model also supports a C++ builder workflow for new interfaces. Applications can construct forms directly in C++, export supported forms back to `.ui`, or generate C++ builder code from an existing `.ui` file. This makes the project a bridge for migrating Qt interfaces and a way to develop new VSG/ImGui forms without maintaining a second UI description format.
 
-A separate Rust library for egui applications, with testing by widget name, is described in [Rust: uipanel](#rust-uipanel).
+Forms can be [tested by widget name](#testing-the-c-dear-imgui-forms) with JSON test plans. A separate Rust library for egui applications, which runs the same plan format, is described in [Rust: uipanel](#rust-uipanel).
 
 <table>
   <tr>
@@ -242,7 +242,7 @@ ui.harness.assert_bool("settings.visible", false).unwrap();
 
 ### JSON test files
 
-A test plan is a list of steps that refer to widgets by name. Nothing in the format is specific to Rust or egui, so the C++ libraries can adopt it.
+A test plan is a list of steps that refer to widgets by name. Nothing in the format is specific to Rust or egui, and the [C++ library](#testing-the-c-dear-imgui-forms) runs it too, with some differences.
 
 ```json
 {
@@ -332,7 +332,7 @@ cargo run --example demo_window -- --test-plan tests/plans/demo_window_slow.json
 
 ## Testing the C++ Dear ImGui forms
 
-`ui::Widgets` ([`ui/Widgets.hpp`](include/ui/Widgets.hpp)) wraps each Dear ImGui widget, and `drawForm` draws through it. Given a `ui::TestHarness`, every widget is reported by its form name and takes scripted input, under the rules of the [test plan format](rust/docs/test-plans.md). Pass the harness as the last argument of `drawForm`.
+`ui::Widgets` ([`ui/Widgets.hpp`](include/ui/Widgets.hpp)) wraps each Dear ImGui widget, and `drawForm` draws through it. Given a `ui::TestHarness`, every control, label, progress bar and menu action is reported by its form name and takes scripted input, under the rules of the [test plan format](rust/docs/test-plans.md). Pass the harness to `drawForm` after the images argument, which may be `nullptr`. [`ui/ImGuiTesting.hpp`](include/ui/ImGuiTesting.hpp) runs a plan without a window.
 
 The C++ Demo window matches the Rust `demo_window` example and runs the same plan file. Build it with the preview option (see [Build imguiQtui](#build-imguiqtui)):
 
@@ -383,7 +383,7 @@ The helper builds VSG before vsgImGui and initializes vsgImGui's Dear ImGui/ImPl
 
 ## Build imguiQtui
 
-Initialize the pinned TinyXML-2 submodule:
+The first configure downloads [nlohmann/json](https://github.com/nlohmann/json), so it needs network access. Initialize the pinned TinyXML-2 submodule:
 
 ```sh
 git submodule update --init --recursive
@@ -408,6 +408,8 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
+Two tests currently fail in both builds: `form_builder_export_test`, and `form_builder_uic_test`, which runs only where Qt's `uic` is installed.
+
 Run the preview from the project root:
 
 ```sh
@@ -422,8 +424,9 @@ Run the preview from the project root:
 - `src/importers/qt5/` — Qt Designer XML importer using TinyXML-2.
 - `src/exporters/qt5/` — `.ui` exporter for the supported model subset.
 - `src/codegen/` and `tools/uiToBuilder.cpp` — generator from `.ui` forms to C++ builder factories.
-- `src/backends/imgui/` — reusable Dear ImGui drawing backend.
-- `examples/` and `assets/forms/` — preview applications, builder examples, and sample forms.
+- `src/backends/imgui/` — reusable Dear ImGui drawing backend and widget wrappers.
+- `src/testing/` — test harness and JSON plan runner.
+- `examples/` and `assets/forms/` — preview applications, builder examples, the Demo window, and sample forms.
 - `tests/` — headless model, import/export, code generation, and rendering checks.
 
 See the [class diagram](docs/architecture/classes.md) for the main model and service relationships.
