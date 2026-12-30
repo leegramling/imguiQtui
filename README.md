@@ -300,6 +300,21 @@ cargo run --example demo_window -- --test-plan tests/plans/demo_window.json
 
 Run all headless tests, including the JSON plans, with `cargo test`.
 
+### The Demo window test
+
+![The Rust Demo window running its test plan](rust/docs/demo_window.gif)
+
+The test plans:
+
+- [`demo_window.json`](rust/tests/plans/demo_window.json): the test of the Demo window, which the Rust and C++ demos both run.
+- [`demo_window_slow.json`](rust/tests/plans/demo_window_slow.json): the same checks with a pause and a `capture` after each change. The GIF above is made from its captures.
+
+To watch the slow run, from `rust/`:
+
+```sh
+cargo run --example demo_window -- --test-plan tests/plans/demo_window_slow.json
+```
+
 ### Lining up C++ and Rust
 
 | Area | C++ (`ui::FormBuilder`) | Rust (`uipanel`) |
